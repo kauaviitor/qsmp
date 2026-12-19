@@ -56,6 +56,7 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .door{position:absolute;right:14px;bottom:12px;z-index:6;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#5E5E5E;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:color .3s ease}
 .door:hover,.door:focus-visible{color:#D4D4D4}
 .code{border:0;background:transparent;padding:0;color:#8F8F8F;font:inherit;font-size:12px;letter-spacing:.08em;cursor:pointer;min-height:24px;transition:color .2s ease}.code:hover{color:#EDEDED}
+@keyframes tileIn{0%{opacity:0;transform:scale(.92);filter:blur(8px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes joinIn{0%{opacity:0;width:0;margin-left:-48px;transform:scale(.5);filter:blur(10px)}60%{opacity:1}100%{opacity:1;width:120px;margin-left:0;transform:none;filter:none}}
 .lift{position:absolute;inset:0;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 .lift:hover{transform:translateY(-26px)}
@@ -1301,20 +1302,45 @@ Lembrar de mim por 30 dias
 
 </header>
 
-<div style="flex: 1; min-height: 0; width: 100%; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px">
+<div style="{{liveBodyStyle}}">
 <sc-if value="{{hasStage}}" hint-placeholder-val="{{ false }}">
-<div style="width: 100%; max-width: 1400px; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; animation: fadeIn .4s ease both">
-<video ref="{{stageRef}}" autoplay playsinline muted style="flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000000; border-radius: 12px"></video>
-<span style="font-size: 12px; color: #8F8F8F; text-align: center">tela de {{stageNome}}</span>
+<div style="{{stageBoxStyle}}">
+<video ref="{{stageRef}}" autoplay playsinline muted style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000000"></video>
+<span style="position: absolute; left: 14px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(10,10,10,.7); font-size: 12px; color: #BDBDBD">tela de {{stageNome}}</span>
 </div>
 </sc-if>
-<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 28px">
+<div style="{{gridStyle}}">
 <sc-for list="{{peers}}" as="p" hint-placeholder-count="1">
-<div style="{{p.box}}">
+<div style="{{p.tile}}">
 <sc-if value="{{p.cam}}" hint-placeholder-val="{{ false }}"><video ref="{{p.camRef}}" autoplay playsinline muted style="{{p.videoStyle}}"></video></sc-if>
-<sc-if value="{{p.noCam}}" hint-placeholder-val="{{ true }}"><span style="{{p.avatar}}">{{p.initial}}</span></sc-if>
-<span style="font-size: 14px; font-weight: 500">{{p.nome}}</span>
-<span style="margin-top: -8px; font-size: 11px; letter-spacing: .14em; color: #8F8F8F">{{p.status}}</span>
+<sc-if value="{{p.noCam}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{p.hasBg}}" hint-placeholder-val="{{ false }}"><img src="{{p.bg}}" alt="" style="position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) grayscale(1) brightness(.32)"></sc-if>
+<span style="{{p.avatar}}"><sc-if value="{{p.hasFace}}" hint-placeholder-val="{{ false }}"><img src="{{p.face}}" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; display: block"></sc-if><sc-if value="{{p.noFace}}" hint-placeholder-val="{{ true }}">{{p.initial}}</sc-if></span>
+</sc-if>
+<span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 55%; background: linear-gradient(to top, rgba(10,10,10,.92), rgba(10,10,10,0)); pointer-events: none"></span>
+<sc-if value="{{p.muted}}" hint-placeholder-val="{{ false }}"><span title="mudo" style="position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%; background: rgba(10,10,10,.75); color: #D98C8C; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path><path d="M4 4l16 16"></path></svg></span></sc-if>
+<sc-if value="{{p.asChar}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; align-items: flex-end; gap: 12px">
+<span style="{{p.portrait}}"><sc-if value="{{p.hasCharFoto}}" hint-placeholder-val="{{ false }}"><img src="{{p.charFoto}}" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block"></sc-if><sc-if value="{{p.noCharFoto}}" hint-placeholder-val="{{ true }}"><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 34px; color: #BDBDBD">{{p.charIni}}</span></sc-if><sc-if value="{{p.hasNex}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: -6px; bottom: -6px; min-width: 26px; height: 26px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #0A0A0A; border: 1px solid #3A3A3A; color: #EDEDED; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{p.nex}}</span></sc-if></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-bottom: 2px">
+<span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; line-height: .95; color: #EDEDED; text-shadow: 0 2px 10px rgba(0,0,0,.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.charNome}}</span>
+<sc-if value="{{p.hasPv}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-size: 18px; font-weight: 700; letter-spacing: .02em; color: #EDEDED; font-variant-numeric: tabular-nums">{{p.pvTxt}}</span>
+<span aria-hidden="true" style="flex: 1; max-width: 140px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden"><span style="{{p.pvBar}}"></span></span>
+<sc-if value="{{p.canBump}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 2px"><button onClick="{{p.pvMinus}}" aria-label="Perder 1 PV" style="width: 24px; height: 24px; border: 0; border-radius: 6px; background: rgba(10,10,10,.7); color: #EDEDED; font: inherit; font-size: 14px; cursor: pointer">−</button><button onClick="{{p.pvPlus}}" aria-label="Ganhar 1 PV" style="width: 24px; height: 24px; border: 0; border-radius: 6px; background: rgba(10,10,10,.7); color: #EDEDED; font: inherit; font-size: 14px; cursor: pointer">+</button></span></sc-if>
+</div>
+</sc-if>
+<span style="font-size: 10px; letter-spacing: .16em; color: #9A9A9A">{{p.sub}}</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{p.notChar}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 14px; bottom: 12px; right: 14px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 600; color: #EDEDED; text-shadow: 0 2px 10px rgba(0,0,0,.8)">{{p.nome}}</span>
+<span style="font-size: 10px; letter-spacing: .16em; color: #9A9A9A">{{p.sub}}</span>
+</div>
+</sc-if>
 </div>
 </sc-for>
 </div>
@@ -1331,6 +1357,8 @@ Lembrar de mim por 30 dias
 <button onClick="{{toggleDeaf}}" aria-label="{{deafLabel}}" title="{{deafLabel}}" style="{{deafBtnStyle}}"><sc-if value="{{hearOn}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"></path><rect x="3.5" y="14" width="4" height="6" rx="1.5"></rect><rect x="16.5" y="14" width="4" height="6" rx="1.5"></rect></svg></sc-if><sc-if value="{{hearOff}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"></path><rect x="3.5" y="14" width="4" height="6" rx="1.5"></rect><rect x="16.5" y="14" width="4" height="6" rx="1.5"></rect><path d="M4 4l16 16"></path></svg></sc-if></button>
 <button onClick="{{toggleCam}}" aria-label="{{camLabel}}" title="{{camLabel}}" aria-pressed="{{camOn}}" style="{{camBtnStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="M16 10.5l5-3v9l-5-3z"></path></svg></button>
 <button onClick="{{toggleScreen}}" aria-label="{{screenLabel}}" title="{{screenLabel}}" aria-pressed="{{screenOn}}" style="{{screenBtnStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></button>
+<sc-if value="{{canPlayAs}}" hint-placeholder-val="{{ false }}"><button onClick="{{togglePlayAs}}" aria-pressed="{{playAsOn}}" aria-label="{{playAsLabel}}" title="{{playAsLabel}}" style="{{playAsBtnStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3 1.5 13 1.5 16 0v6c0 5-4 9-8 9s-8-4-8-9z"></path><path d="M8.5 11c.8-.6 1.7-.6 2.5 0M13 11c.8-.6 1.7-.6 2.5 0M9.5 15c1.5 1 3.5 1 5 0"></path></svg></button></sc-if>
+<sc-if value="{{isLiveMestre}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleLayout}}" aria-label="{{layoutLabel}}" title="{{layoutLabel}}" style="{{layoutBtnStyle}}"><sc-if value="{{layoutTela}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="16" rx="1.5"></rect><rect x="18" y="4" width="3" height="4.5" rx="1"></rect><rect x="18" y="10" width="3" height="4.5" rx="1"></rect><rect x="18" y="16" width="3" height="4" rx="1"></rect></svg></sc-if><sc-if value="{{layoutMesa}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="7" rx="1.5"></rect><rect x="13" y="4" width="8" height="7" rx="1.5"></rect><rect x="3" y="13" width="8" height="7" rx="1.5"></rect><rect x="13" y="13" width="8" height="7" rx="1.5"></rect></svg></sc-if></button></sc-if>
 <button onClick="{{openSettings}}" aria-label="Configurações de voz" title="Configurações de voz" class="icon-btn" style="width: 44px; height: 44px; border-radius: 50%"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
 <span aria-hidden="true" style="width: 1px; height: 22px; background: #262626; margin: 0 4px"></span>
 <button onClick="{{endSession}}" aria-label="Encerrar sessão" title="Encerrar sessão" class="icon-btn" style="width: 44px; height: 44px; border-radius: 50%"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"></path><path d="M10 16l-4-4 4-4M6 12h10"></path></svg></button>
@@ -1439,6 +1467,35 @@ Lembrar de mim por 30 dias
 <sc-if value="{{showCoinDoor}}" hint-placeholder-val="{{ false }}">
 <button class="coin" onClick="{{backToChoice}}" aria-label="Trocar de lado" title="Trocar de lado"><span class="coin-face" aria-hidden="true"><svg viewBox="0 0 100 100" width="18" height="18"><path d="M50 8 L86 29 L86 71 L50 92 L14 71 L14 29 Z M50 26 L73 66 L27 66 Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"></path></svg></span></button>
 <button class="door" onClick="{{logout}}" aria-label="Sair da conta" title="Sair da conta"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3.5H6.5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1H13"></path><path d="M13 3.5l5 1.6v13.8l-5 1.6z"></path><circle cx="15.2" cy="12" r=".6" fill="currentColor"></circle></svg></button>
+</sc-if>
+
+<sc-if value="{{showCoinDoor}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{openPerfil}}" aria-label="Editar perfil" title="Editar perfil" style="position: absolute; top: 15px; right: 66px; z-index: 6; width: 38px; height: 38px; padding: 0; border: 1px solid #333333; border-radius: 50%; overflow: hidden; background: #161616; color: #BDBDBD; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center"><sc-if value="{{hasMyFoto}}" hint-placeholder-val="{{ false }}"><img src="{{myFoto}}" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%"></sc-if><sc-if value="{{noMyFoto}}" hint-placeholder-val="{{ true }}">{{initial}}</sc-if></button>
+</sc-if>
+
+<sc-if value="{{perfilOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .25s ease both">
+<form onSubmit="{{savePerfil}}" role="dialog" aria-modal="true" aria-labelledby="pf-t" style="width: 360px; max-width: 100%; box-sizing: border-box; padding: 26px; border-radius: 14px; background: #111111; border: 1px solid #232323; display: flex; flex-direction: column; gap: 16px; animation: fadeUp .3s ease both">
+<h2 id="pf-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; color: #EDEDED; transform: rotate(-1.5deg); transform-origin: left">seu perfil</h2>
+<div style="display: flex; align-items: center; gap: 16px">
+<span style="width: 84px; height: 84px; flex: none; border-radius: 50%; overflow: hidden; background: #1A1A1A; border: 1px solid #2A2A2A; color: #BDBDBD; font-size: 30px; font-weight: 600; display: flex; align-items: center; justify-content: center"><sc-if value="{{pfHasFoto}}" hint-placeholder-val="{{ false }}"><img src="{{pfFoto}}" alt="" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%"></sc-if><sc-if value="{{pfNoFoto}}" hint-placeholder-val="{{ true }}">{{pfIni}}</sc-if></span>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start">
+<label style="min-height: 36px; padding: 0 12px; border: 1px solid #2A2A2A; border-radius: 8px; color: #D4D4D4; font-size: 13px; cursor: pointer; display: flex; align-items: center">Escolher foto<input type="file" accept="image/*" onChange="{{pfPickFoto}}" style="display: none"></label>
+<sc-if value="{{pfHasFoto}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{pfClearFoto}}" style="min-height: 30px; padding: 0; border: 0; background: transparent; color: #8A8A8A; font: inherit; font-size: 12px; cursor: pointer">tirar foto</button></sc-if>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="pf-nome" style="font-size: 12px; color: #A1A1A1">Nome que os outros veem</label>
+<input id="pf-nome" value="{{pfNome}}" onChange="{{pfSetNome}}" autocomplete="off" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; background: #1A1A1A; color: #EDEDED; font: inherit; font-size: 14px">
+</div>
+<p style="margin: 0; font-size: 12px; color: #8F8F8F">Na sessão, sua foto aparece no seu quadro quando a câmera está desligada. Jogadores podem entrar como o personagem pelo botão de máscara.</p>
+<sc-if value="{{pfHasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 12px; color: #D98C8C">{{pfErr}}</p></sc-if>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{closePerfil}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #A1A1A1; font: inherit; font-size: 14px; cursor: pointer">Cancelar</button>
+<button type="submit" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #EDEDED; color: #0A0A0A; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar</button>
+</div>
+</form>
+</div>
 </sc-if>
 
 <sc-if value="{{confirmingLogout}}" hint-placeholder-val="{{ false }}">
@@ -1591,6 +1648,7 @@ class Component extends DCLogic {
   componentWillUnmount() { window.removeEventListener('resize', this.onResize); window.removeEventListener('dblclick', this.onDbl); cancelAnimationFrame(this.raf); cancelAnimationFrame(this.miniRaf); this.timers.forEach((t) => clearTimeout(t)); clearInterval(this.clock); clearTimeout(this.eraseTimer); this.stopTest(); }
   componentDidUpdate() {
     if (!this.raf && this.state.phase === 'panel') this.draw(this.t);
+    this.syncPerfilVoz();
     // entrou ou saiu da conta: liga a rede da mesa e abre o convite pendente
     const chave = this.state.logged ? this.state.email : '';
     if (chave !== this.redeChave) {
@@ -1773,6 +1831,62 @@ class Component extends DCLogic {
     const vz = Object.assign({}, this.state.vz, patch); this.save('qsmp.voz', vz); this.setState({ vz: vz }); this.state.vz = vz;
     const V = window.QSMP_VOZ;
     if (V) V.configurar(vz).catch(() => this.setState({ micError: 'Não consegui abrir esse microfone. Confira a permissão no cadeado da barra de endereço.' }));
+  }
+  // ---------- perfil ----------
+  meuPerfil() { const c = this.load('qsmp.contas', {})[this.state.email] || {}; return { nome: this.state.name, foto: c.foto || '' }; }
+  openPerfil() { const pf = this.meuPerfil(); this.setState({ perfilOpen: true, perfilNome: pf.nome, perfilFoto: pf.foto, perfilErr: '' }); }
+  savePerfil(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const nome = (this.state.perfilNome || '').trim();
+    if (!nome) { this.setState({ perfilErr: 'Escreva um nome.' }); return; }
+    const contas = this.load('qsmp.contas', {});
+    const email = this.state.email;
+    contas[email] = Object.assign({}, contas[email] || {}, { nome: nome, foto: this.state.perfilFoto || '' });
+    if (!this.save('qsmp.contas', contas)) { this.setState({ perfilErr: 'A foto não coube no navegador. Tente uma menor.' }); return; }
+    const sess = this.load('qsmp.sessao', null); if (sess) this.save('qsmp.sessao', Object.assign(sess, { nome: nome }));
+    const camps = this.state.camps.map((c) => c.codigo ? Object.assign({}, c, { mestre: nome }) : c);
+    if (camps.some((c, i) => c !== this.state.camps[i])) this.save('qsmp.campanhas.' + email, camps);
+    this.setState({ name: nome, camps: camps, perfilOpen: false });
+  }
+  // miniatura leve para mandar aos outros na chamada
+  thumb(src) {
+    if (!src) return '';
+    this.thumbs = this.thumbs || new Map();
+    if (this.thumbs.has(src)) return this.thumbs.get(src);
+    this.thumbs.set(src, '');
+    const img = new Image();
+    img.onload = () => { const k = Math.min(1, 220 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); this.thumbs.set(src, c.toDataURL('image/jpeg', .8)); this.forceUpdate(); };
+    img.src = src;
+    return '';
+  }
+  statusFicha(f) {
+    if (!f || !f.classe || !OP.classes[f.classe]) return null;
+    const K = OP.classes[f.classe], A = f.attrs || { vig: 0 }, lvl = Math.max(0, OP.nexs.indexOf(f.nex));
+    const pvMax = K.pv[0] + A.vig + lvl * (K.pv[1] + A.vig) + (f.origem === 'Desgarrado' ? lvl + 1 : 0);
+    const ov = f.over || {}, at = f.atual || {};
+    const max = ov.pv != null ? ov.pv : pvMax;
+    const cur = at.pv != null ? at.pv : max;
+    return { pv: Math.min(cur, max), pvMax: max };
+  }
+  meuCharNaSessao() {
+    const s = this.state; if (!s.liveKey) return null;
+    const liveC = this.allCamps().find((x) => x.key === s.liveKey); if (!liveC) return null;
+    const me = (liveC.c.membros || []).find((m) => m.email === s.email); if (!me || me.charId == null) return null;
+    const ch = s.chars.find((c) => c.id === me.charId); if (!ch) return null;
+    const st = this.statusFicha(ch.ficha);
+    return { ch: ch, info: { nome: ch.nome, foto: this.thumb(ch.foto), pv: st ? st.pv : null, pvMax: st ? st.pvMax : null, nex: ch.ficha && ch.ficha.nex != null ? ch.ficha.nex : null } };
+  }
+  bumpPvSessao(d) {
+    const mc = this.meuCharNaSessao(); if (!mc) return;
+    const f = mc.ch.ficha || {}; const st = this.statusFicha(f); if (!st) return;
+    const v = Math.max(0, Math.min(st.pvMax, st.pv + d));
+    this.setFicha(mc.ch.id, { atual: Object.assign({}, f.atual || {}, { pv: v }) });
+  }
+  syncPerfilVoz() {
+    const V = window.QSMP_VOZ; if (!V || !V.on) return;
+    const mc = this.state.playAs ? this.meuCharNaSessao() : null;
+    const extra = { foto: this.thumb(this.meuPerfil().foto), layout: this.state.liveKey ? null : (this.state.liveLayout || 'mesa'), como: mc ? mc.info : null };
+    if (JSON.stringify(extra) !== JSON.stringify(V.extra)) V.perfil(extra);
   }
   segSt(on) { return 'min-height:36px;padding:0 4px;border:0;border-radius:7px;font:inherit;font-size:12px;cursor:pointer;' + (on ? 'background:#1E1E1E;color:#EDEDED' : 'background:transparent;color:#8F8F8F'); }
   swTrack(on) { return 'position:relative;flex:none;width:40px;height:24px;border:0;border-radius:999px;cursor:pointer;transition:background .25s ease;' + (on ? 'background:#EDEDED' : 'background:#2A2A2A'); }
@@ -2556,30 +2670,78 @@ class Component extends DCLogic {
       ...(() => {
         const V = window.QSMP_VOZ;
         const liveC = s.liveKey ? this.allCamps().find((x) => x.key === s.liveKey) : null;
-        const mestreNome = liveC ? (liveC.c.mestre || '') : s.name;
+        const souMestre = !s.liveKey;
         let ps = V && V.on ? V.pessoas() : [];
-        if (!ps.length) ps = [{ id: 'eu', nome: s.name, eu: true, falando: false, mic: s.mic, cam: false, tela: false }];
+        if (!ps.length) ps = [{ id: 'eu', nome: s.name, eu: true, falando: false, mic: s.mic, cam: false, tela: false, extra: null }];
+        const meuChar = this.meuCharNaSessao();
+        const perfil = this.meuPerfil();
+        // layout: o mestre escolhe; os jogadores seguem o do mestre
+        const mestreP = ps.find((p) => !p.eu && p.papel === 'MESTRE');
+        const layout = souMestre ? (s.liveLayout || 'mesa') : ((mestreP && mestreP.extra && mestreP.extra.layout) || 'mesa');
         const stage = ps.find((p) => p.tela);
-        const peers = ps.map((p, i) => {
-          const papel = p.eu ? (s.liveKey ? 'JOGADOR' : 'MESTRE') : (p.papel || ((liveC && p.nome === mestreNome) ? 'MESTRE' : 'JOGADOR'));
-          const ring = p.falando && p.mic ? 'box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 22px rgba(255,255,255,.25)' : 'box-shadow:0 0 0 1px #2A2A2A';
+        const palco = !!stage && layout === 'tela';
+        const tiles = [];
+        if (stage && !palco) tiles.push({ tela: true, p: stage });
+        ps.forEach((p) => tiles.push({ tela: false, p: p }));
+        const n = ps.length + (stage && !palco ? 4 : 0);
+        const cols = palco ? 1 : (n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4);
+        const rows = palco ? 1 : Math.ceil(n / cols);
+        const peers = tiles.map((t, i) => {
+          const p = t.p;
+          const ring = p.falando && p.mic ? 'box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 26px rgba(255,255,255,.18)' : 'box-shadow:0 0 0 1px #1F1F1F';
+          const tileBase = 'position:relative;aspect-ratio:16/9;border-radius:12px;overflow:clip;background:#101010;transition:box-shadow .2s ease;animation:' + (i ? 'tileIn .7s cubic-bezier(.2,.7,.2,1) both' : 'fadeUp .7s ease .3s both') + ';';
+          if (t.tela) {
+            return { tile: tileBase + 'grid-column:span 2;grid-row:span 2;box-shadow:0 0 0 1px #1F1F1F', cam: true, noCam: false, camRef: V ? V.ref(p.id, 'tela') : null, videoStyle: 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000', muted: false, asChar: false, notChar: true, nome: 'tela de ' + (p.eu ? 'você' : p.nome), sub: 'COMPARTILHANDO', hasBg: false, bg: '', hasFace: false, face: '', noFace: true, initial: '', avatar: 'display:none', portrait: '', hasCharFoto: false, charFoto: '', noCharFoto: true, charIni: '', hasNex: false, nex: '', charNome: '', hasPv: false, pvTxt: '', pvBar: '', canBump: false };
+          }
+          const ex = p.eu ? { foto: perfil.foto, como: meuChar && s.playAs ? meuChar.info : null } : (p.extra || {});
+          const como = ex.como || null;
+          const papel = p.eu ? (souMestre ? 'MESTRE' : 'JOGADOR') : (p.papel || 'JOGADOR');
+          const nomeP = p.eu ? s.name : p.nome;
+          const face = ex.foto || (como && como.foto) || '';
+          const pv = como && como.pvMax ? { c: como.pv, m: como.pvMax } : null;
           return {
-            nome: p.eu ? s.name : p.nome,
-            initial: ((p.eu ? s.name : p.nome) || '?').charAt(0).toUpperCase(),
-            status: papel + (p.mic ? '' : ' · MUDO') + (p.eu && s.deaf ? ' · SEM ÁUDIO' : ''),
+            tile: tileBase + ring,
             cam: p.cam, noCam: !p.cam,
             camRef: V ? V.ref(p.id, 'cam') : null,
-            box: 'width:' + (p.cam ? '240px' : '120px') + ';display:flex;flex-direction:column;align-items:center;gap:12px;animation:' + (i ? 'joinIn .9s cubic-bezier(.2,.7,.2,1) both' : 'fadeUp .7s ease .3s both'),
-            videoStyle: 'width:240px;height:135px;object-fit:cover;border-radius:12px;background:#111111;transition:box-shadow .2s ease;' + ring + (p.eu ? ';transform:scaleX(-1)' : ''),
-            avatar: 'width:96px;height:96px;border-radius:50%;background:#1A1A1A;color:#EDEDED;font-size:30px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:box-shadow .2s ease;' + ring,
+            videoStyle: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111' + (p.eu ? ';transform:scaleX(-1)' : ''),
+            hasBg: !!face, bg: face,
+            hasFace: !!face, face: face, noFace: !face,
+            initial: ((como ? como.nome : nomeP) || '?').charAt(0).toUpperCase(),
+            avatar: 'position:absolute;left:50%;top:' + (palco ? '32%' : como ? '38%' : '44%') + ';transform:translate(-50%,-50%);width:' + (palco ? '22%' : '24%') + ';aspect-ratio:1;border-radius:50%;overflow:hidden;background:#1A1A1A;color:#EDEDED;font-size:' + (palco ? '26px' : '40px') + ';font-weight:600;display:flex;align-items:center;justify-content:center;transition:box-shadow .2s ease;' + (p.falando && p.mic ? 'box-shadow:0 0 0 3px rgba(255,255,255,.85)' : 'box-shadow:0 0 0 1px #2A2A2A'),
+            muted: !p.mic,
+            asChar: !!como, notChar: !como,
+            nome: nomeP + (p.eu ? ' (você)' : ''),
+            sub: (como ? papel + ' · ' + (nomeP || '').toUpperCase() : papel) + (p.eu && s.deaf ? ' · SEM ÁUDIO' : ''),
+            portrait: 'position:relative;flex:none;width:' + (palco ? '52px' : '72px') + ';height:' + (palco ? '62px' : '86px') + ';border-radius:10px;overflow:visible;background:#151515;border:2px solid #EDEDED;box-shadow:0 6px 20px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center',
+            hasCharFoto: !!(como && como.foto), charFoto: como ? como.foto || '' : '', noCharFoto: !(como && como.foto), charIni: como ? (como.nome || '?').charAt(0).toUpperCase() : '',
+            hasNex: !!(como && como.nex != null), nex: como && como.nex != null ? como.nex + '%' : '',
+            charNome: como ? como.nome : '',
+            hasPv: !!pv, pvTxt: pv ? pv.c + '/' + pv.m : '',
+            pvBar: 'display:block;height:100%;background:#EDEDED;width:' + (pv ? Math.max(0, Math.min(100, Math.round(pv.c / pv.m * 100))) : 0) + '%',
+            canBump: !!(p.eu && como && pv && meuChar),
+            pvMinus: () => this.bumpPvSessao(-1), pvPlus: () => this.bumpPvSessao(1),
           };
         });
+        const gridW = palco ? 'width:300px;flex:none;align-self:stretch;overflow-y:auto;align-content:start;padding:2px' : 'width:min(100%, ' + (cols === 1 ? '880px' : '1400px') + ', calc((100vh - 250px) / ' + rows + ' * 16 / 9 * ' + cols + ' + ' + (cols - 1) * 12 + 'px))';
         return {
           peers: peers,
           noPlayers: ps.length < 2,
-          hasStage: !!stage, stageNome: stage ? (stage.eu ? 'você' : stage.nome) : '', stageRef: stage && V ? V.ref(stage.id, 'tela') : null,
+          liveBodyStyle: 'flex:1;min-height:0;width:100%;box-sizing:border-box;padding:16px 20px;display:flex;gap:14px;' + (palco ? 'flex-direction:row;align-items:stretch' : 'flex-direction:column;align-items:center;justify-content:center'),
+          stageBoxStyle: 'position:relative;flex:1;min-width:0;border-radius:12px;overflow:hidden;background:#000;animation:fadeIn .4s ease both',
+          gridStyle: 'display:grid;grid-auto-flow:dense;grid-template-columns:repeat(' + cols + ',minmax(0,1fr));gap:12px;' + gridW,
+          hasStage: palco, stageNome: stage ? (stage.eu ? 'você' : stage.nome) : '', stageRef: stage && V ? V.ref(stage.id, 'tela') : null,
           liveCampNome: liveC ? liveC.c.nome : (oc ? oc.nome : ''),
           hasVozErro: !!s.vozErro, vozErro: s.vozErro || '',
+          isLiveMestre: souMestre,
+          layoutTela: (s.liveLayout || 'mesa') === 'tela', layoutMesa: (s.liveLayout || 'mesa') !== 'tela',
+          layoutLabel: (s.liveLayout || 'mesa') === 'tela' ? 'Layout: tela em destaque (trocar para mesa)' : 'Layout: mesa (trocar para tela em destaque)',
+          layoutBtnStyle: 'width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;color:#D4D4D4',
+          toggleLayout: () => this.setState({ liveLayout: (this.state.liveLayout || 'mesa') === 'tela' ? 'mesa' : 'tela' }),
+          canPlayAs: !souMestre,
+          playAsOn: s.playAs && meuChar ? 'true' : 'false',
+          playAsLabel: !meuChar ? 'Coloque um personagem na campanha para jogar como ele' : (s.playAs ? 'Voltar a aparecer como ' + s.name : 'Jogar como ' + meuChar.ch.nome),
+          playAsBtnStyle: 'width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .2s ease,color .2s ease;' + (!meuChar ? 'cursor:not-allowed;background:transparent;color:#555' : 'cursor:pointer;' + (s.playAs ? 'background:#EDEDED;color:#0A0A0A' : 'background:transparent;color:#D4D4D4')),
+          togglePlayAs: () => { if (meuChar) this.setState({ playAs: !this.state.playAs }); },
         };
       })(),
       codeLabel: s.copied ? 'copiado' : s.inviteCode,
@@ -2718,6 +2880,20 @@ class Component extends DCLogic {
         };
       })(),
       hasMicError: !!s.micError, micError: s.micError,
+      ...(() => {
+        const mf = s.logged ? this.meuPerfil().foto : '';
+        const pf = s.perfilFoto || '';
+        return {
+          hasMyFoto: !!mf, noMyFoto: !mf, myFoto: mf,
+          openPerfil: () => this.openPerfil(), closePerfil: () => this.setState({ perfilOpen: false }),
+          perfilOpen: !!s.perfilOpen, savePerfil: (e) => this.savePerfil(e),
+          pfHasFoto: !!pf, pfNoFoto: !pf, pfFoto: pf, pfIni: ((s.perfilNome || s.name || '?').charAt(0) || '?').toUpperCase(),
+          pfNome: s.perfilNome || '', pfSetNome: (e) => this.setState({ perfilNome: e.target.value, perfilErr: '' }),
+          pfPickFoto: (e) => this.readImage(e, (url) => this.setState({ perfilFoto: url, perfilErr: '' })),
+          pfClearFoto: () => this.setState({ perfilFoto: '' }),
+          pfHasErr: !!s.perfilErr, pfErr: s.perfilErr || '',
+        };
+      })(),
       vzToggles: [['echo', 'Cancelamento de eco', 'Evita que sua caixa de som volte no microfone'], ['agc', 'Ganho automático', 'Equilibra o volume quando você fala mais alto ou baixo']].map((t) => { const on = !!s.vz[t[0]]; return { id: 'vz-' + t[0], label: t[1], hint: t[2], on: on, flip: () => this.setVz({ [t[0]]: !on }), track: this.swTrack(on), knob: this.swKnob(on) }; }),      opening: s.session === 'opening',
       live: s.session === 'live' && (!!oc || !!s.liveKey),
       elapsed: (() => { const t = s.startedAt ? Math.floor((Date.now() - s.startedAt) / 1000) : 0; const h = Math.floor(t/3600), m = Math.floor(t/60) % 60, x = t % 60; const p = (n) => (n < 10 ? '0' : '') + n; return (h ? h + ':' : '') + p(m) + ':' + p(x); })(),
