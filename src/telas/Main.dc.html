@@ -1387,11 +1387,23 @@ Lembrar de mim por 30 dias
 <div style="position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .25s ease both">
 <div role="dialog" aria-modal="true" aria-labelledby="lo-t" style="width: 320px; max-width: 100%; box-sizing: border-box; padding: 26px; border-radius: 14px; background: #111111; border: 1px solid #232323; display: flex; flex-direction: column; gap: 10px; animation: fadeUp .3s ease both">
 <h2 id="lo-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; color: #EDEDED; transform: rotate(-1.5deg); transform-origin: left">tem certeza?</h2>
+<sc-if value="{{notDeletingAcc}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0; font-size: 14px; color: #A1A1A1">Você vai sair da conta neste aparelho.</p>
 <div style="margin-top: 10px; display: flex; justify-content: flex-end; gap: 8px">
 <button onClick="{{cancelLogout}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #A1A1A1; font: inherit; font-size: 14px; cursor: pointer">Ficar</button>
 <button onClick="{{doLogout}}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #EDEDED; color: #0A0A0A; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Sair</button>
 </div>
+<button onClick="{{askDeleteAcc}}" style="align-self: flex-start; margin-top: 6px; min-height: 36px; padding: 0; border: 0; background: transparent; color: #8A5A5A; font: inherit; font-size: 13px; cursor: pointer">Apagar minha conta</button>
+</sc-if>
+<sc-if value="{{deletingAcc}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: #A1A1A1">Isso apaga para sempre a sua conta, os seus personagens e as campanhas que você mestra, e tira você das mesas em que joga. Não dá para desfazer.</p>
+<label for="del-acc" style="margin-top: 6px; font-size: 13px; color: #8F8F8F">Digite <b style="color: #EDEDED">apagar</b> para confirmar</label>
+<input id="del-acc" value="{{delAccText}}" onChange="{{setDelAccText}}" autocomplete="off" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; background: #1A1A1A; color: #EDEDED; font: inherit; font-size: 14px">
+<div style="margin-top: 10px; display: flex; justify-content: flex-end; gap: 8px">
+<button onClick="{{cancelLogout}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #A1A1A1; font: inherit; font-size: 14px; cursor: pointer">Cancelar</button>
+<button onClick="{{doDeleteAcc}}" disabled="{{delAccBlocked}}" style="{{delAccBtnStyle}}">Apagar conta</button>
+</div>
+</sc-if>
 </div>
 </div>
 </sc-if>
@@ -1551,7 +1563,29 @@ class Component extends DCLogic {
     else { try { window.localStorage.removeItem('qsmp.sessao'); } catch (err) {} }
     this.setState({ logged: true, name: nome, email: email, error: '', camps: this.load('qsmp.campanhas.' + email, []), chars: this.load('qsmp.personagens.' + email, []) });
   }
-  logout() { this.setState({ confirmLogout: true }); }
+  logout() { this.setState({ confirmLogout: true, delAcc: false, delAccText: '' }); }
+  deleteAccount() {
+    if ((this.state.delAccText || '').trim().toLowerCase() !== 'apagar') return;
+    const email = this.state.email;
+    if (!email) return;
+    // tira a pessoa das mesas de outros mestres
+    this.allCamps().forEach((x) => {
+      if (x.dono !== email && (x.c.membros || []).some((m) => m.email === email)) {
+        const k = 'qsmp.campanhas.' + x.dono;
+        this.save(k, this.load(k, []).map((c) => c.id === x.c.id ? Object.assign({}, c, { membros: (c.membros || []).filter((m) => m.email !== email) }) : c));
+      }
+    });
+    const contas = this.load('qsmp.contas', {});
+    delete contas[email];
+    this.save('qsmp.contas', contas);
+    try {
+      window.localStorage.removeItem('qsmp.campanhas.' + email);
+      window.localStorage.removeItem('qsmp.personagens.' + email);
+    } catch (err) {}
+    this.setState({ confirmLogout: false, delAcc: false, delAccText: '' });
+    this.doLogout();
+    this.setState({ mode: Object.keys(contas).length ? 'entrar' : 'criar' });
+  }
   doLogout() {
     try { window.localStorage.removeItem('qsmp.sessao'); } catch (err) {}
     this.setState({ logged: false, name: '', email: '', side: null, picked: null, mode: 'entrar', camps: [], chars: [], focusId: null, fichaId: null, wizId: null, creating: false, inCamp: false, openId: null, bookAnim: 'in', session: null, editing: false }); clearInterval(this.clock);
@@ -2361,7 +2395,14 @@ class Component extends DCLogic {
       submit: (e) => this.login(e),
       logout: () => this.logout(),
       doLogout: () => { this.setState({ confirmLogout: false }); this.doLogout(); },
-      cancelLogout: () => this.setState({ confirmLogout: false }),
+      cancelLogout: () => this.setState({ confirmLogout: false, delAcc: false, delAccText: '' }),
+      notDeletingAcc: !s.delAcc, deletingAcc: !!s.delAcc,
+      askDeleteAcc: () => this.setState({ delAcc: true, delAccText: '' }),
+      delAccText: s.delAccText || '',
+      setDelAccText: (e) => this.setState({ delAccText: e.target.value }),
+      delAccBlocked: (s.delAccText || '').trim().toLowerCase() !== 'apagar',
+      delAccBtnStyle: 'height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #B54848; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; opacity: ' + ((s.delAccText || '').trim().toLowerCase() === 'apagar' ? '1' : '.4'),
+      doDeleteAcc: () => this.deleteAccount(),
       confirmingLogout: s.confirmLogout,
       showCoinDoor: inSide && !s.session,
       deckHint: s.chars.length ? 'seus personagens' : 'seu primeiro personagem começa aqui',
