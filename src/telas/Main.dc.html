@@ -38,6 +38,15 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .play:hover,.play:focus-visible{color:#FFFFFF;transform:scale(1.18);filter:drop-shadow(0 0 8px rgba(255,255,255,.55)) drop-shadow(0 0 22px rgba(255,255,255,.18))}
 .playring{position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0) 52%,rgba(255,255,255,.07) 62%,rgba(255,255,255,0) 74%);animation:breathe 2.2s ease-in-out infinite alternate;pointer-events:none}
 .wave{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0) 45%,rgba(255,255,255,.10) 58%,rgba(255,255,255,.03) 66%,rgba(255,255,255,0) 74%);opacity:0;animation-name:wave;animation-duration:1.9s;animation-timing-function:cubic-bezier(.2,.7,.2,1);animation-fill-mode:both}
+@keyframes anBg{from{opacity:0}}
+@keyframes anRing{0%{opacity:0;transform:scale(.3)}20%{opacity:.9}100%{opacity:0;transform:scale(4.2)}}
+@keyframes anDie{0%{opacity:0;transform:scale(.2) rotate(-200deg);filter:blur(6px)}60%{opacity:1;transform:scale(1.12) rotate(12deg);filter:none}100%{transform:none}}
+@keyframes anWrite{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes anUp{from{opacity:0;transform:translateY(16px);filter:blur(4px)}}
+@keyframes anBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes anFlash{0%{opacity:.55}100%{opacity:0}}
+@keyframes dropIn{0%{opacity:0;transform:translate(-50%,-90px) scale(.9)}60%{opacity:1;transform:translate(-50%,6px) scale(1.02)}100%{transform:translate(-50%,0)}}
+@keyframes pillRing{0%{box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 0 rgba(237,237,237,.55)}70%{box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 14px rgba(237,237,237,0)}100%{box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 0 rgba(237,237,237,0)}}
 @keyframes wave{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(7)}}
 @keyframes rubA{0%,100%{transform:translate(0,0) rotate(-28deg)}25%{transform:translate(-5px,1px) rotate(-34deg)}50%{transform:translate(4px,-1px) rotate(-22deg)}75%{transform:translate(-3px,1px) rotate(-30deg)}}
 @keyframes rubB{0%,100%{transform:translate(0,0) rotate(-28deg)}25%{transform:translate(-5px,1px) rotate(-34deg)}50%{transform:translate(4px,-1px) rotate(-22deg)}75%{transform:translate(-3px,1px) rotate(-30deg)}}
@@ -259,8 +268,27 @@ Lembrar de mim por 30 dias
 <sc-if value="{{hasFimAviso}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="position: absolute; z-index: 6; left: 50%; top: 74px; transform: translateX(-50%); padding: 12px 20px; border-radius: 999px; background: #1A1A1A; border: 1px solid #2A2A2A; color: #EDEDED; font-size: 14px; animation: fadeUp .5s ease both; white-space: nowrap">{{fimAviso}}</div>
 </sc-if>
+<sc-if value="{{hasAnuncio}}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-labelledby="an-t" style="position: fixed; inset: 0; z-index: 65; display: flex; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, rgba(26,26,26,.94), rgba(5,5,5,.97) 70%); backdrop-filter: blur(6px); animation: anBg .5s ease both">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: #FFFFFF; pointer-events: none; animation: anFlash .9s ease-out both"></span>
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 38%; width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%; border: 1px solid rgba(237,237,237,.5); animation: anRing 2.6s cubic-bezier(.2,.7,.2,1) .2s infinite both"></span>
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 38%; width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%; border: 1px solid rgba(237,237,237,.35); animation: anRing 2.6s cubic-bezier(.2,.7,.2,1) 1.07s infinite both"></span>
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 38%; width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%; border: 1px solid rgba(237,237,237,.2); animation: anRing 2.6s cubic-bezier(.2,.7,.2,1) 1.94s infinite both"></span>
+<div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; text-align: center; max-width: 560px">
+<span aria-hidden="true" style="color: #EDEDED; animation: anDie 1.1s cubic-bezier(.2,.8,.2,1) .15s both"><svg viewBox="0 0 100 100" width="76" height="76"><path d="M50 6 L89 28 L89 72 L50 94 L11 72 L11 28 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"></path><path d="M50 24 L75 67 L25 67 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"></path><path d="M50 6 L50 24 M89 28 L75 67 M11 28 L25 67 M50 94 L25 67 M50 94 L75 67 M11 72 L25 67 M89 72 L75 67 M11 28 L50 24 M89 28 L50 24" stroke="currentColor" stroke-width="1.5" opacity=".45"></path></svg></span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .38em; color: #EDEDED; animation: anUp .6s ease .7s both"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #C25B5B; box-shadow: 0 0 12px rgba(194,91,91,.8); animation: breathe 1s ease-in-out infinite alternate"></span>AO VIVO</span>
+<h2 id="an-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 64px; font-weight: 700; line-height: 1.05; color: #EDEDED; transform: rotate(-2deg); animation: anWrite 1.1s cubic-bezier(.6,0,.3,1) .9s both">{{anTitulo}}</h2>
+<span style="font-size: 15px; color: #A1A1A1; animation: anUp .6s ease 1.5s both"><b style="color: #EDEDED; font-weight: 600">{{anMestre}}</b> abriu a mesa de <b style="color: #EDEDED; font-weight: 600">{{anCamp}}</b></span>
+<div style="margin-top: 14px; display: flex; gap: 10px; align-items: center; animation: anUp .6s ease 1.8s both">
+<button onClick="{{anJoin}}" style="height: 48px; padding: 0 26px; border: 0; border-radius: 999px; background: #EDEDED; color: #0A0A0A; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; animation: pillRing 2.2s ease-out 2.4s infinite">Entrar na sessão</button>
+<button onClick="{{anLater}}" style="height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: #8F8F8F; font: inherit; font-size: 14px; cursor: pointer">agora não</button>
+</div>
+</div>
+<span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(237,237,237,.5); transform-origin: left; animation: anBar 9s linear both"></span>
+</div>
+</sc-if>
 <sc-for list="{{pLives}}" as="lv" hint-placeholder-count="0">
-<div role="status" style="position: absolute; z-index: 6; left: 50%; top: 74px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; padding: 12px 14px 12px 20px; border-radius: 999px; background: #EDEDED; color: #0A0A0A; box-shadow: 0 10px 40px rgba(0,0,0,.6); animation: fadeUp .6s ease both; white-space: nowrap">
+<div role="status" style="position: absolute; z-index: 6; left: 50%; top: 74px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; padding: 12px 14px 12px 20px; border-radius: 999px; background: #EDEDED; color: #0A0A0A; box-shadow: 0 10px 40px rgba(0,0,0,.6); animation: dropIn .8s cubic-bezier(.2,.8,.2,1) both, pillRing 2.2s ease-out .8s infinite; white-space: nowrap">
 <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #C25B5B; animation: breathe 1.2s ease-in-out infinite alternate"></span>
 <span style="font-size: 14px"><b>{{lv.nome}}</b> está ao vivo · {{lv.titulo}}</span>
 <button onClick="{{lv.join}}" style="height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: #0A0A0A; color: #EDEDED; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Entrar na sessão</button>
@@ -1888,6 +1916,19 @@ class Component extends DCLogic {
     const extra = { foto: this.thumb(this.meuPerfil().foto), layout: this.state.liveKey ? null : (this.state.liveLayout || 'mesa'), como: mc ? mc.info : null };
     if (JSON.stringify(extra) !== JSON.stringify(V.extra)) V.perfil(extra);
   }
+  tocarAviso() {
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = ac.currentTime + .05;
+      [[523.25, 0], [783.99, .14], [1046.5, .28]].forEach(([f, d]) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.12, t0 + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + d + 1.2);
+        o.connect(g); g.connect(ac.destination); o.start(t0 + d); o.stop(t0 + d + 1.3);
+      });
+      setTimeout(() => ac.close(), 2000);
+    } catch (e) {}
+  }
   segSt(on) { return 'min-height:36px;padding:0 4px;border:0;border-radius:7px;font:inherit;font-size:12px;cursor:pointer;' + (on ? 'background:#1E1E1E;color:#EDEDED' : 'background:transparent;color:#8F8F8F'); }
   swTrack(on) { return 'position:relative;flex:none;width:40px;height:24px;border:0;border-radius:999px;cursor:pointer;transition:background .25s ease;' + (on ? 'background:#EDEDED' : 'background:#2A2A2A'); }
   swKnob(on) { return 'position:absolute;top:3px;width:18px;height:18px;border-radius:50%;transition:left .25s cubic-bezier(.2,.7,.2,1);' + (on ? 'left:19px;background:#0A0A0A' : 'left:3px;background:#8F8F8F'); }
@@ -2776,7 +2817,21 @@ class Component extends DCLogic {
           pcMeta: cur ? ('ORDEM PARANORMAL · MESTRE: ' + (cur.c.mestre || cur.dono.split('@')[0]).toUpperCase()) : '',
           pcBack: () => this.setState({ pCampKey: null, pcTrocar: false, pcLeaveAsk: false }),
           hasFimAviso: !!s.fimAviso, fimAviso: s.fimAviso || '',
-          pLives: vivas.map((x) => ({ nome: x.c.mestre || 'O mestre', titulo: x.c.aoVivo.titulo, join: () => this.joinLive(x) })),
+          ...(() => {
+            const x = vivas[0];
+            const id = x ? x.key + ':' + x.c.aoVivo.inicio : '';
+            this.anVistos = this.anVistos || new Set();
+            const novo = !!x && !s.liveKey && !this.anVistos.has(id) && Date.now() - x.c.aoVivo.inicio < 10 * 60e3;
+            if (!novo) { if (x && !this.anVistos.has(id) && s.liveKey) this.anVistos.add(id); return { hasAnuncio: false }; }
+            if (this.anId !== id) {
+              this.anId = id; clearTimeout(this.anTimer);
+              this.anTimer = setTimeout(() => { this.anVistos.add(id); this.forceUpdate(); }, 9000);
+              this.tocarAviso();
+            }
+            const fechar = () => { clearTimeout(this.anTimer); this.anVistos.add(id); this.forceUpdate(); };
+            return { hasAnuncio: true, anTitulo: x.c.aoVivo.titulo || 'sessão', anMestre: x.c.mestre || 'O mestre', anCamp: x.c.nome, anLater: fechar, anJoin: () => { fechar(); this.joinLive(x); } };
+          })(),
+          pLives: vivas.filter((x) => !this.anVistos || this.anVistos.has(x.key + ':' + x.c.aoVivo.inicio) || s.liveKey).map((x) => ({ nome: x.c.mestre || 'O mestre', titulo: x.c.aoVivo.titulo, join: () => this.joinLive(x) })),
           pcAoVivo: !!(cur && cur.c.aoVivo && Date.now() - cur.c.aoVivo.inicio < 12 * 3600e3),
           pcLiveTitulo: cur && cur.c.aoVivo ? cur.c.aoVivo.titulo : '',
           pcJoinLive: () => cur && this.joinLive(cur),
