@@ -2886,7 +2886,7 @@ class Component extends DCLogic {
       naming: s.session === 'naming',
       sessionName: s.sessionName,
       sessionTitle: s.sessionTitle,
-      sessionPlaceholder: this.sessionPlaceholder(),
+      sessionPlaceholder: '',
       campNomeUpper: oc ? oc.nome.toUpperCase() : '',
       setSessionInput: (el) => { this.sessionInput = el; },
       onSessionName: (e) => this.setState({ sessionName: e.target.value }),
