@@ -60,7 +60,7 @@ const ATTR_MAP = {
   autofocus: 'autoFocus', spellcheck: 'spellCheck', crossorigin: 'crossOrigin',
   colspan: 'colSpan', rowspan: 'rowSpan', enctype: 'encType', novalidate: 'noValidate',
   inputmode: 'inputMode', contenteditable: 'contentEditable', srcset: 'srcSet',
-  playsinline: 'playsInline', frameborder: 'frameBorder', referrerpolicy: 'referrerPolicy',
+  playsinline: 'playsInline', autoplay: 'autoPlay', frameborder: 'frameBorder', referrerpolicy: 'referrerPolicy',
   enterkeyhint: 'enterKeyHint', 'xlink:href': 'xlinkHref', 'xml:space': 'xmlSpace',
   accesskey: 'accessKey', datetime: 'dateTime', usemap: 'useMap',
 };

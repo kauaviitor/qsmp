@@ -1,6 +1,15 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { loadScreen } from './dc-lite.js';
+import './rede.js';
+import './voz.js';
+
+// Link de convite: .../qsmp/#c=QSMP-XXXX guarda o código para depois do login.
+const m = /[#&]c=(QSMP-[A-Z0-9]{4})/i.exec(location.hash);
+if (m) {
+  try { sessionStorage.setItem('qsmp.convite', m[1].toUpperCase()); } catch (e) {}
+  history.replaceState(null, '', location.pathname + location.search);
+}
 
 const root = createRoot(document.getElementById('root'));
 
