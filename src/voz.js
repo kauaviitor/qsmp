@@ -1,94 +1,195 @@
 // Voz, câmera e tela da sessão, direto entre os PCs (WebRTC), sem servidor.
-// Supressão de ruído por IA (RNNoise) roda no próprio computador.
+// O microfone passa por uma cadeia no próprio PC:
+//   microfone -> supressão de ruído (IA RNNoise, do navegador ou nenhuma) -> volume -> portão (detecção de voz / apertar para falar) -> envio
+// A mesma cadeia alimenta o medidor e o "ouvir minha voz".
 import { joinRoom } from 'trystero';
 import { RnnoiseWorkletNode, loadRnnoise } from '../vendor/noise/index.js';
 
 const APP_ID = 'kauaviitor.github.io/qsmp';
 const base = new URL('../vendor/noise/', import.meta.url).href;
 
-let room = null, info = null, listener = null;
-let deaf = false, outVol = 1, outDevice = 'default';
-let micRaw = null, micOut = null, micOn = true;   // stream do microfone (cru e já tratado)
-let ac = null, rn = null, ruidoIA = false;
+let room = null, info = null, fimAcao = null, listener = null, fimFn = null;
 let cam = null, tela = null;
 const pessoas = new Map();   // peerId -> { nome, papel, mic, cam, tela, falando, audio, camStream, telaStream, an }
 let euInfo = { nome: '', papel: '' };
-let euFalando = false, euAn = null;
 const videoEls = new Map(), refFns = new Map();
-let tick = 0;
+let tickFala = 0, tickQual = 0;
+
+// configurações atuais
+let cfg = { input: 'default', output: 'default', inVol: 100, outVol: 100, mode: 'voz', sens: 60, ns: 'ia', echo: true, agc: true, kbps: 96, retorno: false, vols: {} };
+let micOn = true, deaf = false;
 
 const notify = () => { if (listener) listener(); requestAnimationFrame(syncVideos); };
 
-// ---------- microfone com supressão de ruído ----------
-let wasm = null;
-async function montarMic(vz) {
-  const usarIA = vz.noise !== false;
-  micRaw = await navigator.mediaDevices.getUserMedia({
+function normCfg(vz) {
+  const c = Object.assign({}, cfg, vz || {});
+  if (!c.ns) c.ns = vz && vz.noise === false ? 'off' : 'ia';
+  c.kbps = [64, 96, 128, 160].indexOf(+c.kbps) >= 0 ? +c.kbps : 96;
+  c.vols = c.vols || {};
+  return c;
+}
+
+// ---------- cadeia do microfone ----------
+let ac = null, wasm = null;
+const pipe = { raw: null, src: null, rn: null, gain: null, an: null, gate: null, dest: null, mon: null, monDest: null, monAudio: null, ok: false, ia: false };
+let gateAberto = false, gateAte = 0, ptt = false, nivelDb = -100;
+
+function ctx() {
+  if (!ac) ac = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' });
+  if (ac.state === 'suspended') ac.resume().catch(() => {});
+  return ac;
+}
+
+// parte fixa: volume -> portão -> saída. A faixa enviada nunca muda, então trocar
+// microfone ou supressão não derruba ninguém.
+function base_() {
+  if (pipe.dest) return;
+  const a = ctx();
+  pipe.gain = a.createGain();
+  pipe.an = a.createAnalyser(); pipe.an.fftSize = 1024; pipe.an.smoothingTimeConstant = 0;
+  pipe.gate = a.createGain(); pipe.gate.gain.value = 0;
+  pipe.dest = a.createMediaStreamDestination();
+  pipe.mon = a.createGain(); pipe.mon.gain.value = 0;
+  pipe.monDest = a.createMediaStreamDestination();
+  pipe.gain.connect(pipe.an);
+  pipe.gain.connect(pipe.gate);
+  pipe.gate.connect(pipe.dest);
+  pipe.gate.connect(pipe.mon);
+  pipe.mon.connect(pipe.monDest);
+  pipe.monAudio = new Audio(); pipe.monAudio.autoplay = true; pipe.monAudio.srcObject = pipe.monDest.stream;
+  aplicarSaida(pipe.monAudio);
+}
+
+async function abrirMic() {
+  base_();
+  fecharFrente();
+  const c = cfg;
+  const raw = await navigator.mediaDevices.getUserMedia({
     audio: {
-      deviceId: vz.input && vz.input !== 'default' ? { exact: vz.input } : undefined,
-      echoCancellation: vz.echo !== false,
-      autoGainControl: vz.agc !== false,
-      noiseSuppression: !usarIA && vz.noise !== false,
+      deviceId: c.input && c.input !== 'default' ? { exact: c.input } : undefined,
+      echoCancellation: !!c.echo,
+      autoGainControl: !!c.agc,
+      noiseSuppression: c.ns === 'nav',
       channelCount: 1,
       sampleRate: 48000,
+      sampleSize: 16,
     },
   });
-  ruidoIA = false;
-  if (usarIA) {
+  const a = ctx();
+  pipe.raw = raw;
+  pipe.src = a.createMediaStreamSource(raw);
+  pipe.ia = false;
+  let no = pipe.src;
+  if (c.ns === 'ia') {
     try {
-      ac = ac || new AudioContext({ sampleRate: 48000 });
       if (!wasm) {
         wasm = await loadRnnoise({ url: base + 'rnnoise.wasm', simdUrl: base + 'rnnoise_simd.wasm' });
-        await ac.audioWorklet.addModule(base + 'rnnoiseWorklet.js');
+        await a.audioWorklet.addModule(base + 'rnnoiseWorklet.js');
       }
-      const src = ac.createMediaStreamSource(micRaw);
-      rn = new RnnoiseWorkletNode(ac, { wasmBinary: wasm, maxChannels: 1 });
-      const dst = ac.createMediaStreamDestination();
-      src.connect(rn); rn.connect(dst);
-      micOut = dst.stream;
-      ruidoIA = true;
+      pipe.rn = new RnnoiseWorkletNode(a, { wasmBinary: wasm, maxChannels: 1 });
+      no.connect(pipe.rn); no = pipe.rn; pipe.ia = true;
     } catch (e) {
-      console.warn('QSMP: RNNoise indisponível, usando a supressão do navegador', e);
-      micRaw.getTracks().forEach((t) => t.stop());
-      micRaw = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: vz.input && vz.input !== 'default' ? { exact: vz.input } : undefined, echoCancellation: true, noiseSuppression: true, autoGainControl: vz.agc !== false } });
-      micOut = micRaw;
+      console.warn('QSMP: RNNoise indisponível', e);
+      pipe.rn = null;
     }
-  } else {
-    micOut = micRaw;
   }
-  micOut.getAudioTracks().forEach((t) => { t.enabled = micOn; });
-  euAn = analisador(micOut);
+  no.connect(pipe.gain);
+  pipe.ok = true;
+  aplicarAjustes();
+  laçoPortao();
 }
 
-function desmontarMic() {
-  if (rn) { try { rn.destroy(); rn.disconnect(); } catch (e) {} rn = null; }
-  if (micRaw) micRaw.getTracks().forEach((t) => t.stop());
-  if (micOut && micOut !== micRaw) micOut.getTracks().forEach((t) => t.stop());
-  micRaw = micOut = null; euAn = null;
+function fecharFrente() {
+  if (pipe.rn) { try { pipe.rn.disconnect(); pipe.rn.destroy(); } catch (e) {} pipe.rn = null; }
+  if (pipe.src) { try { pipe.src.disconnect(); } catch (e) {} pipe.src = null; }
+  if (pipe.raw) { pipe.raw.getTracks().forEach((t) => t.stop()); pipe.raw = null; }
+  pipe.ok = false; pipe.ia = false;
 }
 
-// mede volume para acender quem está falando
+function aplicarAjustes() {
+  if (!pipe.gain) return;
+  const t = ctx().currentTime;
+  pipe.gain.gain.setTargetAtTime(Math.max(0, cfg.inVol) / 100, t, 0.02);
+  pipe.mon.gain.setTargetAtTime(cfg.retorno ? 1 : 0, t, 0.02);
+  if (pipe.monAudio) pipe.monAudio.volume = Math.min(1, cfg.outVol / 100);
+}
+
+// limiar da detecção de voz: sensibilidade 100 abre com quase nada, 0 só com voz alta
+const limiarDb = () => -75 + (100 - cfg.sens) * 0.55;
+
+let laçoAtivo = false;
+function laçoPortao() {
+  if (laçoAtivo) return;
+  laçoAtivo = true;
+  const buf = new Float32Array(1024);
+  const passo = () => {
+    if (!pipe.ok) { laçoAtivo = false; return; }
+    pipe.an.getFloatTimeDomainData(buf);
+    let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+    nivelDb = 10 * Math.log10(s / buf.length + 1e-12);
+    const agora = performance.now();
+    let abrir;
+    if (!micOn) abrir = false;
+    else if (cfg.mode === 'ptt') abrir = ptt;
+    else {
+      if (nivelDb > limiarDb()) gateAte = agora + 350;
+      abrir = agora < gateAte;
+    }
+    if (abrir !== gateAberto) {
+      gateAberto = abrir;
+      pipe.gate.gain.setTargetAtTime(abrir ? 1 : 0, ctx().currentTime, abrir ? 0.004 : 0.06);
+      notify();
+    }
+    setTimeout(passo, 20);
+  };
+  passo();
+}
+
+// apertar para falar: segure V (fora de campos de texto)
+const digitando = (e) => { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); };
+window.addEventListener('keydown', (e) => { if ((e.key === 'v' || e.key === 'V') && !digitando(e) && !e.repeat) ptt = true; });
+window.addEventListener('keyup', (e) => { if (e.key === 'v' || e.key === 'V') ptt = false; });
+window.addEventListener('blur', () => { ptt = false; });
+
+function aplicarSaida(el) {
+  if (!el || !el.setSinkId) return;
+  el.setSinkId(cfg.output && cfg.output !== 'default' ? cfg.output : '').catch(() => {});
+}
+
+// ---------- pessoas que falam ----------
 function analisador(stream) {
   try {
-    ac = ac || new AudioContext({ sampleRate: 48000 });
-    const an = ac.createAnalyser(); an.fftSize = 512;
-    ac.createMediaStreamSource(stream).connect(an);
-    return { an, buf: new Uint8Array(an.fftSize) };
+    const an = ctx().createAnalyser(); an.fftSize = 512;
+    ctx().createMediaStreamSource(stream).connect(an);
+    return { an, buf: new Float32Array(an.fftSize) };
   } catch (e) { return null; }
 }
-const nivel = (a) => { if (!a) return 0; a.an.getByteTimeDomainData(a.buf); let m = 0; for (let i = 0; i < a.buf.length; i++) m = Math.max(m, Math.abs(a.buf[i] - 128)); return m; };
+const db = (a) => { if (!a) return -100; a.an.getFloatTimeDomainData(a.buf); let s = 0; for (let i = 0; i < a.buf.length; i++) s += a.buf[i] * a.buf[i]; return 10 * Math.log10(s / a.buf.length + 1e-12); };
 
-function loopFala() {
+function laçoFala() {
   if (!room) return;
   let mudou = false;
-  const f = micOn && nivel(euAn) > 10;
-  if (f !== euFalando) { euFalando = f; mudou = true; }
   for (const p of pessoas.values()) {
-    const v = p.mic && nivel(p.an) > 10;
+    const v = p.mic !== false && db(p.an) > -55;
     if (v !== p.falando) { p.falando = v; mudou = true; }
   }
   if (mudou) notify();
-  tick = setTimeout(loopFala, 120);
+  tickFala = setTimeout(laçoFala, 120);
+}
+
+function volPessoa(p) {
+  const v = cfg.vols[p.nome];
+  return Math.min(1, (cfg.outVol / 100) * ((v == null ? 100 : v) / 100));
+}
+function tocar(p) {
+  if (!p.audio) { p.audio = new Audio(); p.audio.autoplay = true; aplicarSaida(p.audio); }
+  p.audio.muted = deaf; p.audio.volume = volPessoa(p);
+}
+function atualizarSaidas() {
+  for (const p of pessoas.values()) {
+    if (p.audio) { p.audio.muted = deaf; p.audio.volume = volPessoa(p); }
+    if (p.telaAudio) { p.telaAudio.muted = deaf; p.telaAudio.volume = Math.min(1, cfg.outVol / 100); }
+  }
 }
 
 // ---------- qualidade dos envios ----------
@@ -99,29 +200,28 @@ function ajustarQualidade() {
     const pc = peers[id].connection; if (!pc) continue;
     for (const s of pc.getSenders()) {
       const t = s.track; if (!t) continue;
-      const p = s.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-      if (t.kind === 'audio') p.encodings[0].maxBitrate = 64000;
-      else if (tela && tela.getVideoTracks()[0] === t) { p.encodings[0].maxBitrate = 4500000; p.encodings[0].maxFramerate = 30; p.degradationPreference = 'maintain-resolution'; }
-      else { p.encodings[0].maxBitrate = 1500000; p.encodings[0].maxFramerate = 30; }
+      const p = s.getParameters(); if (!p.encodings || !p.encodings.length) continue;
+      const e = p.encodings[0];
+      let quer;
+      if (t.kind === 'audio') quer = { maxBitrate: cfg.kbps * 1000, priority: 'high', networkPriority: 'high' };
+      else if (tela && tela.getVideoTracks()[0] === t) quer = { maxBitrate: 4500000, maxFramerate: 30 };
+      else quer = { maxBitrate: 1500000, maxFramerate: 30 };
+      if (Object.keys(quer).every((k) => e[k] === quer[k])) continue;
+      Object.assign(e, quer);
+      if (t.kind === 'video' && tela && tela.getVideoTracks()[0] === t) p.degradationPreference = 'maintain-resolution';
       s.setParameters(p).catch(() => {});
     }
   }
 }
 
-function meuEstado() { return { nome: euInfo.nome, papel: euInfo.papel, mic: micOn, cam: !!cam, tela: !!tela }; }
+function meuEstado() { return { nome: euInfo.nome, papel: euInfo.papel, mic: micOn && pipe.ok, cam: !!cam, tela: !!tela }; }
 
 async function mandarStreams(target) {
   const opt = target ? { target } : {};
-  if (micOut) await room.addStream(micOut, Object.assign({ metadata: { tipo: 'mic' } }, opt));
+  if (pipe.dest) await room.addStream(pipe.dest.stream, Object.assign({ metadata: { tipo: 'mic' } }, opt));
   if (cam) await room.addStream(cam, Object.assign({ metadata: { tipo: 'cam' } }, opt));
   if (tela) await room.addStream(tela, Object.assign({ metadata: { tipo: 'tela' } }, opt));
-  setTimeout(ajustarQualidade, 800);
-}
-
-function tocar(p) {
-  if (!p.audio) { p.audio = new Audio(); p.audio.autoplay = true; }
-  p.audio.muted = deaf; p.audio.volume = outVol;
-  if (outDevice !== 'default' && p.audio.setSinkId) p.audio.setSinkId(outDevice).catch(() => {});
+  setTimeout(ajustarQualidade, 600);
 }
 
 // ---------- vídeo nos <video> ----------
@@ -137,19 +237,50 @@ function syncVideos() {
 
 export const Voz = {
   get on() { return !!room; },
-  get ruidoIA() { return ruidoIA; },
+  get ruidoIA() { return pipe.ia; },
+  get temMic() { return pipe.ok; },
+  get testando() { return !room && pipe.ok; },
   ouvir(fn) { listener = fn; },
+  // o mestre encerrou ou saiu: a sessão acaba para quem é jogador
+  aoFim(fn) { fimFn = fn; },
+
+  // nível do microfone para o medidor: 0 a 100, limiar e se está transmitindo
+  medidor() {
+    const pct = (d) => Math.max(0, Math.min(100, Math.round((d + 80) / 80 * 100)));
+    return { nivel: pipe.ok ? pct(nivelDb) : 0, limiar: pct(limiarDb()), aberto: gateAberto };
+  },
+
+  // muda configurações; só refaz o microfone quando precisa
+  async configurar(vz) {
+    const antes = cfg;
+    cfg = normCfg(vz);
+    aplicarAjustes();
+    if (antes.output !== cfg.output) { aplicarSaida(pipe.monAudio); for (const p of pessoas.values()) { aplicarSaida(p.audio); aplicarSaida(p.telaAudio); } }
+    atualizarSaidas();
+    if (antes.kbps !== cfg.kbps) ajustarQualidade();
+    const refazer = ['input', 'ns', 'echo', 'agc'].some((k) => antes[k] !== cfg[k]);
+    if (refazer && pipe.ok) { await abrirMic(); if (info) info.send(meuEstado()); }
+    notify();
+  },
+
+  // testar o microfone fora da sessão
+  async testar(vz) { cfg = normCfg(vz); micOn = true; await abrirMic(); notify(); },
+  pararTeste() { if (room) return; fecharFrente(); gateAberto = false; notify(); },
 
   async entrar(codigo, nome, papel, vz) {
     if (room) await Voz.sair();
+    cfg = normCfg(vz);
     euInfo = { nome, papel }; micOn = true; deaf = false;
-    outVol = (vz.outVol ?? 100) / 100; outDevice = vz.output || 'default';
+    base_();
     // sem microfone a pessoa ainda entra para ouvir e ver a tela
     let erroMic = null;
-    try { await montarMic(vz); } catch (e) { erroMic = e; desmontarMic(); micOn = false; }
+    if (!pipe.ok) { try { await abrirMic(); } catch (e) { erroMic = e; micOn = false; } }
     room = joinRoom({ appId: APP_ID, password: codigo }, 'voz-' + codigo);
-    const [estado] = [room.makeAction('estado')];
+    const estado = room.makeAction('estado');
     info = estado;
+    fimAcao = room.makeAction('fim');
+    const acabou = () => { if (euInfo.papel !== 'MESTRE' && room && fimFn) fimFn(); };
+    fimAcao.onMessage(acabou);
     room.onPeerJoin(({ peerId }) => {
       pessoas.set(peerId, pessoas.get(peerId) || { nome: '...', papel: '', mic: true, cam: false, tela: false, falando: false });
       estado.send(meuEstado(), { target: peerId });
@@ -158,7 +289,9 @@ export const Voz = {
     });
     room.onPeerLeave(({ peerId }) => {
       const p = pessoas.get(peerId);
+      if (p && p.papel === 'MESTRE') setTimeout(acabou, 0);
       if (p && p.audio) { p.audio.pause(); p.audio.srcObject = null; }
+      if (p && p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; }
       pessoas.delete(peerId);
       notify();
     });
@@ -168,6 +301,7 @@ export const Voz = {
       if (!d.cam) p.camStream = null;
       if (!d.tela) p.telaStream = null;
       pessoas.set(peerId, p);
+      if (p.audio) p.audio.volume = volPessoa(p);
       notify();
     });
     room.onPeerStream((stream, { peerId, metadata }) => {
@@ -176,63 +310,46 @@ export const Voz = {
       if (tipo === 'cam') p.camStream = stream;
       else if (tipo === 'tela') {
         p.telaStream = stream;
-        if (stream.getAudioTracks().length) { p.telaAudio = p.telaAudio || new Audio(); p.telaAudio.autoplay = true; p.telaAudio.srcObject = stream; p.telaAudio.muted = deaf; }
+        if (stream.getAudioTracks().length) { p.telaAudio = p.telaAudio || new Audio(); p.telaAudio.autoplay = true; aplicarSaida(p.telaAudio); p.telaAudio.srcObject = stream; p.telaAudio.muted = deaf; }
       } else { tocar(p); p.audio.srcObject = stream; p.an = analisador(stream); }
       pessoas.set(peerId, p);
       notify();
     });
-    loopFala();
+    laçoFala();
+    clearInterval(tickQual); tickQual = setInterval(ajustarQualidade, 4000);
     notify();
     if (erroMic) throw erroMic;
   },
 
   async sair() {
     if (!room) return;
-    clearTimeout(tick);
-    const r = room; room = null;
+    clearTimeout(tickFala); clearInterval(tickQual);
+    if (euInfo.papel === 'MESTRE' && fimAcao) { try { await fimAcao.send({ fim: true }); } catch (e) {} }
+    const r = room; room = null; info = null; fimAcao = null;
     for (const p of pessoas.values()) { if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }
     pessoas.clear();
     if (cam) { cam.getTracks().forEach((t) => t.stop()); cam = null; }
     if (tela) { tela.getTracks().forEach((t) => t.stop()); tela = null; }
-    desmontarMic();
+    fecharFrente(); gateAberto = false;
     await r.leave();
     notify();
   },
 
-  get temMic() { return !!micOut; },
-
   mic(ligado) {
-    if (!micOut) ligado = false;
+    if (!pipe.ok) ligado = false;
     micOn = ligado;
-    if (micOut) micOut.getAudioTracks().forEach((t) => { t.enabled = ligado; });
     if (info) info.send(meuEstado());
     notify();
   },
 
-  surdo(sim) {
-    deaf = sim;
-    for (const p of pessoas.values()) { if (p.audio) p.audio.muted = sim; if (p.telaAudio) p.telaAudio.muted = sim; }
-    notify();
-  },
+  surdo(sim) { deaf = sim; atualizarSaidas(); notify(); },
 
-  volumeSaida(v) { outVol = Math.max(0, Math.min(1, v / 100)); for (const p of pessoas.values()) if (p.audio) p.audio.volume = outVol; },
-  saida(id) { outDevice = id; for (const p of pessoas.values()) if (p.audio && p.audio.setSinkId) p.audio.setSinkId(id === 'default' ? '' : id).catch(() => {}); },
-
-  // trocar microfone ou ligar/desligar a IA: refaz o microfone e troca a faixa sem derrubar a chamada
+  // entrou sem microfone: tenta de novo
   async refazerMic(vz) {
-    if (!room) return;
-    const velho = micOut;
-    const velhoTrack = velho && velho.getAudioTracks()[0];
-    const raw = micRaw, rnOld = rn;
-    micRaw = null; rn = null;
+    if (vz) cfg = normCfg(vz);
     micOn = true;
-    await montarMic(vz);
-    const novo = micOut.getAudioTracks()[0];
-    if (velhoTrack && novo) { try { await room.replaceTrack(velhoTrack, novo); } catch (e) { await room.addStream(micOut, { metadata: { tipo: 'mic' } }); } }
-    else await room.addStream(micOut, { metadata: { tipo: 'mic' } });
+    await abrirMic();
     if (info) info.send(meuEstado());
-    if (rnOld) { try { rnOld.destroy(); rnOld.disconnect(); } catch (e) {} }
-    if (raw) raw.getTracks().forEach((t) => t.stop());
     notify();
   },
 
@@ -244,7 +361,7 @@ export const Voz = {
       try {
         cam = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } });
         await room.addStream(cam, { metadata: { tipo: 'cam' } });
-        setTimeout(ajustarQualidade, 800);
+        setTimeout(ajustarQualidade, 600);
       } catch (e) { cam = null; throw e; }
     }
     info.send(meuEstado());
@@ -262,7 +379,7 @@ export const Voz = {
       const vt = tela.getVideoTracks()[0];
       if (vt) { vt.contentHint = 'detail'; vt.onended = () => { if (tela) Voz.tela(); }; }
       await room.addStream(tela, { metadata: { tipo: 'tela' } });
-      setTimeout(ajustarQualidade, 800);
+      setTimeout(ajustarQualidade, 600);
     }
     info.send(meuEstado());
     notify();
@@ -270,7 +387,7 @@ export const Voz = {
 
   pessoas() {
     if (!room) return [];
-    const lista = [{ id: 'eu', nome: euInfo.nome, papel: euInfo.papel, eu: true, falando: euFalando, mic: micOn, cam: !!cam, tela: !!tela }];
+    const lista = [{ id: 'eu', nome: euInfo.nome, papel: euInfo.papel, eu: true, falando: gateAberto && micOn, mic: micOn && pipe.ok, cam: !!cam, tela: !!tela }];
     for (const [id, p] of pessoas) lista.push({ id, nome: p.nome, papel: p.papel, eu: false, falando: !!p.falando, mic: p.mic !== false, cam: !!(p.cam && p.camStream), tela: !!(p.tela && p.telaStream) });
     return lista;
   },
