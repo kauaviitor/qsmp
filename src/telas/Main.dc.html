@@ -1509,11 +1509,14 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     window.addEventListener('resize', this.onResize);
+    // Pular a intro: dois cliques em qualquer lugar da tela enquanto o dado rola.
+    this.onDbl = () => { if (this.state.phase === 'rolling' && Date.now() - (this.rollAt || 0) > 400) this.skip(); };
+    window.addEventListener('dblclick', this.onDbl);
     this.fit();
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.draw(0);
   }
-  componentWillUnmount() { window.removeEventListener('resize', this.onResize); cancelAnimationFrame(this.raf); cancelAnimationFrame(this.miniRaf); this.timers.forEach((t) => clearTimeout(t)); clearInterval(this.clock); clearTimeout(this.eraseTimer); this.stopTest(); }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); window.removeEventListener('dblclick', this.onDbl); cancelAnimationFrame(this.raf); cancelAnimationFrame(this.miniRaf); this.timers.forEach((t) => clearTimeout(t)); clearInterval(this.clock); clearTimeout(this.eraseTimer); this.stopTest(); }
   componentDidUpdate() {
     if (!this.raf && this.state.phase === 'panel') this.draw(this.t);
     if (this.focusTitle && this.titleInput) { this.focusTitle = false; this.titleInput.focus(); const n = this.titleInput.value.length; this.titleInput.setSelectionRange(n, n); }
@@ -1803,6 +1806,7 @@ class Component extends DCLogic {
     cancelAnimationFrame(this.raf);
     if (this.reduced) { this.t = 9; this.setState({ phase: 'panel' }, () => this.draw(9)); return; }
     this.setState({ phase: 'rolling' });
+    this.rollAt = Date.now();
     const t0 = performance.now();
     const step = (now) => {
       this.t = (now - t0) / 1000;
@@ -2553,9 +2557,9 @@ class Component extends DCLogic {
       sideTitle: mestre ? 'Mesa do Mestre' : 'Mesa do Jogador',
       sideDesc: mestre ? 'Campanhas, NPCs, mapas e as ferramentas do mestre ficam aqui.' : 'Seus personagens, fichas e as mesas em que você joga ficam aqui.',
       backToChoice: () => { clearInterval(this.clock); this.setState({ pCampKey: null, pcTrocar: false, pcLeaveAsk: false, side: null, inCamp: false, openId: null, bookAnim: 'in', session: null, editing: false, focusId: null, fichaId: null, wizId: null }); },
-      showCorner: s.phase !== 'idle' && !inSide,
-      cornerLabel: panel ? 'Rolar de novo' : 'Pular',
-      corner: () => { if (panel) this.roll(); else this.skip(); }
+      showCorner: panel && !inSide,
+      cornerLabel: 'Rolar de novo',
+      corner: () => this.roll()
     };
   }
 }
