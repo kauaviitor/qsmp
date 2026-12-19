@@ -2598,7 +2598,7 @@ class Component extends DCLogic {
       sideTitle: mestre ? 'Mesa do Mestre' : 'Mesa do Jogador',
       sideDesc: mestre ? 'Campanhas, NPCs, mapas e as ferramentas do mestre ficam aqui.' : 'Seus personagens, fichas e as mesas em que você joga ficam aqui.',
       backToChoice: () => { clearInterval(this.clock); this.setState({ pCampKey: null, pcTrocar: false, pcLeaveAsk: false, side: null, inCamp: false, openId: null, bookAnim: 'in', session: null, editing: false, focusId: null, fichaId: null, wizId: null }); },
-      showCorner: panel && !inSide,
+      showCorner: false,
       cornerLabel: 'Rolar de novo',
       corner: () => this.roll()
     };
