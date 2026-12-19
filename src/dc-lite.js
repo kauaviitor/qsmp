@@ -207,7 +207,8 @@ function compileNode(node) {
 
 // ---------- carregar uma tela ----------
 export async function loadScreen(url) {
-  const text = await (await fetch(url)).text();
+  // no-cache: o GitHub Pages guarda arquivos por 10 min; assim a tela nova aparece num F5 normal.
+  const text = await (await fetch(url, { cache: 'no-cache' })).text();
   const doc = new DOMParser().parseFromString(text, 'text/html');
   const root = doc.querySelector('x-dc');
   if (!root) throw new Error('Tela sem <x-dc>: ' + url);
