@@ -255,6 +255,13 @@ Lembrar de mim por 30 dias
 <button onClick="{{t.pick}}" aria-current="{{t.cur}}" style="{{t.style}}">{{t.label}}<sc-if value="{{t.on}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 4px; width: 100%; height: 7px"><path pathLength="1" d="M2 6 C 25 2, 55 9, 98 4" fill="none" stroke="#EDEDED" stroke-width="2" stroke-linecap="round" style="stroke-dasharray: 1; animation: draw .5s ease-out both"></path></svg></sc-if></button>
 </sc-for>
 </nav>
+<sc-for list="{{pLives}}" as="lv" hint-placeholder-count="0">
+<div role="status" style="position: absolute; z-index: 6; left: 50%; top: 74px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; padding: 12px 14px 12px 20px; border-radius: 999px; background: #EDEDED; color: #0A0A0A; box-shadow: 0 10px 40px rgba(0,0,0,.6); animation: fadeUp .6s ease both; white-space: nowrap">
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #C25B5B; animation: breathe 1.2s ease-in-out infinite alternate"></span>
+<span style="font-size: 14px"><b>{{lv.nome}}</b> está ao vivo · {{lv.titulo}}</span>
+<button onClick="{{lv.join}}" style="height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: #0A0A0A; color: #EDEDED; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Entrar na sessão</button>
+</div>
+</sc-for>
 <sc-if value="{{pTabChars}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0; position: absolute; top: 14%; left: 0; right: 0; text-align: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 30px; color: #8A8A8A; transform: rotate(-2deg); animation: fadeUp .9s ease 1.4s both">{{deckHint}}</p>
 
@@ -344,7 +351,7 @@ Lembrar de mim por 30 dias
 <button type="submit" class="ink" style="position: relative; min-height: 48px; padding: 0 4px; border: 0; background: transparent; color: #EDEDED; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; cursor: pointer">entrar →<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 4px; width: 100%; height: 8px"><path d="M2 6 C 25 2, 55 9, 98 4" fill="none" stroke="#EDEDED" stroke-width="2.2" stroke-linecap="round"></path></svg></button>
 </div>
 <sc-if value="{{pHasCodeErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 4px 0 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 21px; color: #C25B5B">{{pCodeErr}}</p></sc-if>
-<p style="margin: 4px 0 0; font-size: 13px; color: #6E6E6E">Peça o código ao mestre. Ele aparece em “Convidar jogadores”, dentro da campanha.</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: #6E6E6E">{{pJoinHint}}</p>
 </form>
 
 <div style="margin-top: 56px; display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #1F1F1F; padding-bottom: 10px; animation: fadeUp .6s ease .1s both">
@@ -374,6 +381,9 @@ Lembrar de mim por 30 dias
 <h1 style="margin: 18px 0 0; font-family: Caveat, 'Segoe Print', cursive; font-size: clamp(48px, 7vw, 80px); font-weight: 700; line-height: 1; color: #EDEDED; text-align: center; transform: rotate(-3deg); animation: write 1.3s cubic-bezier(.6,0,.3,1) .1s both">{{pcNome}}</h1>
 <span style="margin-top: 18px; text-align: center; font-size: 11px; letter-spacing: .2em; color: #8F8F8F; animation: fadeUp .7s ease .8s both">{{pcMeta}}</span>
 <sc-if value="{{pcHasDesc}}" hint-placeholder-val="{{ false }}"><p style="margin: 16px auto 0; max-width: 520px; font-size: 15px; line-height: 1.6; color: #8F8F8F; text-align: center; animation: fadeUp .7s ease .9s both">{{pcDesc}}</p></sc-if>
+<sc-if value="{{pcAoVivo}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{pcJoinLive}}" style="align-self: center; margin-top: 24px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: #EDEDED; color: #0A0A0A; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; animation: fadeUp .6s ease both"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #D14B4B; animation: breathe 1.2s ease-in-out infinite alternate"></span>Entrar na sessão ao vivo · {{pcLiveTitulo}}</button>
+</sc-if>
 
 <div style="margin-top: 40px; border-bottom: 1px solid #1A1A1A; padding-bottom: 8px; animation: fadeUp .6s ease 1s both"><span style="font-size: 11px; letter-spacing: .22em; color: #6E6E6E">SEU PERSONAGEM</span></div>
 
@@ -1221,7 +1231,11 @@ Lembrar de mim por 30 dias
 <button class="act" onClick="{{startEdit}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>Editar campanha</button>
 </div>
 <sc-if value="{{hasInvite}}" hint-placeholder-val="{{ false }}">
-<p style="margin: 16px 0 0; font-size: 14px; color: #8F8F8F; animation: fadeUp .5s ease both">Código da mesa: <span style="color: #EDEDED; font-weight: 600; letter-spacing: .12em">{{inviteCode}}</span></p>
+<div style="margin: 16px 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: fadeUp .5s ease both">
+<p style="margin: 0; font-size: 14px; color: #8F8F8F">Código da mesa: <span style="color: #EDEDED; font-weight: 600; letter-spacing: .12em">{{inviteCode}}</span></p>
+<button class="act" onClick="{{copyInviteLink}}">{{inviteLinkLabel}}</button>
+<p style="margin: 0; max-width: 420px; text-align: center; font-size: 12px; color: #6E6E6E">Mande o código ou o link aos jogadores. Para eles entrarem na campanha, o site precisa estar aberto aqui no seu PC.</p>
+</div>
 </sc-if>
 
 <div style="margin-top: 36px; display: flex; justify-content: center; animation: fadeUp .9s ease 2.1s both">
@@ -1277,39 +1291,43 @@ Lembrar de mim por 30 dias
 </sc-if>
 
 <sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 10; background: #0A0A0A; display: flex; flex-direction: column; align-items: center; animation: fadeIn .9s ease both">
+<div style="position: fixed; inset: 0; z-index: 60; background: #0A0A0A; display: flex; flex-direction: column; align-items: center; animation: fadeIn .9s ease both">
 <header style="width: 100%; box-sizing: border-box; padding: 22px 24px 0; display: flex; flex-direction: column; align-items: center; gap: 6px">
 <h1 style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 40px; font-weight: 700; line-height: 1.15; color: #EDEDED; transform: rotate(-2deg); text-align: center">{{sessionTitle}}</h1>
-<span style="font-size: 12px; color: #8F8F8F; display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: #EDEDED; animation: breathe 1.4s ease-in-out infinite alternate"></span>{{campNome}} · {{elapsed}} · <button onClick="{{copyCode}}" title="Copiar código da mesa" class="code">{{codeLabel}}</button></span>
+<span style="font-size: 12px; color: #8F8F8F; display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 50%; background: #EDEDED; animation: breathe 1.4s ease-in-out infinite alternate"></span>{{liveCampNome}} · {{elapsed}} · <button onClick="{{copyCode}}" title="Copiar código da mesa" class="code">{{codeLabel}}</button></span>
 
 </header>
 
-<div style="flex: 1; width: 100%; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px">
-<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 48px">
-<div style="width: 120px; display: flex; flex-direction: column; align-items: center; gap: 12px; animation: fadeUp .7s ease .3s both">
-<span style="{{bigAvatar}}">{{initial}}</span>
-<span style="font-size: 14px; font-weight: 500">{{name}}</span>
-<span style="margin-top: -8px; font-size: 11px; letter-spacing: .14em; color: #8F8F8F">{{tileStatus}}</span>
+<div style="flex: 1; min-height: 0; width: 100%; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px">
+<sc-if value="{{hasStage}}" hint-placeholder-val="{{ false }}">
+<div style="width: 100%; max-width: 1400px; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; animation: fadeIn .4s ease both">
+<video ref="{{stageRef}}" autoplay playsinline muted style="flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000000; border-radius: 12px"></video>
+<span style="font-size: 12px; color: #8F8F8F; text-align: center">tela de {{stageNome}}</span>
 </div>
-<sc-for list="{{players}}" as="pl" hint-placeholder-count="0">
-<div style="width: 120px; display: flex; flex-direction: column; align-items: center; gap: 12px; animation: joinIn .9s cubic-bezier(.2,.7,.2,1) both">
-<span style="width: 96px; height: 96px; border-radius: 50%; background: #161616; color: #D4D4D4; font-size: 30px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1px #2A2A2A">{{pl.initial}}</span>
-<span style="font-size: 14px; font-weight: 500">{{pl.name}}</span>
-<span style="margin-top: -8px; font-size: 11px; letter-spacing: .14em; color: #8F8F8F">JOGADOR</span>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 28px">
+<sc-for list="{{peers}}" as="p" hint-placeholder-count="1">
+<div style="{{p.box}}">
+<sc-if value="{{p.cam}}" hint-placeholder-val="{{ false }}"><video ref="{{p.camRef}}" autoplay playsinline muted style="{{p.videoStyle}}"></video></sc-if>
+<sc-if value="{{p.noCam}}" hint-placeholder-val="{{ true }}"><span style="{{p.avatar}}">{{p.initial}}</span></sc-if>
+<span style="font-size: 14px; font-weight: 500">{{p.nome}}</span>
+<span style="margin-top: -8px; font-size: 11px; letter-spacing: .14em; color: #8F8F8F">{{p.status}}</span>
 </div>
 </sc-for>
 </div>
 <sc-if value="{{noPlayers}}" hint-placeholder-val="{{ true }}">
 <span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; color: #7A7A7A; animation: breathe 2.4s ease-in-out infinite alternate">esperando jogadores...</span>
 </sc-if>
+<sc-if value="{{hasVozErro}}" hint-placeholder-val="{{ false }}">
+<span role="alert" style="max-width: 480px; text-align: center; font-size: 13px; color: #D98C8C">{{vozErro}}</span>
+</sc-if>
 </div>
-
-<button onClick="{{simulateJoin}}" style="position: absolute; left: 14px; bottom: 14px; min-height: 36px; padding: 0 10px; border: 0; background: transparent; color: #5E5E5E; font: inherit; font-size: 11px; cursor: pointer">simular jogador entrando (protótipo)</button>
 
 <div style="margin-bottom: 26px; padding: 6px; border-radius: 999px; background: #121212; border: 1px solid #1E1E1E; display: flex; align-items: center; gap: 4px; animation: fadeUp .7s ease .6s both">
 <button onClick="{{toggleMic}}" aria-label="{{micLabel}}" title="{{micLabel}}" style="{{micBtnStyle}}"><sc-if value="{{micOn}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg></sc-if><sc-if value="{{micOff}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path><path d="M4 4l16 16"></path></svg></sc-if></button>
 <button onClick="{{toggleDeaf}}" aria-label="{{deafLabel}}" title="{{deafLabel}}" style="{{deafBtnStyle}}"><sc-if value="{{hearOn}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"></path><rect x="3.5" y="14" width="4" height="6" rx="1.5"></rect><rect x="16.5" y="14" width="4" height="6" rx="1.5"></rect></svg></sc-if><sc-if value="{{hearOff}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"></path><rect x="3.5" y="14" width="4" height="6" rx="1.5"></rect><rect x="16.5" y="14" width="4" height="6" rx="1.5"></rect><path d="M4 4l16 16"></path></svg></sc-if></button>
-<button aria-label="Compartilhar tela (em breve)" title="Compartilhar tela (em breve)" aria-disabled="true" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #5E5E5E; display: flex; align-items: center; justify-content: center; cursor: not-allowed"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></button>
+<button onClick="{{toggleCam}}" aria-label="{{camLabel}}" title="{{camLabel}}" aria-pressed="{{camOn}}" style="{{camBtnStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="M16 10.5l5-3v9l-5-3z"></path></svg></button>
+<button onClick="{{toggleScreen}}" aria-label="{{screenLabel}}" title="{{screenLabel}}" aria-pressed="{{screenOn}}" style="{{screenBtnStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></button>
 <button onClick="{{openSettings}}" aria-label="Configurações de voz" title="Configurações de voz" class="icon-btn" style="width: 44px; height: 44px; border-radius: 50%"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
 <span aria-hidden="true" style="width: 1px; height: 22px; background: #262626; margin: 0 4px"></span>
 <button onClick="{{endSession}}" aria-label="Encerrar sessão" title="Encerrar sessão" class="icon-btn" style="width: 44px; height: 44px; border-radius: 50%"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"></path><path d="M10 16l-4-4 4-4M6 12h10"></path></svg></button>
@@ -1524,6 +1542,8 @@ class Component extends DCLogic {
     // Pular a intro: dois cliques em qualquer lugar da tela enquanto o dado rola.
     this.onDbl = () => { if (this.state.phase === 'rolling' && Date.now() - (this.rollAt || 0) > 400) this.skip(); };
     window.addEventListener('dblclick', this.onDbl);
+    if (window.QSMP_REDE) window.QSMP_REDE.attach(this);
+    if (window.QSMP_VOZ) window.QSMP_VOZ.ouvir(() => this.forceUpdate());
     this.fit();
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.draw(0);
@@ -1531,13 +1551,27 @@ class Component extends DCLogic {
   componentWillUnmount() { window.removeEventListener('resize', this.onResize); window.removeEventListener('dblclick', this.onDbl); cancelAnimationFrame(this.raf); cancelAnimationFrame(this.miniRaf); this.timers.forEach((t) => clearTimeout(t)); clearInterval(this.clock); clearTimeout(this.eraseTimer); this.stopTest(); }
   componentDidUpdate() {
     if (!this.raf && this.state.phase === 'panel') this.draw(this.t);
+    // entrou ou saiu da conta: liga a rede da mesa e abre o convite pendente
+    const chave = this.state.logged ? this.state.email : '';
+    if (chave !== this.redeChave) {
+      this.redeChave = chave;
+      if (this.rede && chave) { this.rede.limparAoVivo(); this.rede.sincronizar(); }
+    }
+    if (chave && this.state.phase === 'panel') {
+      let conv = null; try { conv = sessionStorage.getItem('qsmp.convite'); } catch (e) {}
+      if (conv) {
+        try { sessionStorage.removeItem('qsmp.convite'); } catch (e) {}
+        this.setState({ side: 'jogador', pTab: 'camps', pCampKey: null, pCode: conv, pCodeErr: '' }, () => this.joinCamp());
+      }
+    }
     if (this.focusTitle && this.titleInput) { this.focusTitle = false; this.titleInput.focus(); const n = this.titleInput.value.length; this.titleInput.setSelectionRange(n, n); }
     if (this.focusChannel && this.channelInput) { this.focusChannel = false; this.channelInput.focus(); }
     if (this.focusSession && this.sessionInput) { this.focusSession = false; this.sessionInput.focus(); }
     if (this.focusChar && this.charInput) { this.focusChar = false; setTimeout(() => this.charInput && this.charInput.focus(), 650); }
   }
   load(k, d) { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
-  save(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  save(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); if (window.QSMP_REDE) window.QSMP_REDE.onSave(k, v); return true; } catch (e) { return false; } }
+  get rede() { return window.QSMP_REDE; }
   hash(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h >>> 0); }
   login(e) {
     e.preventDefault();
@@ -1588,6 +1622,8 @@ class Component extends DCLogic {
   }
   doLogout() {
     try { window.localStorage.removeItem('qsmp.sessao'); } catch (err) {}
+    if (window.QSMP_VOZ) window.QSMP_VOZ.sair();
+    if (this.rede) this.rede.parar();
     this.setState({ logged: false, name: '', email: '', side: null, picked: null, mode: 'entrar', camps: [], chars: [], focusId: null, fichaId: null, wizId: null, creating: false, inCamp: false, openId: null, bookAnim: 'in', session: null, editing: false }); clearInterval(this.clock);
   }
   readImage(e, done) {
@@ -1693,7 +1729,7 @@ class Component extends DCLogic {
     if (nome) { camps = camps.map((c) => c.id === this.state.openId ? Object.assign({}, c, { nome: nome }) : c); this.save('qsmp.campanhas.' + this.state.email, camps); }
     this.setState({ camps: camps, editing: false, erasing: false });
   }
-  setVz(patch) { const vz = Object.assign({}, this.state.vz, patch); this.save('qsmp.voz', vz); this.setState({ vz: vz }); }
+  setVz(patch) { const vz = Object.assign({}, this.state.vz, patch); this.save('qsmp.voz', vz); this.setState({ vz: vz }); this.state.vz = vz; }
   async openSettings() {
     this.setState({ settingsOpen: true });
     try {
@@ -1721,7 +1757,7 @@ class Component extends DCLogic {
       const list = await navigator.mediaDevices.enumerateDevices();
       const pick = (k) => list.filter((d) => d.kind === k && d.deviceId && d.deviceId !== 'default').map((d, i) => ({ id: d.deviceId, label: d.label || ((k === 'audioinput' ? 'Microfone ' : 'Saída ') + (i + 1)) }));
       this.setState({ devices: { input: pick('audioinput'), output: pick('audiooutput') } });
-    } catch (e) { this.setState({ micError: 'Não consegui acessar o microfone aqui no protótipo. No app instalado isso funciona normalmente.' }); }
+    } catch (e) { this.setState({ micError: 'Não consegui acessar o microfone. Libere a permissão do microfone no cadeado da barra de endereço.' }); }
   }
   stopTest() {
     if (this.test) { cancelAnimationFrame(this.test.raf); this.test.stream.getTracks().forEach((t) => t.stop()); this.test.ac.close(); this.test = null; }
@@ -1730,11 +1766,39 @@ class Component extends DCLogic {
   confirmSession(e) {
     if (e && e.preventDefault) e.preventDefault();
     const title = this.state.sessionName.trim() || this.sessionPlaceholder();
-    this.setState({ sessionTitle: title, session: 'opening' });
+    this.setState({ sessionTitle: title, session: 'opening', liveKey: null, vozErro: '' });
+    const inicio = Date.now();
+    const id = this.state.openId;
+    const code = this.state.inviteCode || this.campCode();
+    this.updCamp(this.state.email, id, (c) => Object.assign(c, { aoVivo: { titulo: title, inicio: inicio } }));
+    this.entrarVoz(code);
     this.timers.push(setTimeout(() => {
-      this.setState({ session: 'live', startedAt: Date.now() });
+      this.setState({ session: 'live', startedAt: inicio });
       clearInterval(this.clock); this.clock = setInterval(() => this.forceUpdate(), 1000);
     }, 2500));
+  }
+  entrarVoz(codigo) {
+    if (!window.QSMP_VOZ || !codigo) return;
+    this.setState({ mic: true, deaf: false, vozErro: '' });
+    const papel = this.state.liveKey ? 'JOGADOR' : 'MESTRE';
+    window.QSMP_VOZ.entrar(codigo, this.state.name, papel, this.state.vz).catch((e) => {
+      console.error(e);
+      const naMesa = window.QSMP_VOZ.on;
+      const negado = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+      const motivo = negado ? 'O navegador bloqueou o microfone (libere no cadeado da barra de endereço).' : 'Não achei um microfone.';
+      this.setState({ mic: false, vozErro: naMesa ? motivo + ' Você está na mesa só ouvindo.' : 'A voz não conectou. Confira a internet e tente sair e entrar de novo.' });
+    });
+  }
+  // jogador entra na sessão ao vivo de uma campanha (x = { dono, c, key })
+  joinLive(x) {
+    const av = x.c.aoVivo; if (!av) return;
+    this.setState({ session: 'live', liveKey: x.key, sessionTitle: av.titulo, startedAt: av.inicio, inviteCode: x.c.codigo || '' }, () => this.entrarVoz(x.c.codigo));
+    clearInterval(this.clock); this.clock = setInterval(() => this.forceUpdate(), 1000);
+  }
+  leaveLive() {
+    clearInterval(this.clock);
+    if (window.QSMP_VOZ) window.QSMP_VOZ.sair();
+    this.setState({ session: null, liveKey: null });
   }
   sessionPlaceholder() { const oc = this.state.camps.find((c) => c.id === this.state.openId); return 'sessão ' + (((oc && oc.sessoes) || 0) + 1); }
   startSession() {
@@ -1744,8 +1808,10 @@ class Component extends DCLogic {
     this.setState({ session: 'naming', inviteCode: code, sessionName: '' });
   }
   endSession() {
+    if (this.state.liveKey) { this.leaveLive(); return; }
     clearInterval(this.clock);
-    const camps = this.state.camps.map((c) => c.id === this.state.openId ? Object.assign({}, c, { sessoes: (c.sessoes || 0) + 1 }) : c);
+    if (window.QSMP_VOZ) window.QSMP_VOZ.sair();
+    const camps = this.state.camps.map((c) => c.id === this.state.openId ? Object.assign({}, c, { sessoes: (c.sessoes || 0) + 1, aoVivo: null }) : c);
     this.save('qsmp.campanhas.' + this.state.email, camps);
     this.setState({ session: null, addingChannel: false, camps: camps, players: [] });
   }
@@ -1793,13 +1859,23 @@ class Component extends DCLogic {
     if (e && e.preventDefault) e.preventDefault();
     let code = this.state.pCode.trim().toUpperCase().replace(/\s+/g, '');
     if (!code) { this.setState({ pCodeErr: 'Digite o código que o mestre passou.' }); return; }
-    if (code.indexOf('QSMP-') !== 0) code = 'QSMP-' + code.replace(/^QSMP/, '');
-    const hit = this.allCamps().find((x) => x.c.codigo === code);
-    if (!hit) { this.setState({ pCodeErr: 'Nenhuma campanha com esse código.' }); return; }
-    if (!(hit.c.membros || []).some((m) => m.email === this.state.email)) {
-      this.updCamp(hit.dono, hit.c.id, (c) => Object.assign(c, { membros: (c.membros || []).concat([{ email: this.state.email, jogador: this.state.name, charId: null, entrou: Date.now() }]) }));
-    }
-    this.setState({ pCode: '', pCodeErr: '', pCampKey: hit.key, pcTrocar: false, pcLeaveAsk: false });
+    if (code.indexOf('QSMP-') !== 0) code = 'QSMP-' + code.replace(/^QSMP-?/, '');
+    if (this.state.pBuscando) return;
+    const entrar = (hit) => {
+      if (hit.dono === this.state.email) { this.setState({ pBuscando: false, pCodeErr: 'Essa campanha é sua. Abra pelo lado do mestre.' }); return; }
+      if (!(hit.c.membros || []).some((m) => m.email === this.state.email)) {
+        this.updCamp(hit.dono, hit.c.id, (c) => Object.assign(c, { membros: (c.membros || []).concat([{ email: this.state.email, jogador: this.state.name, charId: null, entrou: Date.now() }]) }));
+      }
+      this.setState({ pBuscando: false, pCode: '', pCodeErr: '', pTab: 'camps', pCampKey: hit.dono + '|' + hit.c.id, pcTrocar: false, pcLeaveAsk: false });
+    };
+    const local = this.allCamps().find((x) => x.c.codigo === code);
+    if (local && local.dono === this.state.email) { entrar(local); return; }
+    if (!this.rede) { if (local) entrar(local); else this.setState({ pCodeErr: 'Nenhuma campanha com esse código.' }); return; }
+    this.setState({ pBuscando: true, pCodeErr: '' });
+    this.rede.buscar(code).then((hit) => {
+      if (hit) { entrar(hit); return; }
+      this.setState({ pBuscando: false, pCodeErr: 'Não achei a mesa. Confira o código e peça ao mestre para deixar o site aberto.' });
+    });
   }
   openPCamp(x) {
     const me = (x.c.membros || []).find((m) => m.email === this.state.email);
@@ -2443,9 +2519,35 @@ class Component extends DCLogic {
       confirmDeleteChar: (e) => this.confirmDeleteChar(e),
       delCharLocked: s.delCharText !== 'APAGAR',
       delCharBtnStyle: 'height:44px;padding:0 18px;border:0;border-radius:10px;font:inherit;font-size:14px;font-weight:600;' + (s.delCharText === 'APAGAR' ? 'background:#EDEDED;color:#0A0A0A;cursor:pointer' : 'background:#1F1F1F;color:#6B6B6B;cursor:not-allowed'),
-      players: s.players.map((p) => ({ name: p, initial: p.charAt(0) })),
-      noPlayers: s.players.length === 0,
-      simulateJoin: () => { const pool = ['Bruna', 'Caio', 'Lia', 'Davi', 'Iris', 'Theo']; const left = pool.filter((n) => this.state.players.indexOf(n) < 0); if (left.length) this.setState({ players: this.state.players.concat([left[0]]) }); },
+      ...(() => {
+        const V = window.QSMP_VOZ;
+        const liveC = s.liveKey ? this.allCamps().find((x) => x.key === s.liveKey) : null;
+        const mestreNome = liveC ? (liveC.c.mestre || '') : s.name;
+        let ps = V && V.on ? V.pessoas() : [];
+        if (!ps.length) ps = [{ id: 'eu', nome: s.name, eu: true, falando: false, mic: s.mic, cam: false, tela: false }];
+        const stage = ps.find((p) => p.tela);
+        const peers = ps.map((p, i) => {
+          const papel = p.eu ? (s.liveKey ? 'JOGADOR' : 'MESTRE') : (p.papel || ((liveC && p.nome === mestreNome) ? 'MESTRE' : 'JOGADOR'));
+          const ring = p.falando && p.mic ? 'box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 22px rgba(255,255,255,.25)' : 'box-shadow:0 0 0 1px #2A2A2A';
+          return {
+            nome: p.eu ? s.name : p.nome,
+            initial: ((p.eu ? s.name : p.nome) || '?').charAt(0).toUpperCase(),
+            status: papel + (p.mic ? '' : ' · MUDO') + (p.eu && s.deaf ? ' · SEM ÁUDIO' : ''),
+            cam: p.cam, noCam: !p.cam,
+            camRef: V ? V.ref(p.id, 'cam') : null,
+            box: 'width:' + (p.cam ? '240px' : '120px') + ';display:flex;flex-direction:column;align-items:center;gap:12px;animation:' + (i ? 'joinIn .9s cubic-bezier(.2,.7,.2,1) both' : 'fadeUp .7s ease .3s both'),
+            videoStyle: 'width:240px;height:135px;object-fit:cover;border-radius:12px;background:#111111;transition:box-shadow .2s ease;' + ring + (p.eu ? ';transform:scaleX(-1)' : ''),
+            avatar: 'width:96px;height:96px;border-radius:50%;background:#1A1A1A;color:#EDEDED;font-size:30px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:box-shadow .2s ease;' + ring,
+          };
+        });
+        return {
+          peers: peers,
+          noPlayers: ps.length < 2,
+          hasStage: !!stage, stageNome: stage ? (stage.eu ? 'você' : stage.nome) : '', stageRef: stage && V ? V.ref(stage.id, 'tela') : null,
+          liveCampNome: liveC ? liveC.c.nome : (oc ? oc.nome : ''),
+          hasVozErro: !!s.vozErro, vozErro: s.vozErro || '',
+        };
+      })(),
       codeLabel: s.copied ? 'copiado' : s.inviteCode,
       copyCode: () => { try { navigator.clipboard.writeText(this.state.inviteCode); } catch (e) {} this.setState({ copied: true }); this.timers.push(setTimeout(() => this.setState({ copied: false }), 1400)); },
       pickMestre: () => this.pick('mestre'),
@@ -2460,6 +2562,7 @@ class Component extends DCLogic {
         const ac = this.allCamps();
         const mine = ac.filter((x) => (x.c.membros || []).some((m) => m.email === s.email));
         const cur = s.pTab === 'camps' && s.pCampKey ? ac.find((x) => x.key === s.pCampKey) : null;
+        const vivas = mine.filter((x) => x.c.aoVivo && Date.now() - x.c.aoVivo.inicio < 12 * 3600e3 && !(cur && cur.key === x.key)).slice(0, 1);
         const meM = cur ? (cur.c.membros || []).find((m) => m.email === s.email) : null;
         const hasChar = !!(meM && meM.charId != null);
         const tabSt = (on) => "position:relative;pointer-events:auto;min-height:44px;padding:0 4px;border:0;background:transparent;font-family:Caveat,'Segoe Print',cursive;font-size:27px;font-weight:700;cursor:pointer;transition:color .3s ease;color:" + (on ? '#EDEDED' : '#6E6E6E');
@@ -2470,11 +2573,16 @@ class Component extends DCLogic {
           pcList: s.pTab === 'camps' && !cur, pcDetail: !!cur,
           pCode: s.pCode, setPCode: (e) => this.setState({ pCode: e.target.value.toUpperCase(), pCodeErr: '' }), joinCamp: (e) => this.joinCamp(e),
           pHasCodeErr: !!s.pCodeErr, pCodeErr: s.pCodeErr,
+          pJoinHint: s.pBuscando ? 'Procurando a mesa do mestre… (até 15 segundos)' : 'Peça o código ou o link ao mestre. Ele aparece em “Convidar jogadores”, dentro da campanha. O mestre precisa estar com o site aberto.',
           pCampCount: mine.length, pNoCamps: mine.length === 0,
           pCamps: mine.map((x, i) => { const m = x.c.membros.find((mm) => mm.email === s.email); const n = x.c.membros.filter((mm) => mm.charId != null).length; return { nome: x.c.nome, sub: ['mestre: ' + (x.c.mestre || x.dono.split('@')[0]), n === 1 ? '1 personagem na mesa' : n + ' personagens na mesa'].join(' · '), meu: m && m.charId != null ? m.nome : 'sem personagem', meuStyle: (m && m.charId != null) ? "font-family:Caveat,'Segoe Print',cursive;font-size:24px;color:#EDEDED" : "font-family:Caveat,'Segoe Print',cursive;font-size:22px;color:#6E6E6E", open: () => this.openPCamp(x), anim: 'animation:fadeUp .5s ease ' + (0.05 + i * 0.06).toFixed(2) + 's both' }; }),
           pcNome: cur ? cur.c.nome : '', pcDesc: cur ? (cur.c.desc || '') : '', pcHasDesc: !!(cur && cur.c.desc),
           pcMeta: cur ? ('ORDEM PARANORMAL · MESTRE: ' + (cur.c.mestre || cur.dono.split('@')[0]).toUpperCase()) : '',
           pcBack: () => this.setState({ pCampKey: null, pcTrocar: false, pcLeaveAsk: false }),
+          pLives: vivas.map((x) => ({ nome: x.c.mestre || 'O mestre', titulo: x.c.aoVivo.titulo, join: () => this.joinLive(x) })),
+          pcAoVivo: !!(cur && cur.c.aoVivo && Date.now() - cur.c.aoVivo.inicio < 12 * 3600e3),
+          pcLiveTitulo: cur && cur.c.aoVivo ? cur.c.aoVivo.titulo : '',
+          pcJoinLive: () => cur && this.joinLive(cur),
           pcHasChar: hasChar && !s.pcTrocar, pcChoosing: !!cur && (!hasChar || s.pcTrocar), pcCanCancel: hasChar && s.pcTrocar,
           pcCharNome: meM ? meM.nome || '' : '', pcCharSub: meM ? meM.sub || '' : '', pcCharFoto: meM ? meM.foto || '' : '', pcCharHasFoto: !!(meM && meM.foto), pcCharNoFoto: !(meM && meM.foto), pcCharIni: ((meM && meM.nome) || '?').charAt(0).toUpperCase(),
           pcOpenFicha: () => { if (!meM) return; const ch = s.chars.find((c) => c.id === meM.charId); if (!ch) return; if (ch.ficha && (!ch.ficha.etapa || ch.ficha.etapa === 'pronta')) this.openFicha(ch.id); else this.startFicha(ch.id); },
@@ -2505,6 +2613,8 @@ class Component extends DCLogic {
       closeCamp: () => this.closeCamp(),
       invite: () => this.setState({ inviteCode: this.campCode() }),
       hasInvite: !!s.inviteCode, inviteCode: s.inviteCode,
+      inviteLinkLabel: s.linkCopied ? 'link copiado' : 'Copiar link de convite',
+      copyInviteLink: () => { const url = location.origin + location.pathname + '#c=' + this.state.inviteCode; try { navigator.clipboard.writeText(url); } catch (e) {} this.setState({ linkCopied: true }); this.timers.push(setTimeout(() => this.setState({ linkCopied: false }), 1600)); },
       noop: () => {},
       editing: s.editing, notEditing: !s.editing, editName: s.editName,
       startEdit: () => this.startEdit(),
@@ -2538,10 +2648,10 @@ class Component extends DCLogic {
       inputDevices: [{ id: 'default', label: 'Padrão do sistema' }].concat(s.devices.input),
       outputDevices: [{ id: 'default', label: 'Padrão do sistema' }].concat(s.devices.output),
       vzInput: s.vz.input, vzOutput: s.vz.output, vzInVol: s.vz.inVol, vzOutVol: s.vz.outVol, vzSens: s.vz.sens,
-      setVzInput: (e) => { this.stopTest(); this.setVz({ input: e.target.value }); },
-      setVzOutput: (e) => this.setVz({ output: e.target.value }),
+      setVzInput: (e) => { this.stopTest(); this.setVz({ input: e.target.value }); if (window.QSMP_VOZ && window.QSMP_VOZ.on) window.QSMP_VOZ.refazerMic(this.state.vz); },
+      setVzOutput: (e) => { this.setVz({ output: e.target.value }); if (window.QSMP_VOZ) window.QSMP_VOZ.saida(e.target.value); },
       setVzInVol: (e) => this.setVz({ inVol: +e.target.value }),
-      setVzOutVol: (e) => this.setVz({ outVol: +e.target.value }),
+      setVzOutVol: (e) => { this.setVz({ outVol: +e.target.value }); if (window.QSMP_VOZ) window.QSMP_VOZ.volumeSaida(+e.target.value); },
       setVzSens: (e) => this.setVz({ sens: +e.target.value }),
       modeVoz: s.vz.mode === 'voz', modePtt: s.vz.mode === 'ptt',
       setModeVoz: () => this.setVz({ mode: 'voz' }), setModePtt: () => this.setVz({ mode: 'ptt' }),
@@ -2551,9 +2661,9 @@ class Component extends DCLogic {
       testLabel: s.testing ? 'Parar teste' : 'Testar microfone',
       meterStyle: 'height:4px;border-radius:2px;background:#EDEDED;transition:width .08s linear;width:' + s.level + '%',
       hasMicError: !!s.micError, micError: s.micError,
-      vzToggles: [['noise', 'Supressão de ruído', 'Corta teclado, ventilador e barulho de fundo'], ['echo', 'Cancelamento de eco', 'Evita que sua caixa de som volte no microfone'], ['agc', 'Ganho automático', 'Equilibra o volume quando você fala mais alto ou baixo']].map((t) => { const on = !!s.vz[t[0]]; return { id: 'vz-' + t[0], label: t[1], hint: t[2], on: on, flip: () => { this.stopTest(); this.setVz({ [t[0]]: !on }); }, track: 'position:relative;flex:none;width:40px;height:24px;border:0;border-radius:999px;cursor:pointer;transition:background .25s ease;' + (on ? 'background:#EDEDED' : 'background:#2A2A2A'), knob: 'position:absolute;top:3px;width:18px;height:18px;border-radius:50%;transition:left .25s cubic-bezier(.2,.7,.2,1);' + (on ? 'left:19px;background:#0A0A0A' : 'left:3px;background:#8F8F8F') }; }),
+      vzToggles: [['noise', 'Supressão de ruído com IA', 'RNNoise no seu PC: corta teclado, ventilador e barulho de fundo'], ['echo', 'Cancelamento de eco', 'Evita que sua caixa de som volte no microfone'], ['agc', 'Ganho automático', 'Equilibra o volume quando você fala mais alto ou baixo']].map((t) => { const on = !!s.vz[t[0]]; return { id: 'vz-' + t[0], label: t[1], hint: t[2], on: on, flip: () => { this.stopTest(); this.setVz({ [t[0]]: !on }); if (window.QSMP_VOZ && window.QSMP_VOZ.on) window.QSMP_VOZ.refazerMic(this.state.vz); }, track: 'position:relative;flex:none;width:40px;height:24px;border:0;border-radius:999px;cursor:pointer;transition:background .25s ease;' + (on ? 'background:#EDEDED' : 'background:#2A2A2A'), knob: 'position:absolute;top:3px;width:18px;height:18px;border-radius:50%;transition:left .25s cubic-bezier(.2,.7,.2,1);' + (on ? 'left:19px;background:#0A0A0A' : 'left:3px;background:#8F8F8F') }; }),
       opening: s.session === 'opening',
-      live: s.session === 'live' && !!oc,
+      live: s.session === 'live' && (!!oc || !!s.liveKey),
       elapsed: (() => { const t = s.startedAt ? Math.floor((Date.now() - s.startedAt) / 1000) : 0; const h = Math.floor(t/3600), m = Math.floor(t/60) % 60, x = t % 60; const p = (n) => (n < 10 ? '0' : '') + n; return (h ? h + ':' : '') + p(m) + ':' + p(x); })(),
       channels: s.channels.map((c) => { const on = c.id === s.activeCh; return { name: c.name, here: on, member: s.name, initial: (s.name || '?').charAt(0).toUpperCase(), avatar: 'width:24px;height:24px;flex:none;border-radius:50%;background:#262626;color:#EDEDED;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;' + (s.mic && !s.deaf ? 'box-shadow:0 0 0 2px rgba(255,255,255,.6)' : ''), join: () => this.setState({ activeCh: c.id }), style: 'min-height:34px;padding:0 14px;border:0;border-radius:999px;font:inherit;font-size:13px;cursor:pointer;transition:background .25s ease,color .25s ease;' + (on ? 'background:#1C1C1C;color:#EDEDED' : 'background:transparent;color:#8F8F8F') }; }),
       activeChannelName: (s.channels.find((c) => c.id === s.activeCh) || s.channels[0]).name,
@@ -2571,8 +2681,28 @@ class Component extends DCLogic {
       micOn: s.mic, micOff: !s.mic, hearOn: !s.deaf, hearOff: s.deaf,
       micLabel: s.mic ? 'Desligar microfone' : 'Ligar microfone',
       deafLabel: s.deaf ? 'Ligar áudio' : 'Desligar áudio',
-      toggleMic: () => this.setState({ mic: !this.state.mic }),
-      toggleDeaf: () => this.setState({ deaf: !this.state.deaf }),
+      toggleMic: () => {
+        const V = window.QSMP_VOZ;
+        if (V && V.on && !V.temMic) {
+          // entrou sem microfone: tenta de novo
+          V.refazerMic(this.state.vz).then(() => this.setState({ mic: true, vozErro: '' })).catch(() => this.setState({ mic: false, vozErro: 'Ainda não consegui o microfone. Libere no cadeado da barra de endereço.' }));
+          return;
+        }
+        const on = !this.state.mic; this.setState({ mic: on }); if (V) V.mic(on);
+      },
+      toggleDeaf: () => { const d = !this.state.deaf; this.setState({ deaf: d, mic: d ? false : this.state.mic }); if (window.QSMP_VOZ) { window.QSMP_VOZ.surdo(d); if (d) window.QSMP_VOZ.mic(false); } },
+      ...(() => {
+        const V = window.QSMP_VOZ; const cam = !!(V && V.camLigada), tela = !!(V && V.telaLigada);
+        const st = (on) => 'width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease,color .2s ease;' + (on ? 'background:#EDEDED;color:#0A0A0A' : 'background:transparent;color:#D4D4D4');
+        return {
+          camOn: cam ? 'true' : 'false', screenOn: tela ? 'true' : 'false',
+          camLabel: cam ? 'Desligar câmera' : 'Ligar câmera',
+          screenLabel: tela ? 'Parar de compartilhar a tela' : 'Compartilhar tela',
+          camBtnStyle: st(cam), screenBtnStyle: st(tela),
+          toggleCam: () => { if (V && V.on) V.camera().catch(() => this.setState({ vozErro: 'Não consegui abrir a câmera. Libere a permissão no cadeado da barra de endereço.' })); else this.setState({ vozErro: 'A voz ainda não conectou.' }); },
+          toggleScreen: () => { if (V && V.on) V.tela(); else this.setState({ vozErro: 'A voz ainda não conectou.' }); },
+        };
+      })(),
       micBtnStyle: 'width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease,color .2s ease;' + (s.mic ? 'background:transparent;color:#D4D4D4' : 'background:#EDEDED;color:#0A0A0A'),
       deafBtnStyle: 'width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease,color .2s ease;' + (!s.deaf ? 'background:transparent;color:#D4D4D4' : 'background:#EDEDED;color:#0A0A0A'),
       endSession: () => this.endSession(),
