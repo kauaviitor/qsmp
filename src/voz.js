@@ -11,7 +11,7 @@ const base = new URL('../vendor/noise/', import.meta.url).href;
 let room = null, info = null, fimAcao = null, listener = null, fimFn = null;
 let cam = null, tela = null;
 const pessoas = new Map();   // peerId -> { nome, papel, mic, cam, tela, falando, audio, camStream, telaStream, an }
-let euInfo = { nome: '', papel: '' };
+let euInfo = { nome: '', papel: '' }, euExtra = null;
 const videoEls = new Map(), refFns = new Map();
 let tickFala = 0, tickQual = 0;
 
@@ -214,7 +214,7 @@ function ajustarQualidade() {
   }
 }
 
-function meuEstado() { return { nome: euInfo.nome, papel: euInfo.papel, mic: micOn && pipe.ok, cam: !!cam, tela: !!tela }; }
+function meuEstado() { return { nome: euInfo.nome, papel: euInfo.papel, mic: micOn && pipe.ok, cam: !!cam, tela: !!tela, extra: euExtra }; }
 
 async function mandarStreams(target) {
   const opt = target ? { target } : {};
@@ -239,6 +239,7 @@ export const Voz = {
   get on() { return !!room; },
   get ruidoIA() { return pipe.ia; },
   get temMic() { return pipe.ok; },
+  get extra() { return euExtra; },
   get testando() { return !room && pipe.ok; },
   ouvir(fn) { listener = fn; },
   // o mestre encerrou ou saiu: a sessão acaba para quem é jogador
@@ -270,7 +271,7 @@ export const Voz = {
   async entrar(codigo, nome, papel, vz) {
     if (room) await Voz.sair();
     cfg = normCfg(vz);
-    euInfo = { nome, papel }; micOn = true; deaf = false;
+    euInfo = { nome, papel }; euExtra = null; micOn = true; deaf = false;
     base_();
     // sem microfone a pessoa ainda entra para ouvir e ver a tela
     let erroMic = null;
@@ -297,7 +298,7 @@ export const Voz = {
     });
     estado.onMessage((d, { peerId }) => {
       const p = pessoas.get(peerId) || {};
-      Object.assign(p, { nome: d.nome || '...', papel: d.papel || '', mic: !!d.mic, cam: !!d.cam, tela: !!d.tela });
+      Object.assign(p, { nome: d.nome || '...', papel: d.papel || '', mic: !!d.mic, cam: !!d.cam, tela: !!d.tela, extra: d.extra || null });
       if (!d.cam) p.camStream = null;
       if (!d.tela) p.telaStream = null;
       pessoas.set(peerId, p);
@@ -344,6 +345,9 @@ export const Voz = {
 
   surdo(sim) { deaf = sim; atualizarSaidas(); notify(); },
 
+  // perfil, personagem e layout que os outros veem (fotos já em miniatura)
+  perfil(extra) { euExtra = extra; if (info) info.send(meuEstado()); notify(); },
+
   // entrou sem microfone: tenta de novo
   async refazerMic(vz) {
     if (vz) cfg = normCfg(vz);
@@ -387,8 +391,8 @@ export const Voz = {
 
   pessoas() {
     if (!room) return [];
-    const lista = [{ id: 'eu', nome: euInfo.nome, papel: euInfo.papel, eu: true, falando: gateAberto && micOn, mic: micOn && pipe.ok, cam: !!cam, tela: !!tela }];
-    for (const [id, p] of pessoas) lista.push({ id, nome: p.nome, papel: p.papel, eu: false, falando: !!p.falando, mic: p.mic !== false, cam: !!(p.cam && p.camStream), tela: !!(p.tela && p.telaStream) });
+    const lista = [{ id: 'eu', nome: euInfo.nome, papel: euInfo.papel, eu: true, falando: gateAberto && micOn, mic: micOn && pipe.ok, cam: !!cam, tela: !!tela, extra: euExtra }];
+    for (const [id, p] of pessoas) lista.push({ id, nome: p.nome, papel: p.papel, eu: false, falando: !!p.falando, mic: p.mic !== false, cam: !!(p.cam && p.camStream), tela: !!(p.tela && p.telaStream), extra: p.extra || null });
     return lista;
   },
 
