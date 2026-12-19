@@ -2,29 +2,30 @@
 
 Site de mesa de RPG para um grupo de amigos: intro com o d20, criar conta, lado do Mestre (campanhas, jogadores, sessão) e lado do Jogador (personagens, fichas, inventário).
 
+No ar em https://kauaviitor.github.io/qsmp/
+
+## Como a mesa funciona entre PCs
+
+Não tem servidor, banco de dados nem conta em serviço nenhum. Os PCs se conectam direto (WebRTC):
+
+- **Campanhas**: ficam no PC do mestre. O jogador entra com o código (`QSMP-XXXX`) ou com o link de convite (`.../qsmp/#c=QSMP-XXXX`) e escolhe o personagem. Para isso o mestre precisa estar com o site aberto. Depois, cada jogador guarda uma cópia da campanha no próprio navegador.
+- **Sessão ao vivo**: quando o mestre inicia a sessão, os jogadores da campanha veem o aviso "está ao vivo" e entram.
+- **Voz, câmera e tela**: vão direto de PC para PC (voz 64 kbps, câmera 720p, tela até 1080p 30 fps). A supressão de ruído por IA (RNNoise) roda no próprio PC. Funciona melhor com até umas 6 pessoas.
+- Para os PCs se acharem, usamos relays Nostr públicos (via Trystero) e servidores STUN públicos. Eles só trocam o "aperto de mão" inicial, criptografado com o código da mesa.
+
+Limitações: dados ficam no navegador de cada um (limpar os dados do site apaga tudo); algumas redes muito fechadas (alguns 4G ou redes de empresa) podem bloquear a conexão direta.
+
 ## Como rodar no seu PC
 
-O site não precisa de build. Basta servir a pasta com qualquer servidor estático, por exemplo:
+Sem build. Sirva a pasta com qualquer servidor estático (ex.: `npx serve .`) e abra o endereço.
 
-```
-npx serve .
-```
+## Organização
 
-e abrir o endereço que aparecer (normalmente http://localhost:3000).
-
-## Como está organizado
-
-- `index.html` — página de entrada; carrega o React pelo esm.sh.
-- `src/main.js` — abre a tela principal.
-- `src/dc-lite.js` — pequeno motor que transforma as telas `.dc.html` em componentes React.
-- `src/telas/Main.dc.html` — o app inteiro (template + lógica), vindo do protótipo.
-- `design/Estetica.dc.html` — referência da estética (cores, fonte, botões).
-
-## Estado atual
-
-Por enquanto tudo fica salvo no `localStorage` de cada navegador, então cada pessoa vê só os próprios dados.
-Próximos passos para jogar junto:
-
-1. Hospedar de graça na Vercel ou Netlify (importar este repositório, sem configuração de build).
-2. Trocar o `localStorage` pelo Supabase (plano grátis) para contas, campanhas e fichas compartilhadas e rolagens em tempo real.
-3. Voz: usar o Discord junto.
+- `index.html` — entrada e importmap.
+- `src/main.js` — abre a tela principal e lê o link de convite.
+- `src/dc-lite.js` — motor que transforma as telas `.dc.html` em componentes React.
+- `src/telas/Main.dc.html` — o app inteiro (template + lógica).
+- `src/rede.js` — sincroniza campanhas entre os PCs.
+- `src/voz.js` — voz, câmera, tela e supressão de ruído.
+- `vendor/` — cópias locais do React, do Trystero e do RNNoise (assim o site não depende de CDN).
+- `design/Estetica.dc.html` — referência da estética.
