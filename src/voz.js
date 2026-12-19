@@ -8,7 +8,7 @@ import { RnnoiseWorkletNode, loadRnnoise } from '../vendor/noise/index.js';
 const APP_ID = 'kauaviitor.github.io/qsmp';
 const base = new URL('../vendor/noise/', import.meta.url).href;
 
-let room = null, info = null, fimAcao = null, listener = null, fimFn = null;
+let room = null, info = null, fimAcao = null, listener = null, fimFn = null, cmdAcao = null, cmdFn = null;
 let cam = null, tela = null;
 const pessoas = new Map();   // peerId -> { nome, papel, mic, cam, tela, falando, audio, camStream, telaStream, an }
 let euInfo = { nome: '', papel: '' }, euExtra = null;
@@ -16,7 +16,7 @@ const videoEls = new Map(), refFns = new Map();
 let tickFala = 0, tickQual = 0;
 
 // configurações atuais
-let cfg = { input: 'default', output: 'default', inVol: 100, outVol: 100, mode: 'voz', sens: 60, ns: 'ia', echo: true, agc: true, kbps: 96, retorno: false, vols: {} };
+let cfg = { input: 'default', output: 'default', inVol: 100, outVol: 100, mode: 'voz', sens: 60, ns: 'ia', echo: true, agc: true, kbps: 128, retorno: false, vols: {} };
 let micOn = true, deaf = false;
 
 const notify = () => { if (listener) listener(); requestAnimationFrame(syncVideos); };
@@ -24,7 +24,7 @@ const notify = () => { if (listener) listener(); requestAnimationFrame(syncVideo
 function normCfg(vz) {
   const c = Object.assign({}, cfg, vz || {});
   if (!c.ns) c.ns = vz && vz.noise === false ? 'off' : 'ia';
-  c.kbps = [64, 96, 128, 160].indexOf(+c.kbps) >= 0 ? +c.kbps : 96;
+  c.kbps = [64, 96, 128, 160].indexOf(+c.kbps) >= 0 ? +c.kbps : 128;
   c.vols = c.vols || {};
   return c;
 }
@@ -51,8 +51,15 @@ function base_() {
   pipe.dest = a.createMediaStreamDestination();
   pipe.mon = a.createGain(); pipe.mon.gain.value = 0;
   pipe.monDest = a.createMediaStreamDestination();
-  pipe.gain.connect(pipe.an);
-  pipe.gain.connect(pipe.gate);
+  // corta ronco grave, segura picos e deixa o volume mais constante
+  pipe.hp = a.createBiquadFilter(); pipe.hp.type = 'highpass'; pipe.hp.frequency.value = 80; pipe.hp.Q.value = 0.7;
+  pipe.comp = a.createDynamicsCompressor();
+  pipe.comp.threshold.value = -24; pipe.comp.knee.value = 12; pipe.comp.ratio.value = 3; pipe.comp.attack.value = 0.005; pipe.comp.release.value = 0.2;
+  // atraso curto: o portão abre antes da voz chegar, então o começo das palavras não é cortado
+  pipe.delay = a.createDelay(0.2); pipe.delay.delayTime.value = 0.04;
+  pipe.gain.connect(pipe.hp); pipe.hp.connect(pipe.comp);
+  pipe.comp.connect(pipe.an);
+  pipe.comp.connect(pipe.delay); pipe.delay.connect(pipe.gate);
   pipe.gate.connect(pipe.dest);
   pipe.gate.connect(pipe.mon);
   pipe.mon.connect(pipe.monDest);
@@ -132,12 +139,12 @@ function laçoPortao() {
     if (!micOn) abrir = false;
     else if (cfg.mode === 'ptt') abrir = ptt;
     else {
-      if (nivelDb > limiarDb()) gateAte = agora + 350;
+      if (nivelDb > limiarDb()) gateAte = agora + 450;
       abrir = agora < gateAte;
     }
     if (abrir !== gateAberto) {
       gateAberto = abrir;
-      pipe.gate.gain.setTargetAtTime(abrir ? 1 : 0, ctx().currentTime, abrir ? 0.004 : 0.06);
+      pipe.gate.gain.setTargetAtTime(abrir ? 1 : 0, ctx().currentTime, abrir ? 0.004 : 0.09);
       notify();
     }
     setTimeout(passo, 20);
@@ -196,6 +203,9 @@ function atualizarSaidas() {
 function ajustarQualidade() {
   if (!room) return;
   const peers = room.getPeers();
+  // cada pessoa recebe uma cópia da tela: divide a banda de envio para não engasgar
+  const n = Math.max(1, Object.keys(peers).length);
+  const telaBps = Math.round(Math.max(2500000, Math.min(8000000, 14000000 / n)) / 100000) * 100000;
   for (const id in peers) {
     const pc = peers[id].connection; if (!pc) continue;
     for (const s of pc.getSenders()) {
@@ -204,11 +214,12 @@ function ajustarQualidade() {
       const e = p.encodings[0];
       let quer;
       if (t.kind === 'audio') quer = { maxBitrate: cfg.kbps * 1000, priority: 'high', networkPriority: 'high' };
-      else if (tela && tela.getVideoTracks()[0] === t) quer = { maxBitrate: 4500000, maxFramerate: 30 };
+      else if (tela && tela.getVideoTracks()[0] === t) quer = { maxBitrate: telaBps, maxFramerate: 60 };
       else quer = { maxBitrate: 1500000, maxFramerate: 30 };
       if (Object.keys(quer).every((k) => e[k] === quer[k])) continue;
       Object.assign(e, quer);
-      if (t.kind === 'video' && tela && tela.getVideoTracks()[0] === t) p.degradationPreference = 'maintain-resolution';
+      // 'balanced': em rede ruim baixa um pouco a resolução em vez de travar os quadros
+      if (t.kind === 'video' && tela && tela.getVideoTracks()[0] === t) p.degradationPreference = 'balanced';
       s.setParameters(p).catch(() => {});
     }
   }
@@ -244,6 +255,9 @@ export const Voz = {
   ouvir(fn) { listener = fn; },
   // o mestre encerrou ou saiu: a sessão acaba para quem é jogador
   aoFim(fn) { fimFn = fn; },
+  // comandos do mestre para um jogador (ex.: mudar vida e sanidade)
+  aoComando(fn) { cmdFn = fn; },
+  comando(peerId, dados) { if (cmdAcao && euInfo.papel === 'MESTRE') cmdAcao.send(dados, { target: peerId }); },
 
   // nível do microfone para o medidor: 0 a 100, limiar e se está transmitindo
   medidor() {
@@ -282,6 +296,8 @@ export const Voz = {
     fimAcao = room.makeAction('fim');
     const acabou = () => { if (euInfo.papel !== 'MESTRE' && room && fimFn) fimFn(); };
     fimAcao.onMessage(acabou);
+    cmdAcao = room.makeAction('cmd');
+    cmdAcao.onMessage((d, { peerId }) => { const p = pessoas.get(peerId); if (p && p.papel === 'MESTRE' && cmdFn) cmdFn(d); });
     room.onPeerJoin(({ peerId }) => {
       pessoas.set(peerId, pessoas.get(peerId) || { nome: '...', papel: '', mic: true, cam: false, tela: false, falando: false });
       estado.send(meuEstado(), { target: peerId });
@@ -326,7 +342,7 @@ export const Voz = {
     if (!room) return;
     clearTimeout(tickFala); clearInterval(tickQual);
     if (euInfo.papel === 'MESTRE' && fimAcao) { try { await fimAcao.send({ fim: true }); } catch (e) {} }
-    const r = room; room = null; info = null; fimAcao = null;
+    const r = room; room = null; info = null; fimAcao = null; cmdAcao = null;
     for (const p of pessoas.values()) { if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }
     pessoas.clear();
     if (cam) { cam.getTracks().forEach((t) => t.stop()); cam = null; }
@@ -378,10 +394,10 @@ export const Voz = {
       room.removeStream(tela); tela.getTracks().forEach((t) => t.stop()); tela = null;
     } else {
       try {
-        tela = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: true, selfBrowserSurface: 'exclude' });
+        tela = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60, max: 60 } }, audio: true, selfBrowserSurface: 'exclude' });
       } catch (e) { tela = null; return; }
       const vt = tela.getVideoTracks()[0];
-      if (vt) { vt.contentHint = 'detail'; vt.onended = () => { if (tela) Voz.tela(); }; }
+      if (vt) { vt.contentHint = 'motion'; vt.onended = () => { if (tela) Voz.tela(); }; }
       await room.addStream(tela, { metadata: { tipo: 'tela' } });
       setTimeout(ajustarQualidade, 600);
     }
