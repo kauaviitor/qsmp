@@ -255,6 +255,9 @@ Lembrar de mim por 30 dias
 <button onClick="{{t.pick}}" aria-current="{{t.cur}}" style="{{t.style}}">{{t.label}}<sc-if value="{{t.on}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 4px; width: 100%; height: 7px"><path pathLength="1" d="M2 6 C 25 2, 55 9, 98 4" fill="none" stroke="#EDEDED" stroke-width="2" stroke-linecap="round" style="stroke-dasharray: 1; animation: draw .5s ease-out both"></path></svg></sc-if></button>
 </sc-for>
 </nav>
+<sc-if value="{{hasFimAviso}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; z-index: 6; left: 50%; top: 74px; transform: translateX(-50%); padding: 12px 20px; border-radius: 999px; background: #1A1A1A; border: 1px solid #2A2A2A; color: #EDEDED; font-size: 14px; animation: fadeUp .5s ease both; white-space: nowrap">{{fimAviso}}</div>
+</sc-if>
 <sc-for list="{{pLives}}" as="lv" hint-placeholder-count="0">
 <div role="status" style="position: absolute; z-index: 6; left: 50%; top: 74px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; padding: 12px 14px 12px 20px; border-radius: 999px; background: #EDEDED; color: #0A0A0A; box-shadow: 0 10px 40px rgba(0,0,0,.6); animation: fadeUp .6s ease both; white-space: nowrap">
 <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #C25B5B; animation: breathe 1.2s ease-in-out infinite alternate"></span>
@@ -1340,8 +1343,8 @@ Lembrar de mim por 30 dias
 </sc-if>
 
 <sc-if value="{{settingsOpen}}" hint-placeholder-val="{{ false }}">
-<div onClick="{{closeSettings}}" aria-hidden="true" style="position: absolute; inset: 0; z-index: 11; background: rgba(0,0,0,.45); animation: fadeIn .25s ease both"></div>
-<section role="dialog" aria-modal="true" aria-labelledby="vz-t" style="position: absolute; left: 16px; bottom: 16px; z-index: 12; width: 360px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); overflow-y: auto; box-sizing: border-box; padding: 22px; border-radius: 16px; background: #111111; border: 1px solid #222222; display: flex; flex-direction: column; gap: 18px; animation: fadeUp .35s cubic-bezier(.2,.7,.2,1) both">
+<div onClick="{{closeSettings}}" aria-hidden="true" style="position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.45); animation: fadeIn .25s ease both"></div>
+<section role="dialog" aria-modal="true" aria-labelledby="vz-t" style="position: fixed; left: 16px; bottom: 16px; z-index: 71; width: 380px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); overflow-y: auto; box-sizing: border-box; padding: 22px; border-radius: 16px; background: #111111; border: 1px solid #222222; display: flex; flex-direction: column; gap: 18px; animation: fadeUp .35s cubic-bezier(.2,.7,.2,1) both">
 <div style="display: flex; align-items: center; justify-content: space-between">
 <h2 id="vz-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 30px; font-weight: 700; color: #EDEDED; transform: rotate(-1.5deg); transform-origin: left">voz</h2>
 <button onClick="{{closeSettings}}" aria-label="Fechar" class="icon-btn" style="width: 36px; height: 36px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
@@ -1353,23 +1356,21 @@ Lembrar de mim por 30 dias
 <sc-for list="{{inputDevices}}" as="d" hint-placeholder-count="1"><option value="{{d.id}}">{{d.label}}</option></sc-for>
 </select>
 </div>
-<div style="display: flex; flex-direction: column; gap: 6px">
-<label for="vz-out" style="font-size: 12px; color: #A1A1A1">Saída de áudio</label>
-<select id="vz-out" class="sel" value="{{vzOutput}}" onChange="{{setVzOutput}}">
-<sc-for list="{{outputDevices}}" as="d" hint-placeholder-count="1"><option value="{{d.id}}">{{d.label}}</option></sc-for>
-</select>
-</div>
 
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; justify-content: space-between; font-size: 12px; color: #A1A1A1"><label for="vz-gin">Volume do microfone</label><span>{{vzInVol}}%</span></div>
-<input id="vz-gin" type="range" min="0" max="200" value="{{vzInVol}}" onChange="{{setVzInVol}}" class="rng">
-<div aria-hidden="true" style="height: 4px; border-radius: 2px; background: #1E1E1E; overflow: hidden"><div style="{{meterStyle}}"></div></div>
-<button onClick="{{testMic}}" style="align-self: flex-start; min-height: 36px; padding: 0 12px; border: 1px solid #262626; border-radius: 8px; background: transparent; color: #D4D4D4; font: inherit; font-size: 13px; cursor: pointer">{{testLabel}}</button>
-<sc-if value="{{hasMicError}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 12px; color: #A1A1A1">{{micError}}</p></sc-if>
+<input id="vz-gin" type="range" min="0" max="200" step="5" value="{{vzInVol}}" onChange="{{setVzInVol}}" class="rng">
+<div aria-hidden="true" style="position: relative; height: 8px; border-radius: 4px; background: #1E1E1E; overflow: hidden"><div style="{{meterStyle}}"></div><sc-if value="{{modeVoz}}" hint-placeholder-val="{{ true }}"><div style="{{meterMarkStyle}}"></div></sc-if></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<sc-if value="{{canTest}}" hint-placeholder-val="{{ true }}"><button onClick="{{testMic}}" style="min-height: 36px; padding: 0 12px; border: 1px solid #262626; border-radius: 8px; background: transparent; color: #D4D4D4; font: inherit; font-size: 13px; cursor: pointer">{{testLabel}}</button></sc-if>
+<span style="font-size: 12px; color: #8F8F8F">{{meterText}}</span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; justify-content: space-between; font-size: 12px; color: #A1A1A1"><label for="vz-gout">Volume da saída</label><span>{{vzOutVol}}%</span></div>
-<input id="vz-gout" type="range" min="0" max="200" value="{{vzOutVol}}" onChange="{{setVzOutVol}}" class="rng">
+<sc-if value="{{hasMicError}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 12px; color: #D98C8C">{{micError}}</p></sc-if>
+</div>
+
+<div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span id="vz-ret" style="font-size: 13px; color: #EDEDED">Ouvir minha voz</span><span style="font-size: 11px; color: #8F8F8F">Você se escuta como os outros te ouvem. Use fone.</span></div>
+<button role="switch" aria-checked="{{retOn}}" aria-labelledby="vz-ret" onClick="{{flipRetorno}}" style="{{retTrack}}"><span style="{{retKnob}}"></span></button>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 8px">
@@ -1381,18 +1382,57 @@ Lembrar de mim por 30 dias
 <sc-if value="{{modeVoz}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; justify-content: space-between; font-size: 12px; color: #A1A1A1"><label for="vz-sens">Sensibilidade</label><span>{{vzSens}}</span></div>
 <input id="vz-sens" type="range" min="0" max="100" value="{{vzSens}}" onChange="{{setVzSens}}" class="rng">
+<p style="margin: 0; font-size: 11px; color: #8F8F8F">A linha no medidor é o ponto em que seu microfone abre. Abaixo dela ninguém te escuta.</p>
 </sc-if>
 <sc-if value="{{modePtt}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 12px; color: #8F8F8F">Segure a tecla V para falar.</p></sc-if>
 </div>
 
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #A1A1A1">Supressão de ruído</span>
+<div role="radiogroup" aria-label="Supressão de ruído" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 10px; background: #0B0B0B">
+<sc-for list="{{nsOpts}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+</div>
+<p style="margin: 0; font-size: 11px; color: #8F8F8F">{{nsHint}}</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #A1A1A1">Qualidade da voz</span>
+<div role="radiogroup" aria-label="Qualidade da voz" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 10px; background: #0B0B0B">
+<sc-for list="{{kbpsOpts}}" as="o" hint-placeholder-count="4"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+</div>
+<p style="margin: 0; font-size: 11px; color: #8F8F8F">Mais alta usa mais internet de envio. 96 kbps já fica bem acima do Discord grátis.</p>
+</div>
+
 <div style="display: flex; flex-direction: column">
-<sc-for list="{{vzToggles}}" as="t" hint-placeholder-count="3">
+<sc-for list="{{vzToggles}}" as="t" hint-placeholder-count="2">
 <div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #1A1A1A">
 <div style="display: flex; flex-direction: column; gap: 2px"><span id="{{t.id}}" style="font-size: 13px; color: #EDEDED">{{t.label}}</span><span style="font-size: 11px; color: #8F8F8F">{{t.hint}}</span></div>
 <button role="switch" aria-checked="{{t.on}}" aria-labelledby="{{t.id}}" onClick="{{t.flip}}" style="{{t.track}}"><span style="{{t.knob}}"></span></button>
 </div>
 </sc-for>
 </div>
+
+<div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #1A1A1A; padding-top: 14px">
+<label for="vz-out" style="font-size: 12px; color: #A1A1A1">Saída de áudio</label>
+<select id="vz-out" class="sel" value="{{vzOutput}}" onChange="{{setVzOutput}}">
+<sc-for list="{{outputDevices}}" as="d" hint-placeholder-count="1"><option value="{{d.id}}">{{d.label}}</option></sc-for>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #A1A1A1"><label for="vz-gout">Volume geral</label><span>{{vzOutVol}}%</span></div>
+<input id="vz-gout" type="range" min="0" max="100" value="{{vzOutVol}}" onChange="{{setVzOutVol}}" class="rng">
+</div>
+<sc-if value="{{hasPeerVols}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; color: #A1A1A1">Volume de cada pessoa</span>
+<sc-for list="{{peerVols}}" as="pv" hint-placeholder-count="0">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #D4D4D4"><span>{{pv.nome}}</span><span>{{pv.v}}%</span></div>
+<input type="range" min="0" max="100" value="{{pv.v}}" onChange="{{pv.set}}" aria-label="{{pv.label}}" class="rng">
+</div>
+</sc-for>
+</div>
+</sc-if>
 </section>
 </sc-if>
 
@@ -1543,7 +1583,7 @@ class Component extends DCLogic {
     this.onDbl = () => { if (this.state.phase === 'rolling' && Date.now() - (this.rollAt || 0) > 400) this.skip(); };
     window.addEventListener('dblclick', this.onDbl);
     if (window.QSMP_REDE) window.QSMP_REDE.attach(this);
-    if (window.QSMP_VOZ) window.QSMP_VOZ.ouvir(() => this.forceUpdate());
+    if (window.QSMP_VOZ) { window.QSMP_VOZ.ouvir(() => this.forceUpdate()); window.QSMP_VOZ.aoFim(() => { if (this.state.liveKey) { this.leaveLive(); this.setState({ fimAviso: 'O mestre encerrou a sessão.' }); this.timers.push(setTimeout(() => this.setState({ fimAviso: '' }), 6000)); } }); }
     this.fit();
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.draw(0);
@@ -1729,41 +1769,35 @@ class Component extends DCLogic {
     if (nome) { camps = camps.map((c) => c.id === this.state.openId ? Object.assign({}, c, { nome: nome }) : c); this.save('qsmp.campanhas.' + this.state.email, camps); }
     this.setState({ camps: camps, editing: false, erasing: false });
   }
-  setVz(patch) { const vz = Object.assign({}, this.state.vz, patch); this.save('qsmp.voz', vz); this.setState({ vz: vz }); this.state.vz = vz; }
-  async openSettings() {
-    this.setState({ settingsOpen: true });
+  setVz(patch) {
+    const vz = Object.assign({}, this.state.vz, patch); this.save('qsmp.voz', vz); this.setState({ vz: vz }); this.state.vz = vz;
+    const V = window.QSMP_VOZ;
+    if (V) V.configurar(vz).catch(() => this.setState({ micError: 'Não consegui abrir esse microfone. Confira a permissão no cadeado da barra de endereço.' }));
+  }
+  segSt(on) { return 'min-height:36px;padding:0 4px;border:0;border-radius:7px;font:inherit;font-size:12px;cursor:pointer;' + (on ? 'background:#1E1E1E;color:#EDEDED' : 'background:transparent;color:#8F8F8F'); }
+  swTrack(on) { return 'position:relative;flex:none;width:40px;height:24px;border:0;border-radius:999px;cursor:pointer;transition:background .25s ease;' + (on ? 'background:#EDEDED' : 'background:#2A2A2A'); }
+  swKnob(on) { return 'position:absolute;top:3px;width:18px;height:18px;border-radius:50%;transition:left .25s cubic-bezier(.2,.7,.2,1);' + (on ? 'left:19px;background:#0A0A0A' : 'left:3px;background:#8F8F8F'); }
+  async listarDispositivos() {
     try {
       const list = await navigator.mediaDevices.enumerateDevices();
-      const pick = (k) => list.filter((d) => d.kind === k && d.deviceId && d.deviceId !== 'default').map((d, i) => ({ id: d.deviceId, label: d.label || ((k === 'audioinput' ? 'Microfone ' : 'Saída ') + (i + 1)) }));
+      const pick = (k) => list.filter((d) => d.kind === k && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications').map((d, i) => ({ id: d.deviceId, label: d.label || ((k === 'audioinput' ? 'Microfone ' : 'Saída ') + (i + 1)) }));
       this.setState({ devices: { input: pick('audioinput'), output: pick('audiooutput') } });
     } catch (e) {}
   }
-  closeSettings() { this.stopTest(); this.setState({ settingsOpen: false }); }
+  openSettings() {
+    this.setState({ settingsOpen: true, micError: '' });
+    this.listarDispositivos();
+    // medidor ao vivo enquanto a janela está aberta
+    clearInterval(this.meterTimer); this.meterTimer = setInterval(() => this.forceUpdate(), 70);
+  }
+  closeSettings() { this.stopTest(); clearInterval(this.meterTimer); this.setState({ settingsOpen: false }); }
   async testMic() {
-    if (this.state.testing) { this.stopTest(); return; }
-    try {
-      const vz = this.state.vz;
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: vz.input !== 'default' ? { exact: vz.input } : undefined, noiseSuppression: vz.noise, echoCancellation: vz.echo, autoGainControl: vz.agc } });
-      const ac = new (window.AudioContext || window.webkitAudioContext)();
-      const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 512; src.connect(an);
-      const buf = new Uint8Array(an.fftSize);
-      this.test = { stream: stream, ac: ac };
-      const tick = () => {
-        an.getByteTimeDomainData(buf); let m = 0; for (let i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i] - 128));
-        this.setState({ level: Math.min(100, Math.round(m / 128 * 100 * (this.state.vz.inVol / 100) * 1.6)) });
-        this.test.raf = requestAnimationFrame(tick);
-      };
-      this.setState({ testing: true, micError: '' }); tick();
-      const list = await navigator.mediaDevices.enumerateDevices();
-      const pick = (k) => list.filter((d) => d.kind === k && d.deviceId && d.deviceId !== 'default').map((d, i) => ({ id: d.deviceId, label: d.label || ((k === 'audioinput' ? 'Microfone ' : 'Saída ') + (i + 1)) }));
-      this.setState({ devices: { input: pick('audioinput'), output: pick('audiooutput') } });
-    } catch (e) { this.setState({ micError: 'Não consegui acessar o microfone. Libere a permissão do microfone no cadeado da barra de endereço.' }); }
+    const V = window.QSMP_VOZ; if (!V || V.on) return;
+    if (V.testando) { this.stopTest(); return; }
+    try { await V.testar(this.state.vz); this.setState({ micError: '' }); this.listarDispositivos(); }
+    catch (e) { this.setState({ micError: 'Não consegui acessar o microfone. Libere a permissão do microfone no cadeado da barra de endereço.' }); }
   }
-  stopTest() {
-    if (this.test) { cancelAnimationFrame(this.test.raf); this.test.stream.getTracks().forEach((t) => t.stop()); this.test.ac.close(); this.test = null; }
-    if (this.state.testing) this.setState({ testing: false, level: 0 });
-  }
-  confirmSession(e) {
+  stopTest() { const V = window.QSMP_VOZ; if (V && V.testando) V.pararTeste(); }  confirmSession(e) {
     if (e && e.preventDefault) e.preventDefault();
     const title = this.state.sessionName.trim() || this.sessionPlaceholder();
     this.setState({ sessionTitle: title, session: 'opening', liveKey: null, vozErro: '' });
@@ -2579,6 +2613,7 @@ class Component extends DCLogic {
           pcNome: cur ? cur.c.nome : '', pcDesc: cur ? (cur.c.desc || '') : '', pcHasDesc: !!(cur && cur.c.desc),
           pcMeta: cur ? ('ORDEM PARANORMAL · MESTRE: ' + (cur.c.mestre || cur.dono.split('@')[0]).toUpperCase()) : '',
           pcBack: () => this.setState({ pCampKey: null, pcTrocar: false, pcLeaveAsk: false }),
+          hasFimAviso: !!s.fimAviso, fimAviso: s.fimAviso || '',
           pLives: vivas.map((x) => ({ nome: x.c.mestre || 'O mestre', titulo: x.c.aoVivo.titulo, join: () => this.joinLive(x) })),
           pcAoVivo: !!(cur && cur.c.aoVivo && Date.now() - cur.c.aoVivo.inicio < 12 * 3600e3),
           pcLiveTitulo: cur && cur.c.aoVivo ? cur.c.aoVivo.titulo : '',
@@ -2647,22 +2682,43 @@ class Component extends DCLogic {
       closeSettings: () => this.closeSettings(),
       inputDevices: [{ id: 'default', label: 'Padrão do sistema' }].concat(s.devices.input),
       outputDevices: [{ id: 'default', label: 'Padrão do sistema' }].concat(s.devices.output),
-      vzInput: s.vz.input, vzOutput: s.vz.output, vzInVol: s.vz.inVol, vzOutVol: s.vz.outVol, vzSens: s.vz.sens,
-      setVzInput: (e) => { this.stopTest(); this.setVz({ input: e.target.value }); if (window.QSMP_VOZ && window.QSMP_VOZ.on) window.QSMP_VOZ.refazerMic(this.state.vz); },
-      setVzOutput: (e) => { this.setVz({ output: e.target.value }); if (window.QSMP_VOZ) window.QSMP_VOZ.saida(e.target.value); },
+      vzInput: s.vz.input, vzOutput: s.vz.output, vzInVol: s.vz.inVol, vzOutVol: Math.min(100, s.vz.outVol), vzSens: s.vz.sens,
+      setVzInput: (e) => this.setVz({ input: e.target.value }),
+      setVzOutput: (e) => this.setVz({ output: e.target.value }),
       setVzInVol: (e) => this.setVz({ inVol: +e.target.value }),
-      setVzOutVol: (e) => { this.setVz({ outVol: +e.target.value }); if (window.QSMP_VOZ) window.QSMP_VOZ.volumeSaida(+e.target.value); },
+      setVzOutVol: (e) => this.setVz({ outVol: +e.target.value }),
       setVzSens: (e) => this.setVz({ sens: +e.target.value }),
-      modeVoz: s.vz.mode === 'voz', modePtt: s.vz.mode === 'ptt',
+      modeVoz: s.vz.mode !== 'ptt', modePtt: s.vz.mode === 'ptt',
       setModeVoz: () => this.setVz({ mode: 'voz' }), setModePtt: () => this.setVz({ mode: 'ptt' }),
-      modeVozStyle: 'min-height:36px;border:0;border-radius:7px;font:inherit;font-size:12px;cursor:pointer;' + (s.vz.mode === 'voz' ? 'background:#1E1E1E;color:#EDEDED' : 'background:transparent;color:#8F8F8F'),
-      modePttStyle: 'min-height:36px;border:0;border-radius:7px;font:inherit;font-size:12px;cursor:pointer;' + (s.vz.mode === 'ptt' ? 'background:#1E1E1E;color:#EDEDED' : 'background:transparent;color:#8F8F8F'),
-      testMic: () => this.testMic(),
-      testLabel: s.testing ? 'Parar teste' : 'Testar microfone',
-      meterStyle: 'height:4px;border-radius:2px;background:#EDEDED;transition:width .08s linear;width:' + s.level + '%',
+      modeVozStyle: this.segSt(s.vz.mode !== 'ptt'),
+      modePttStyle: this.segSt(s.vz.mode === 'ptt'),
+      ...(() => {
+        const V = window.QSMP_VOZ;
+        const m = V ? V.medidor() : { nivel: 0, limiar: 0, aberto: false };
+        const ativo = !!(V && (V.on ? V.temMic : V.testando));
+        const ns = s.vz.ns || (s.vz.noise === false ? 'off' : 'ia');
+        const kb = s.vz.kbps || 96;
+        const ret = !!s.vz.retorno;
+        const peersV = V && V.on ? V.pessoas().filter((p) => !p.eu) : [];
+        return {
+          canTest: !(V && V.on),
+          testMic: () => this.testMic(),
+          testLabel: V && V.testando ? 'Parar teste' : 'Testar microfone',
+          meterStyle: 'position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .06s linear;background:' + (m.aberto ? '#7FD18B' : '#6E6E6E') + ';width:' + (ativo ? m.nivel : 0) + '%',
+          meterMarkStyle: 'position:absolute;top:0;bottom:0;width:2px;background:#EDEDED;left:' + m.limiar + '%',
+          meterText: !ativo ? (V && V.on ? 'Sem microfone' : 'Teste para ver o nível') : (m.aberto ? 'Transmitindo' : (s.vz.mode === 'ptt' ? 'Segure V para falar' : 'Em silêncio')),
+          retOn: ret ? 'true' : 'false',
+          flipRetorno: () => this.setVz({ retorno: !ret }),
+          retTrack: this.swTrack(ret), retKnob: this.swKnob(ret),
+          nsOpts: [['ia', 'IA'], ['nav', 'Navegador'], ['off', 'Desligada']].map((o) => ({ label: o[1], on: ns === o[0] ? 'true' : 'false', pick: () => this.setVz({ ns: o[0], noise: o[0] !== 'off' }), style: this.segSt(ns === o[0]) })),
+          nsHint: ns === 'ia' ? (V && V.temMic && !V.ruidoIA ? 'A IA não carregou neste navegador; o som segue sem filtro.' : 'RNNoise no seu PC: corta teclado, ventilador e barulho de fundo.') : ns === 'nav' ? 'Filtro leve do próprio navegador. Use se a IA deixar a voz robótica.' : 'Som cru do microfone. Bom para microfone de estúdio em sala silenciosa.',
+          kbpsOpts: [[64, 'Normal'], [96, 'Alta'], [128, 'Muito alta'], [160, 'Máxima']].map((o) => ({ label: o[1], on: kb === o[0] ? 'true' : 'false', pick: () => this.setVz({ kbps: o[0] }), style: this.segSt(kb === o[0]) })),
+          hasPeerVols: peersV.length > 0,
+          peerVols: peersV.map((p) => { const v = (s.vz.vols || {})[p.nome]; const val = v == null ? 100 : v; return { nome: p.nome, v: val, label: 'Volume de ' + p.nome, set: (e) => this.setVz({ vols: Object.assign({}, this.state.vz.vols || {}, { [p.nome]: +e.target.value }) }) }; }),
+        };
+      })(),
       hasMicError: !!s.micError, micError: s.micError,
-      vzToggles: [['noise', 'Supressão de ruído com IA', 'RNNoise no seu PC: corta teclado, ventilador e barulho de fundo'], ['echo', 'Cancelamento de eco', 'Evita que sua caixa de som volte no microfone'], ['agc', 'Ganho automático', 'Equilibra o volume quando você fala mais alto ou baixo']].map((t) => { const on = !!s.vz[t[0]]; return { id: 'vz-' + t[0], label: t[1], hint: t[2], on: on, flip: () => { this.stopTest(); this.setVz({ [t[0]]: !on }); if (window.QSMP_VOZ && window.QSMP_VOZ.on) window.QSMP_VOZ.refazerMic(this.state.vz); }, track: 'position:relative;flex:none;width:40px;height:24px;border:0;border-radius:999px;cursor:pointer;transition:background .25s ease;' + (on ? 'background:#EDEDED' : 'background:#2A2A2A'), knob: 'position:absolute;top:3px;width:18px;height:18px;border-radius:50%;transition:left .25s cubic-bezier(.2,.7,.2,1);' + (on ? 'left:19px;background:#0A0A0A' : 'left:3px;background:#8F8F8F') }; }),
-      opening: s.session === 'opening',
+      vzToggles: [['echo', 'Cancelamento de eco', 'Evita que sua caixa de som volte no microfone'], ['agc', 'Ganho automático', 'Equilibra o volume quando você fala mais alto ou baixo']].map((t) => { const on = !!s.vz[t[0]]; return { id: 'vz-' + t[0], label: t[1], hint: t[2], on: on, flip: () => this.setVz({ [t[0]]: !on }), track: this.swTrack(on), knob: this.swKnob(on) }; }),      opening: s.session === 'opening',
       live: s.session === 'live' && (!!oc || !!s.liveKey),
       elapsed: (() => { const t = s.startedAt ? Math.floor((Date.now() - s.startedAt) / 1000) : 0; const h = Math.floor(t/3600), m = Math.floor(t/60) % 60, x = t % 60; const p = (n) => (n < 10 ? '0' : '') + n; return (h ? h + ':' : '') + p(m) + ':' + p(x); })(),
       channels: s.channels.map((c) => { const on = c.id === s.activeCh; return { name: c.name, here: on, member: s.name, initial: (s.name || '?').charAt(0).toUpperCase(), avatar: 'width:24px;height:24px;flex:none;border-radius:50%;background:#262626;color:#EDEDED;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;' + (s.mic && !s.deaf ? 'box-shadow:0 0 0 2px rgba(255,255,255,.6)' : ''), join: () => this.setState({ activeCh: c.id }), style: 'min-height:34px;padding:0 14px;border:0;border-radius:999px;font:inherit;font-size:13px;cursor:pointer;transition:background .25s ease,color .25s ease;' + (on ? 'background:#1C1C1C;color:#EDEDED' : 'background:transparent;color:#8F8F8F') }; }),
