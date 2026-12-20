@@ -84,14 +84,22 @@ function fundoLiso(d, a, w, h) {
   }
 }
 
-// corta as bordas transparentes e limita o tamanho
-async function aparar(blob, max) {
+// o recorte inteiro, no tamanho da foto (limitado), já limpo: é a base do editor
+async function cheio(blob, max) {
   const url = URL.createObjectURL(blob);
   try {
     const img = await abrirImagem(url);
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, c.width, c.height);
     limpar(g, c.width, c.height);
+    return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// corta as bordas transparentes e limita o tamanho
+function apararCanvas(c, max) {
+    const g = c.getContext('2d', { willReadFrequently: true });
     const d = g.getImageData(0, 0, c.width, c.height).data;
     let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
     for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
@@ -102,11 +110,10 @@ async function aparar(blob, max) {
     const o = document.createElement('canvas'); o.width = Math.round(w * k); o.height = Math.round(h * k);
     o.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
     return o.toDataURL('image/webp', .92);
-  } finally { URL.revokeObjectURL(url); }
 }
 
 export const Recorte = {
-  // devolve uma imagem (data URL webp com transparência) só com o personagem
+  // devolve { png: data URL webp só com o personagem, cheio: canvas do recorte no tamanho da foto }
   recortar(src, progresso) {
     const job = fila.then(async () => {
       const m = await carregar();
@@ -118,11 +125,14 @@ export const Recorte = {
         output: { format: 'image/png' },
         progress: (k, atual, total) => { if (progresso && total) progresso(Math.round(atual / total * 100)); },
       });
-      return aparar(out, 520);
+      const c = await cheio(out, 1400);
+      return { png: apararCanvas(c, 520), cheio: c };
     });
     fila = job.catch(() => {});
     return job;
   },
+  // corta e reduz um recorte editado (canvas) para guardar
+  aparar(canvas) { return apararCanvas(canvas, 520); },
 };
 
 window.QSMP_RECORTE = Recorte;
