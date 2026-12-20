@@ -73,8 +73,10 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 @keyframes shakeB{0%,100%{transform:translate(0,0)}15%{transform:translate(-7px,3px) rotate(-.6deg)}30%{transform:translate(6px,-4px) rotate(.5deg)}45%{transform:translate(-5px,2px)}60%{transform:translate(4px,-1px)}75%{transform:translate(-2px,1px)}}
 @keyframes popA{0%{transform:scale(1)}30%{transform:scale(1.035)}100%{transform:scale(1)}}
 @keyframes popB{0%{transform:scale(1)}30%{transform:scale(1.035)}100%{transform:scale(1)}}
-@keyframes hitFlash{0%{opacity:.9}100%{opacity:0}}
-@keyframes hitNum{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.25)}35%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
+@keyframes hitFlashA{0%{opacity:.9}100%{opacity:0}}
+@keyframes hitFlashB{0%{opacity:.9}100%{opacity:0}}
+@keyframes hitNumA{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.25)}35%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
+@keyframes hitNumB{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.25)}35%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
 @keyframes ghostDrain{0%{opacity:1}40%{opacity:1}100%{opacity:0}}
 @keyframes txtHitA{0%{transform:scale(1.35);filter:brightness(2)}100%{transform:none;filter:none}}
 @keyframes txtHitB{0%{transform:scale(1.35);filter:brightness(2)}100%{transform:none;filter:none}}
@@ -106,14 +108,15 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .mini-livro:hover .ml-txt,.mini-livro:focus-visible .ml-txt{color:#D4D4D4}
 .mini-livro:active .ml-capa{transform:rotateY(-165deg)}
 .lv-hud{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.lv-item{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 6px 12px;border:1px solid #D6D2C7;border-radius:12px;background:transparent;color:#2A2A2A;cursor:pointer;transition:background .25s ease,transform .25s ease,border-color .25s ease;animation:lvItem .5s cubic-bezier(.2,.8,.2,1) both}
-.lv-item:hover{background:#E2DFD7;border-color:#B8B3A6;transform:translateY(-2px)}
-.lv-rot{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif;font-size:10px;font-weight:400;letter-spacing:.14em;color:#6E6A60}
+.lv-item{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 6px 12px;border:1px solid #2A2A2A;border-radius:12px;background:#171717;color:#D4D4D4;cursor:pointer;transition:background .25s ease,transform .25s ease,border-color .25s ease;animation:lvItem .5s cubic-bezier(.2,.8,.2,1) both}
+.lv-item:hover{background:#1F1F1F;border-color:#3A3A3A;color:#FFFFFF;transform:translateY(-2px)}
+.lv-rot{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif;font-size:10px;font-weight:400;letter-spacing:.14em;color:#8F8F8F}
 @keyframes lvItem{from{opacity:0;transform:translateY(8px)}}
 .st-tag{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:3;font-family:'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif;font-size:11px;font-weight:300;letter-spacing:.55em;text-transform:uppercase;padding:0 0 6px .55em;white-space:nowrap;pointer-events:none}
 .st-tag::after{content:'';position:absolute;left:.55em;right:.55em;bottom:0;height:1px;background:currentColor;transform-origin:center;animation:tagLine 1.1s ease-in-out infinite}
 .st-morte{color:#FF8A80;text-shadow:0 0 14px rgba(255,60,40,.55);animation:tagPulse 1.1s ease-in-out infinite}
 .st-louco{color:#A9C4FF;text-shadow:-1.5px 0 rgba(255,60,120,.7),1.5px 0 rgba(60,160,255,.8);animation:glitch 2.2s steps(1) infinite}
+.st-2{top:40px}
 .st-louco-bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 30%,rgba(40,50,140,.5) 100%);mix-blend-mode:screen;animation:madPulse 3.2s ease-in-out infinite}
 @keyframes tagPulse{0%,100%{opacity:.75}50%{opacity:1}}
 @keyframes tagLine{0%,100%{transform:scaleX(.35);opacity:.5}50%{transform:scaleX(1);opacity:1}}
@@ -401,10 +404,11 @@ Lembrar de mim por 30 dias
 </div>
 
 <div style="margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px">
-<button onClick="{{k.openFicha}}" class="ink" style="flex-basis: 100%; min-height: 36px; padding: 0 2px; border: 0; background: transparent; color: #141414; font-family: Caveat, 'Segoe Print', cursive; font-size: 26px; font-weight: 700; text-align: left; cursor: pointer; transform-origin: left"><span style="position: relative; display: inline-block">{{k.fichaLabel}}<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 7px"><path d="M2 6 C 25 2, 55 9, 98 4" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round"></path></svg></span></button>
-<label title="Trocar a foto do personagem" style="min-height: 32px; padding: 0 2px; margin-right: 10px; color: #141414; font-family: Caveat, 'Segoe Print', cursive; font-size: 20px; cursor: pointer; display: flex; align-items: center">trocar foto<input type="file" accept="image/*" onChange="{{k.pickFoto}}" style="display: none"></label>
-<button onClick="{{unfocus}}" style="margin-right: auto; margin-left: 0; min-height: 32px; padding: 0 2px; border: 0; background: transparent; color: #6E6A60; font-family: Caveat, 'Segoe Print', cursive; font-size: 20px; cursor: pointer">voltar</button>
-<button onClick="{{k.askDelete}}" aria-label="Apagar {{k.nome}}" title="Apagar" style="width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #6E6A60; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"></path></svg></button>
+<button onClick="{{k.openFicha}}" class="ink" style="order: 0; margin-right: auto; min-height: 36px; padding: 0 2px; border: 0; background: transparent; color: #141414; font-family: Caveat, 'Segoe Print', cursive; font-size: 26px; font-weight: 700; text-align: left; cursor: pointer; transform-origin: left"><span style="position: relative; display: inline-block">{{k.fichaLabel}}<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 7px"><path d="M2 6 C 25 2, 55 9, 98 4" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round"></path></svg></span></button>
+<span aria-hidden="true" style="order: 3; flex-basis: 100%; height: 0"></span><label title="Trocar a foto do personagem" style="order: 4; min-height: 32px; padding: 0 2px; margin-right: 8px; color: #141414; font-family: Caveat, 'Segoe Print', cursive; font-size: 18px; cursor: pointer; display: flex; align-items: center">trocar foto<input type="file" accept="image/*" onChange="{{k.pickFoto}}" style="display: none"></label>
+<sc-if value="{{k.hasRecorteMsg}}" hint-placeholder-val="{{ false }}"><button onClick="{{k.abrirRecorte}}" title="Tirar o fundo da foto e ver como fica na call" style="order: 5; min-height: 32px; padding: 0 2px; margin-right: 8px; border: 0; background: transparent; color: #141414; font-family: Caveat, 'Segoe Print', cursive; font-size: 18px; cursor: pointer">{{k.recorteBtn}}</button></sc-if>
+<button onClick="{{unfocus}}" style="order: 1; margin-right: 2px; margin-left: 0; min-height: 32px; padding: 0 2px; border: 0; background: transparent; color: #6E6A60; font-family: Caveat, 'Segoe Print', cursive; font-size: 18px; cursor: pointer">voltar</button>
+<button onClick="{{k.askDelete}}" aria-label="Apagar {{k.nome}}" title="Apagar" style="order: 2; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #6E6A60; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"></path></svg></button>
 </div>
 </div>
 </sc-if>
@@ -539,9 +543,354 @@ Lembrar de mim por 30 dias
 </div>
 </sc-if>
 
+
+
+</div>
+</sc-if>
+
+<sc-if value="{{delCharBlocked}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 200; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .25s ease both">
+<div role="dialog" aria-modal="true" aria-labelledby="dcb-t" style="width: 360px; max-width: 100%; box-sizing: border-box; padding: 26px; border-radius: 14px; background: #111111; border: 1px solid #262626; display: flex; flex-direction: column; gap: 14px; animation: fadeUp .3s ease both">
+<h2 id="dcb-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; color: #EDEDED; transform: rotate(-1.5deg); transform-origin: left">não dá para apagar</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #A1A1A1"><span style="color: #EDEDED; font-weight: 600">{{delCharNome}}</span> está na campanha <span style="color: #EDEDED; font-weight: 600">{{delCharMesas}}</span>. Tire o personagem da mesa na aba campanhas e depois apague.</p>
+<div style="margin-top: 4px; display: flex; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{cancelDeleteChar}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #A1A1A1; font: inherit; font-size: 14px; cursor: pointer">Fechar</button>
+<button type="button" onClick="{{delCharGoCamps}}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #EDEDED; color: #0A0A0A; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Ir para campanhas</button>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{deletingChar}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 200; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .25s ease both">
+<form role="dialog" aria-modal="true" aria-labelledby="dc-t" onSubmit="{{confirmDeleteChar}}" style="width: 360px; max-width: 100%; box-sizing: border-box; padding: 26px; border-radius: 14px; background: #111111; border: 1px solid #262626; display: flex; flex-direction: column; gap: 12px; animation: fadeUp .3s ease both">
+<h2 id="dc-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; color: #EDEDED; transform: rotate(-1.5deg); transform-origin: left">apagar personagem?</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #A1A1A1">Isso apaga <span style="color: #EDEDED; font-weight: 600">{{delCharNome}}</span> para sempre. Para confirmar, escreva <span style="color: #EDEDED; font-weight: 600; letter-spacing: .08em">APAGAR</span>.</p>
+<label for="dc-in" class="sr">Escreva APAGAR para confirmar</label>
+<input id="dc-in" type="text" autocomplete="off" value="{{delCharText}}" onChange="{{setDelCharText}}" placeholder="APAGAR" style="height: 46px; box-sizing: border-box; padding: 0 14px; background: #171717; border: 0; border-radius: 10px; color: #EDEDED; font: inherit; font-size: 15px; letter-spacing: .08em">
+<div style="margin-top: 4px; display: flex; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{cancelDeleteChar}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #A1A1A1; font: inherit; font-size: 14px; cursor: pointer">Cancelar</button>
+<button type="submit" disabled="{{delCharLocked}}" style="{{delCharBtnStyle}}">Apagar</button>
+</div>
+</form>
+</div>
+</sc-if>
+
+<sc-if value="{{inMestre}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; overflow: auto">
+<div style="position: absolute; top: 12px; left: 16px; right: 16px; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 12px; animation: fadeUp .8s ease 2.6s both">
+<span style="display: flex; align-items: baseline; gap: 10px; padding-left: 4px"><span style="font-size: 11px; font-weight: 600; letter-spacing: .38em; color: #6E6E6E">QSMP</span><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 26px; font-weight: 600; color: #BDBDBD; transform: rotate(-3deg); display: inline-block">mestre</span></span>
+
+</div>
+<div style="min-height: 100%; box-sizing: border-box; padding: 76px 24px 40px; display: flex; align-items: center; justify-content: center; perspective: 2400px">
+<div style="{{bookStyle}}">
+<div aria-hidden="true" style="position: absolute; left: 4%; right: 4%; bottom: -7%; height: 14%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,.75) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,0) 72%); transform: translateZ(-40px)"></div>
+<div aria-hidden="true" style="position: absolute; left: 50%; top: -7px; bottom: -7px; right: -8px; border-radius: 0 14px 14px 0; background: #101010; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); transform: translateZ(-3px)"></div>
+
+<div style="position: absolute; left: 50%; top: 0; width: 50%; height: 100%; box-sizing: border-box; border-radius: 0 10px 10px 0; background: linear-gradient(to right, rgba(0,0,0,.16) 0%, rgba(0,0,0,0) 9%), #ECEAE4; box-shadow: 1px 1px 0 #D6D3CA, 2px 2px 0 #C8C5BB, 3px 3px 0 #B9B6AC, 4px 4px 0 #A9A69C; color: #141414; overflow: hidden">
+<div style="height: 100%; box-sizing: border-box; overflow-y: auto; padding: 34px 34px 26px 40px; animation: fadeIn .8s ease 2.7s both">
+
+<sc-if value="{{creating}}" hint-placeholder-val="{{ false }}">
+<form onSubmit="{{saveCamp}}" style="min-height: 100%; display: flex; flex-direction: column; gap: 22px">
+<label for="c-nome" class="sr">Nome da campanha</label>
+<input id="c-nome" class="paper" spellcheck="false" type="text" value="{{draftNome}}" onChange="{{setDraftNome}}" placeholder="nome da campanha" style="height: 56px; padding: 0 2px; background: transparent; border: 0; border-bottom: 1px solid #CAC6BB; border-radius: 0; color: #1A1A1A; font-family: Caveat, 'Segoe Print', cursive; font-size: 38px; font-weight: 600; outline: none">
+<label for="c-desc" class="sr">Descrição</label>
+<textarea id="c-desc" class="paper" spellcheck="false" rows="4" onChange="{{setDraftDesc}}" value="{{draftDesc}}" placeholder="sobre o que é essa história..." style="padding: 0 2px; background: repeating-linear-gradient(transparent 0 33px, #D6D2C7 33px 34px); line-height: 34px; border: 0; color: #2A2A2A; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; resize: none; outline: none"></textarea>
+<div role="radiogroup" aria-label="Sistema" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px">
+<span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; color: #6E6A60">sistema:</span>
+<sc-for list="{{systems}}" as="sy" hint-placeholder-count="2">
+<button type="button" role="radio" aria-checked="{{sy.on}}" onClick="{{sy.pick}}" style="{{sy.style}}">{{sy.label}}<sc-if value="{{sy.on}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 120 50" preserveAspectRatio="none" style="position: absolute; left: -6px; top: 0; width: calc(100% + 12px); height: 100%; overflow: visible; pointer-events: none"><path pathLength="1" d="M70 6 C 30 2, 4 12, 6 26 C 8 42, 60 48, 96 42 C 122 37, 120 12, 92 7 C 80 5, 66 6, 58 9" fill="none" stroke="#141414" stroke-width="1.6" stroke-linecap="round" style="stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw .55s ease-out both"></path></svg></sc-if></button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 14px">
+<label for="c-capa" title="Foto de capa (opcional)" style="width: 92px; aspect-ratio: 16 / 10; flex: none; border-radius: 6px; overflow: hidden; background: #111111; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<sc-if value="{{draftHasCapa}}" hint-placeholder-val="{{ false }}"><img src="{{draftCapa}}" alt="Capa escolhida" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if>
+<sc-if value="{{draftNoCapa}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" viewBox="0 0 100 100" width="24" height="24" style="overflow: visible"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="rgba(237,237,237,.55)" stroke-width="2.4" stroke-linejoin="round"></path></svg></sc-if>
+<span class="sr">Escolher foto de capa</span>
+</label>
+<input id="c-capa" type="file" accept="image/*" onChange="{{pickCover}}" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+<sc-if value="{{draftNoCapa}}" hint-placeholder-val="{{ true }}"><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; color: #6E6A60">capa (opcional)</span></sc-if>
+<sc-if value="{{draftHasCapa}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{clearCover}}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #6E6A60; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; cursor: pointer">tirar capa</button></sc-if>
+</div>
+<sc-if value="{{hasCampError}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; color: #9B2C2C">{{campError}}</p></sc-if>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 22px">
+<button type="submit" class="ink" style="position: relative; min-height: 48px; padding: 0 4px; border: 0; background: transparent; color: #141414; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; cursor: pointer">criar
+<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 4px; width: 100%; height: 8px"><path d="M2 6 C 25 2, 55 9, 98 4" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round"></path></svg>
+</button>
+<button type="button" onClick="{{cancelCamp}}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #6E6A60; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; cursor: pointer">cancelar</button>
+</div>
+</form>
+</sc-if>
+
+<sc-if value="{{showEmpty}}" hint-placeholder-val="{{ true }}">
+<div style="height: 100%; min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center">
+<div style="width: 140px; aspect-ratio: 16 / 10; border-radius: 6px; background: #111111; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" viewBox="0 0 100 100" width="34" height="34" style="overflow: visible"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="rgba(237,237,237,.55)" stroke-width="2.4" stroke-linejoin="round"></path></svg></div>
+<p style="margin: 0; font-size: 15px; color: #5C5A55">Nenhuma campanha ainda.<br>A primeira página está em branco.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{showList}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px">
+<sc-for list="{{camps}}" as="c" hint-placeholder-count="2">
+<div class="campwrap" style="position: relative; min-width: 0">
+<button class="camp" onClick="{{c.open}}" style="width: 100%; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; color: #141414; font: inherit; cursor: pointer">
+<div class="campcover" style="width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #111111; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{c.hasCapa}}" hint-placeholder-val="{{ false }}"><img src="{{c.capa}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if>
+<sc-if value="{{c.noCapa}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" viewBox="0 0 100 100" width="28" height="28" style="overflow: visible"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="rgba(237,237,237,.55)" stroke-width="2.4" stroke-linejoin="round"></path></svg></sc-if>
+</div>
+<span style="margin-top: 4px; font-family: Caveat, 'Segoe Print', cursive; font-size: 26px; font-weight: 600; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%">{{c.nome}}</span>
+<span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #6E6A60">{{c.sistema}}</span>
+<span style="font-size: 13px; line-height: 1.45; color: #5C5A55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{c.desc}}</span>
+</button>
+<button class="trash" onClick="{{c.askDelete}}" aria-label="Apagar campanha {{c.nome}}" title="Apagar"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"></path></svg></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: left center; transform: rotateY(-180deg); transform-style: preserve-3d; animation: coverOpen 1.5s cubic-bezier(.6,0,.2,1) 1.55s both">
+<div aria-hidden="true" style="position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 0 12px 12px 0; background: radial-gradient(circle at 30% 18%, #2A2A2A 0%, #161616 45%, #0C0C0C 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 10px 0 18px rgba(0,0,0,.6); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+<div style="position: absolute; inset: 16px; border: 1px dashed rgba(255,255,255,.09); border-radius: 0 6px 6px 0"></div>
+<svg aria-hidden="true" viewBox="0 0 100 100" width="70" height="70" style="overflow: visible"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="rgba(237,237,237,.6)" stroke-width="2.4" stroke-linejoin="round"></path></svg>
+<span style="font-size: 13px; font-weight: 600; letter-spacing: .4em; padding-left: .4em; color: rgba(237,237,237,.75)">QSMP</span>
+<span style="font-size: 12px; letter-spacing: .12em; color: rgba(237,237,237,.45)">CADERNO DO MESTRE</span>
+</div>
+<div style="position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg); border-radius: 10px 0 0 10px; background: linear-gradient(to left, rgba(0,0,0,.16) 0%, rgba(0,0,0,0) 9%), #ECEAE4; box-shadow: -1px 1px 0 #D6D3CA, -2px 2px 0 #C8C5BB, -3px 3px 0 #B9B6AC, -8px 0 0 0 #101010, -8px -7px 0 0 #101010, -8px 7px 0 0 #101010, 0 -7px 0 0 #101010, 0 7px 0 0 #101010; color: #141414; box-sizing: border-box; padding: 34px 40px 26px 34px; display: flex; flex-direction: column">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 10px; animation: fadeIn .8s ease 2.7s both">
+<span style="font-size: 12px; letter-spacing: .18em; color: #5C5A55">CADERNO DO MESTRE</span>
+<h1 style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 60px; font-weight: 700; line-height: .95; transform: rotate(-2deg); transform-origin: left">Campanhas</h1>
+<span style="font-size: 14px; color: #5C5A55">{{campCount}}</span>
+<button class="ink" onClick="{{newCamp}}" style="margin-top: 14px; align-self: flex-start; min-height: 44px; padding: 0 2px; border: 0; background: transparent; color: #141414; font-family: Caveat, 'Segoe Print', cursive; font-size: 28px; font-weight: 600; cursor: pointer">+ nova campanha</button>
+<span style="margin-top: auto; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; color: #5C5A55">mestre {{name}}</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{deleting}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 8; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .3s ease both">
+<form role="dialog" aria-modal="true" aria-labelledby="del-t" onSubmit="{{confirmDelete}}" style="width: 380px; max-width: 100%; box-sizing: border-box; padding: 28px; border-radius: 14px; background: #111111; border: 1px solid #262626; display: flex; flex-direction: column; gap: 14px; animation: fadeUp .35s ease both">
+<h2 id="del-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 34px; font-weight: 700; color: #EDEDED; transform: rotate(-1.5deg)">apagar campanha?</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #A1A1A1">Isso apaga <span style="color: #EDEDED; font-weight: 600">{{delNome}}</span> para sempre. Para confirmar, escreva <span style="color: #EDEDED; font-weight: 600; letter-spacing: .08em">APAGAR</span>.</p>
+<label for="del-in" class="sr">Escreva APAGAR para confirmar</label>
+<input id="del-in" type="text" autocomplete="off" value="{{delText}}" onChange="{{setDelText}}" placeholder="APAGAR" style="height: 46px; box-sizing: border-box; padding: 0 14px; background: #171717; border: 0; border-radius: 10px; color: #EDEDED; font: inherit; font-size: 15px; letter-spacing: .08em">
+<div style="margin-top: 4px; display: flex; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{cancelDelete}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #A1A1A1; font: inherit; font-size: 14px; cursor: pointer">Cancelar</button>
+<button type="submit" disabled="{{delLocked}}" style="{{delBtnStyle}}">Apagar</button>
+</div>
+</form>
+</div>
+</sc-if>
+
+<sc-if value="{{inCamp}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 4; overflow-y: auto; background: #0A0A0A">
+<sc-if value="{{campHasCapa}}" hint-placeholder-val="{{ false }}"><img src="{{campCapa}}" alt="" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 420px; object-fit: cover; opacity: .16; filter: blur(28px) grayscale(1); -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); animation: fadeIn 1.6s ease .2s both"></sc-if>
+<button onClick="{{closeCamp}}" style="position: absolute; top: 12px; left: 12px; z-index: 2; min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #A1A1A1; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; animation: fadeIn .8s ease 1s both"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>Caderno</button>
+<div style="position: relative; max-width: 760px; margin: 0 auto; padding: 64px 24px 48px; display: flex; flex-direction: column; align-items: center">
+<sc-if value="{{notEditing}}" hint-placeholder-val="{{ true }}">
+<h1 style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: clamp(52px, 8vw, 92px); font-weight: 700; line-height: 1; color: #EDEDED; text-align: center; transform: rotate(-3.5deg); animation: write 1.6s cubic-bezier(.6,0,.3,1) .15s both">{{campNome}}</h1>
+</sc-if>
+<sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+<form ref="{{setTitleForm}}" onSubmit="{{saveName}}" style="position: relative; width: 100%; transform: rotate(-3.5deg)">
+<label for="t-edit" class="sr">Nome da campanha</label>
+<input id="t-edit" ref="{{setTitleInput}}" spellcheck="false" autocomplete="off" value="{{editName}}" onChange="{{onEditName}}" onKeyDown="{{onEditKey}}" onBlur="{{onEditBlur}}" style="width: 100%; box-sizing: border-box; padding: 0; background: transparent; border: 0; outline: none; text-align: center; color: #EDEDED; caret-color: #EDEDED; font-family: Caveat, 'Segoe Print', cursive; font-size: clamp(52px, 8vw, 92px); font-weight: 700; line-height: 1.1">
+<sc-if value="{{erasing}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="{{eraserStyle}}">
+<span style="{{eraserBodyStyle}}"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 38%; border-radius: 4px 0 0 4px; background: #8F8F8F"></span></span>
+<span style="{{crumb1}}"></span><span style="{{crumb2}}"></span><span style="{{crumb3}}"></span>
+</span>
+</sc-if>
+</form>
+<p style="margin: 8px 0 0; font-size: 12px; color: #8F8F8F">Enter para salvar · Esc para cancelar</p>
+</sc-if>
+<svg aria-hidden="true" viewBox="0 0 300 20" width="260" height="18" style="margin-top: 6px; transform: rotate(-3deg)"><path pathLength="1" d="M4 12 C 60 4, 140 18, 200 9 S 280 6, 296 10" fill="none" stroke="rgba(237,237,237,.45)" stroke-width="2" stroke-linecap="round" style="stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 1s ease-out 1.4s both"></path></svg>
+<span style="margin-top: 14px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #8F8F8F; animation: fadeUp .8s ease 1.5s both">{{campSistema}}</span>
+<sc-if value="{{campHasDesc}}" hint-placeholder-val="{{ false }}"><p style="margin: 18px 0 0; max-width: 520px; font-size: 15px; line-height: 1.6; color: #8F8F8F; text-align: center; animation: fadeUp .8s ease 1.6s both">{{campDesc}}</p></sc-if>
+
+<div style="margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; animation: fadeUp .8s ease 1.8s both">
+<button class="act" onClick="{{invite}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M18 8v6M15 11h6"></path></svg>Convidar jogadores</button>
+<button class="act" onClick="{{startEdit}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>Editar campanha</button>
+<label class="act" title="Colocar ou trocar a foto da campanha" style="cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M21 16l-5-5-8 8"></path></svg>{{capaLabel}}<input type="file" accept="image/*" onChange="{{trocarCapa}}" style="display: none"></label>
+</div>
+<sc-if value="{{hasInvite}}" hint-placeholder-val="{{ false }}">
+<div style="margin: 16px 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: fadeUp .5s ease both">
+<p style="margin: 0; font-size: 14px; color: #8F8F8F">Código da mesa: <span style="color: #EDEDED; font-weight: 600; letter-spacing: .12em">{{inviteCode}}</span></p>
+<button class="act" onClick="{{copyInviteLink}}">{{inviteLinkLabel}}</button>
+<p style="margin: 0; max-width: 420px; text-align: center; font-size: 12px; color: #6E6E6E">Mande o código ou o link aos jogadores. Para eles entrarem na campanha, o site precisa estar aberto aqui no seu PC.</p>
+</div>
+</sc-if>
+
+<div style="margin-top: 36px; display: flex; justify-content: center; animation: fadeUp .9s ease 2.1s both">
+<button class="play" onClick="{{startSession}}" aria-label="Iniciar sessão" title="Iniciar sessão"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"></path></svg></button>
+</div>
+<div style="margin-top: 40px; width: 100%; animation: fadeUp .9s ease 2.2s both">
+<div role="tablist" aria-label="Seções da campanha" style="display: flex; gap: 24px; border-bottom: 1px solid #1F1F1F">
+<button role="tab" aria-selected="true" style="min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1px solid #EDEDED; margin-bottom: -1px; background: transparent; color: #EDEDED; font: inherit; font-size: 14px; font-weight: 500; cursor: default">Jogadores <span style="color: #8F8F8F; font-weight: 400">{{campCharCount}}</span></button>
+</div>
+<sc-if value="{{campNoChars}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 48px 0 24px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+<span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 30px; color: #B5B5B5; transform: rotate(-1.5deg)">nenhum personagem ainda</span>
+<span style="font-size: 14px; color: #8F8F8F">Quando um jogador entrar na campanha, o personagem dele aparece aqui.</span>
+</div>
+</sc-if>
+<sc-for list="{{campChars}}" as="m" hint-placeholder-count="0">
+<div style="min-height: 64px; padding: 10px 2px; border-bottom: 1px solid #1A1A1A; display: flex; align-items: center; gap: 14px; animation: fadeUp .5s ease both">
+<span style="width: 44px; height: 44px; flex: none; border-radius: 8px; overflow: hidden; background: #141414; border: 1px solid #262626; display: flex; align-items: center; justify-content: center"><sc-if value="{{m.hasFoto}}" hint-placeholder-val="{{ false }}"><img src="{{m.foto}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if><sc-if value="{{m.noFoto}}" hint-placeholder-val="{{ true }}"><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; color: #8F8F8F">{{m.ini}}</span></sc-if></span>
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 28px; font-weight: 700; line-height: 1; color: #EDEDED">{{m.nome}}</span><span style="margin-top: 4px; font-size: 12px; color: #8F8F8F">{{m.sub}}</span></span>
+<span style="margin-left: auto; font-size: 11px; letter-spacing: .14em; color: #6E6E6E">{{m.jogador}}</span>
+<sc-if value="{{m.temFicha}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.verFicha}}" class="lnk" title="{{m.fichaTitle}}" style="display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M5 17a3 3 0 0 1 3-3h11"></path></svg>ficha</button></sc-if>
+<button onClick="{{m.remove}}" class="lnk" style="{{m.rmStyle}}">{{m.rmLabel}}</button>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{naming}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 9; background: #0A0A0A; display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .5s ease both">
+<form onSubmit="{{confirmSession}}" style="width: 520px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 28px; animation: fadeUp .6s ease .1s both">
+<span style="font-size: 11px; letter-spacing: .2em; color: #8F8F8F">NOVA SESSÃO · {{campNomeUpper}}</span>
+<label for="s-nome" class="sr">Nome da sessão</label>
+<input id="s-nome" ref="{{setSessionInput}}" spellcheck="false" autocomplete="off" value="{{sessionName}}" onChange="{{onSessionName}}" onKeyDown="{{onSessionKey}}" placeholder="{{sessionPlaceholder}}" class="ghost" style="width: 100%; box-sizing: border-box; padding: 0 0 6px; background: transparent; border: 0; border-bottom: 1px solid #262626; outline: none; text-align: center; color: #EDEDED; caret-color: #EDEDED; font-family: Caveat, 'Segoe Print', cursive; font-size: 52px; font-weight: 700; line-height: 1.2; transform: rotate(-2deg)">
+<div style="display: flex; align-items: center; gap: 24px">
+<button type="button" onClick="{{cancelSession}}" style="min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: #8A8A8A; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; cursor: pointer">voltar</button>
+<button type="submit" class="ink" style="position: relative; min-height: 48px; padding: 0 6px; border: 0; background: transparent; color: #EDEDED; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; cursor: pointer">iniciar
+<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 4px; width: 100%; height: 8px"><path d="M2 6 C 25 2, 55 9, 98 4" fill="none" stroke="#EDEDED" stroke-width="2.2" stroke-linecap="round"></path></svg>
+</button>
+</div>
+</form>
+</div>
+</sc-if>
+
+<sc-if value="{{opening}}" hint-placeholder-val="{{ false }}">
+<div aria-live="polite" style="position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #0A0A0A">
+<div style="position: absolute; inset: 0; background: #050505; animation: fadeIn .9s ease .1s both"></div>
+<span aria-hidden="true" class="wave" style="animation-delay: .1s"></span>
+<span aria-hidden="true" class="wave" style="animation-delay: .5s"></span>
+<span aria-hidden="true" class="wave" style="animation-delay: .9s"></span>
+<span style="position: relative; font-family: Caveat, 'Segoe Print', cursive; font-size: 36px; color: #D4D4D4; animation: fadeUp .8s ease .5s both">abrindo a mesa...</span>
+</div>
+</sc-if>
+
+<sc-if value="{{hasFichaAviso}}" hint-placeholder-val="{{ false }}"><span role="status" style="position: fixed; z-index: 120; left: 50%; bottom: 32px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; background: #EDEDED; color: #141414; font-size: 13px; animation: dropIn .4s ease both">{{fichaAviso}}</span></sc-if>
+<sc-if value="{{inFicha}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 100; background: #0A0A0A; overflow-y: auto; animation: fadeIn .45s ease both">
+<sc-if value="{{fRemota}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 20px; right: 24px; z-index: 2; padding: 6px 14px; border-radius: 999px; border: 1px solid #2A2A2A; background: #121212; color: #A1A1A1; font-size: 11px; letter-spacing: .08em; white-space: nowrap">{{fRemotaTxt}}</span></sc-if>
+<button onClick="{{closeFicha}}" class="ink" style="position: absolute; top: 14px; left: 18px; z-index: 2; min-height: 40px; padding: 0 6px; border: 0; background: transparent; color: #A1A1A1; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; cursor: pointer">← {{fVoltar}}</button>
+<div style="position: absolute; top: 18px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 30px; pointer-events: none">
+<span style="position: relative; padding: 2px 10px; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; font-weight: 600; color: #EDEDED">Ordem Paranormal<svg aria-hidden="true" viewBox="0 0 120 50" preserveAspectRatio="none" style="position: absolute; left: -6px; top: 0; width: calc(100% + 12px); height: 100%; overflow: visible; pointer-events: none"><path pathLength="1" d="M70 6 C 30 2, 4 12, 6 26 C 8 42, 60 48, 96 42 C 122 37, 120 12, 92 7 C 80 5, 66 6, 58 9" fill="none" stroke="rgba(237,237,237,.8)" stroke-width="1.6" stroke-linecap="round" style="stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw .55s ease-out both"></path></svg></span>
+
+</div>
+
+<div style="position: relative; width: 980px; max-width: calc(100% - 48px); margin: 78px auto 56px; box-sizing: border-box; padding: 38px 48px 30px; border-radius: 6px; background: #ECEAE4; color: #141414; box-shadow: 0 30px 80px rgba(0,0,0,.6); animation: sheetIn .8s cubic-bezier(.2,.8,.2,1) both">
+
+<div style="display: flex; gap: 24px; align-items: flex-start">
+<span style="width: 96px; height: 96px; flex: none; border-radius: 8px; overflow: hidden; background: #111111; display: flex; align-items: center; justify-content: center; transform: rotate(-1.5deg); box-shadow: 0 6px 14px rgba(0,0,0,.18)">
+<sc-if value="{{fHasFoto}}" hint-placeholder-val="{{ false }}"><img src="{{fFoto}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if>
+<sc-if value="{{fNoFoto}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" viewBox="0 0 100 100" width="34" height="34" style="overflow: visible"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="rgba(237,237,237,.5)" stroke-width="2.4" stroke-linejoin="round"></path></svg></sc-if>
+</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+<h1 style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 56px; font-weight: 700; line-height: 1; transform: rotate(-2deg); transform-origin: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{fNome}}</h1>
+<span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60; white-space: nowrap">FICHA DE AGENTE</span>
+</div>
+<div style="display: flex; gap: 38px; align-items: flex-end; flex-wrap: wrap">
+
+<div style="position: relative; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">ORIGEM</span>
+<button onClick="{{toggleOrigem}}" aria-expanded="{{origemOpen}}" style="min-height: 36px; padding: 0 2px; border: 0; border-bottom: 1px dashed #A9A498; background: transparent; color: {{fOrigemColor}}; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; font-weight: 600; text-align: left; cursor: pointer">{{fOrigem}}</button>
+<sc-if value="{{origemOpen}}" hint-placeholder-val="{{ false }}">
+<div role="listbox" aria-label="Origens" style="position: absolute; top: calc(100% + 8px); left: -14px; z-index: 5; width: 560px; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: #F4F2ED; box-shadow: 0 18px 40px rgba(0,0,0,.25); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10px; animation: fadeUp .25s ease both">
+<sc-for list="{{origens}}" as="o" hint-placeholder-count="6">
+<button role="option" aria-selected="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.nome}}</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">CLASSE</span>
+<div role="radiogroup" aria-label="Classe" style="display: flex; gap: 6px">
+<sc-for list="{{classes}}" as="c" hint-placeholder-count="3">
+<button role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}<sc-if value="{{c.on}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 120 50" preserveAspectRatio="none" style="position: absolute; left: -6px; top: 0; width: calc(100% + 12px); height: 100%; overflow: visible; pointer-events: none"><path pathLength="1" d="M70 6 C 30 2, 4 12, 6 26 C 8 42, 60 48, 96 42 C 122 37, 120 12, 92 7 C 80 5, 66 6, 58 9" fill="none" stroke="#141414" stroke-width="1.6" stroke-linecap="round" style="stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw .55s ease-out both"></path></svg></sc-if></button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">NEX</span>
+<div style="display: flex; align-items: center; gap: 4px">
+<button onClick="{{nexDown}}" aria-label="Diminuir NEX" class="pm">−</button>
+<span style="min-width: 54px; text-align: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 28px; font-weight: 700">{{fNex}}</span>
+<button onClick="{{nexUp}}" aria-label="Aumentar NEX" class="pm">+</button>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+
+<div style="height: 1px; margin: 26px 0 0; background: #CFCABE"></div>
+
+<div style="display: grid; grid-template-columns: 380px 1fr; gap: 44px; margin-top: 22px">
+<section aria-label="Atributos">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">ATRIBUTOS</span><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 19px; color: {{ptsColor}}">{{ptsLabel}}</span></div>
+<div style="position: relative; width: 380px; height: 360px">
+<svg aria-hidden="true" viewBox="0 0 380 360" width="380" height="360" style="position: absolute; inset: 0; overflow: visible">
+<circle cx="190" cy="186" r="124" fill="none" stroke="#141414" stroke-opacity=".35" stroke-width="1.2" pathLength="1" style="stroke-dasharray: 1; animation: draw 1.2s ease-out .3s both"></circle>
+<path d="{{starPath}}" fill="none" stroke="#141414" stroke-opacity=".28" stroke-width="1.1" stroke-linejoin="round" pathLength="1" style="stroke-dasharray: 1; animation: draw 1.6s ease-out .6s both"></path>
+</svg>
+<span style="position: absolute; left: 190px; top: 186px; transform: translate(-50%, -50%); text-align: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 17px; line-height: 1.05; color: #6E6A60">pontos<br><span style="font-size: 32px; font-weight: 700; color: {{ptsColor}}">{{pts}}</span></span>
+<sc-for list="{{attrs}}" as="t" hint-placeholder-count="5">
+<div style="{{t.pos}}">
+<span style="font-size: 9px; letter-spacing: .2em; color: #6E6A60">{{t.label}}</span>
+<div style="display: flex; align-items: center; gap: 2px">
+<button onClick="{{t.minus}}" aria-label="Diminuir {{t.label}}" class="pm" style="{{t.minusStyle}}">−</button>
+<span style="width: 52px; height: 52px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid #141414; background: #ECEAE4; display: flex; align-items: center; justify-content: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700">{{t.val}}</span>
+<button onClick="{{t.plus}}" aria-label="Aumentar {{t.label}}" class="pm" style="{{t.plusStyle}}">+</button>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Status" style="display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">STATUS</span>
+<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px">
+<sc-for list="{{stats}}" as="st" hint-placeholder-count="4">
+<div style="padding: 14px 16px 12px; border: 1px solid #D3CEC2; border-radius: 8px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">{{st.label}}</span>
+<span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 52px; font-weight: 700; line-height: 1">{{st.val}}</span>
+<span style="font-size: 11px; color: #8C887E">{{st.hint}}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 19px; color: #6E6A60">{{statusNote}}</span>
+</section>
+</div>
+
+<div style="height: 1px; margin: 22px 0 0; background: #CFCABE"></div>
+<section aria-label="Perícias" style="margin-top: 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px"><span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">PERÍCIAS</span><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 19px; color: #6E6A60">{{periciaNote}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 26px">
+<sc-for list="{{pericias}}" as="pe" hint-placeholder-count="8">
+<button onClick="{{pe.cycle}}" title="{{pe.title}}" class="pr" style="{{pe.style}}"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{pe.nome}}<span style="margin-left: 6px; font-family: Inter, sans-serif; font-size: 9px; letter-spacing: .12em; color: #9C978B">{{pe.attr}}</span><sc-if value="{{pe.origem}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="margin-left: 5px; color: #141414">•</span></sc-if></span><span style="flex: none; font-family: Caveat, 'Segoe Print', cursive; font-size: 21px; font-weight: 700">{{pe.grau}}</span></button>
+</sc-for>
+</div>
+</section>
+<p style="margin: 22px 0 0; text-align: right; font-family: Caveat, 'Segoe Print', cursive; font-size: 17px; color: #8C887E">salvo sozinho, a cada mudança</p>
+</div>
+</div>
+</sc-if>
 <sc-if value="{{inWiz}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 100; background: #0A0A0A; overflow: hidden; animation: fadeIn .6s ease both">
-<button onClick="{{closeWiz}}" class="ink" style="position: absolute; top: 14px; left: 18px; z-index: 3; min-height: 40px; padding: 0 6px; border: 0; background: transparent; color: #8A8A8A; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; cursor: pointer">← cartas</button>
+<div style="position: fixed; inset: 0; z-index: 100; background: #0A0A0A; overflow: hidden; animation: fadeIn .6s ease both">
+<button onClick="{{closeWiz}}" class="ink" style="position: absolute; top: 14px; left: 18px; z-index: 3; min-height: 40px; padding: 0 6px; border: 0; background: transparent; color: #8A8A8A; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; cursor: pointer">← {{wizVoltar}}</button>
+<sc-if value="{{wizRemota}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 16px; left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 3; padding: 6px 14px; border-radius: 999px; border: 1px solid #2A2A2A; background: #121212; color: #A1A1A1; font-size: 12px; pointer-events: none">{{wizRemotaTxt}}</span></sc-if>
 <p style="position: absolute; top: 22px; left: 0; right: 0; margin: 0; text-align: center; font-size: 10px; letter-spacing: .32em; color: #5E5E5E; pointer-events: none">{{wizStepLabel}}</p>
 
 <div class="{{wizStageCls}}" style="position: absolute; inset: 0">
@@ -1047,356 +1396,42 @@ Lembrar de mim por 30 dias
 </div></sc-if>
 </div>
 </sc-if>
-
-
+<sc-if value="{{hasRecPrev}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{rpFechar}}" aria-hidden="true" style="position: fixed; inset: 0; z-index: 110; background: rgba(0,0,0,.65); animation: fadeIn .25s ease both"></div>
+<section role="dialog" aria-modal="true" aria-labelledby="rp-t" style="position: fixed; z-index: 111; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 760px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); overflow-y: auto; box-sizing: border-box; padding: 24px; border-radius: 16px; background: #111111; border: 1px solid #222222; color: #EDEDED; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 id="rp-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; transform: rotate(-1.5deg); transform-origin: left">recorte do personagem</h2>
+<button onClick="{{rpFechar}}" aria-label="Fechar" class="icon-btn" style="width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: #8F8F8F; font-size: 20px; cursor: pointer">×</button>
 </div>
-</sc-if>
-
-<sc-if value="{{delCharBlocked}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 200; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .25s ease both">
-<div role="dialog" aria-modal="true" aria-labelledby="dcb-t" style="width: 360px; max-width: 100%; box-sizing: border-box; padding: 26px; border-radius: 14px; background: #111111; border: 1px solid #262626; display: flex; flex-direction: column; gap: 14px; animation: fadeUp .3s ease both">
-<h2 id="dcb-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; color: #EDEDED; transform: rotate(-1.5deg); transform-origin: left">não dá para apagar</h2>
-<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #A1A1A1"><span style="color: #EDEDED; font-weight: 600">{{delCharNome}}</span> está na campanha <span style="color: #EDEDED; font-weight: 600">{{delCharMesas}}</span>. Tire o personagem da mesa na aba campanhas e depois apague.</p>
-<div style="margin-top: 4px; display: flex; justify-content: flex-end; gap: 8px">
-<button type="button" onClick="{{cancelDeleteChar}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #A1A1A1; font: inherit; font-size: 14px; cursor: pointer">Fechar</button>
-<button type="button" onClick="{{delCharGoCamps}}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #EDEDED; color: #0A0A0A; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Ir para campanhas</button>
+<p style="margin: -6px 0 0; font-size: 13px; line-height: 1.5; color: #A1A1A1">O fundo da foto sai e fica só o personagem. Na call ele aparece assim, sem moldura, por cima do quadro.</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; letter-spacing: .18em; color: #7A7A7A">SUA FOTO</span><div style="height: 220px; border-radius: 12px; background: #181818; border: 1px solid #222; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="{{rpFoto}}" alt="Foto original" style="max-width: 100%; max-height: 100%; object-fit: contain"></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; letter-spacing: .18em; color: #7A7A7A">O QUE FICA</span><div style="position: relative; height: 220px; border-radius: 12px; border: 1px solid #222; background: repeating-conic-gradient(#232323 0 25%, #171717 0 50%) 0 0 / 18px 18px; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<sc-if value="{{rpTemPng}}" hint-placeholder-val="{{ false }}"><img src="{{rpPng}}" alt="Personagem recortado" style="max-width: 100%; max-height: 100%; object-fit: contain"></sc-if>
+<sc-if value="{{rpRodando}}" hint-placeholder-val="{{ false }}"><img src="{{rpFoto}}" alt="" style="max-width: 100%; max-height: 100%; object-fit: contain; opacity: .25; filter: blur(2px) grayscale(1)"><span style="position: absolute; left: 16px; right: 16px; bottom: 16px; height: 3px; border-radius: 2px; background: #2A2A2A"><span style="{{rpBarra}}"></span></span></sc-if>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; letter-spacing: .18em; color: #7A7A7A">NA CALL</span><div style="position: relative; height: 220px; border-radius: 12px; border: 1px solid #2A2A2A; background: radial-gradient(ellipse at 50% 0%, #2A2A2A, #101010 70%); overflow: hidden">
+<sc-if value="{{rpTemPng}}" hint-placeholder-val="{{ false }}"><img src="{{rpPng}}" alt="" style="position: absolute; left: 4px; bottom: 0; height: 74%; width: auto; max-width: 50%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 6px 14px rgba(0,0,0,.6))"></sc-if>
+<span style="position: absolute; left: 50%; right: 10px; bottom: 34px; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{rpNome}}</span>
+<span style="position: absolute; left: 50%; right: 14px; bottom: 24px; height: 4px; border-radius: 3px; background: linear-gradient(90deg,#8E1B12,#E0392B)"></span>
+<span style="position: absolute; left: 50%; right: 30px; bottom: 14px; height: 3px; border-radius: 3px; background: linear-gradient(90deg,#1E3F8A,#4F8DF0)"></span>
+</div></div>
 </div>
-</div>
-</div>
-</sc-if>
-<sc-if value="{{deletingChar}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 200; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .25s ease both">
-<form role="dialog" aria-modal="true" aria-labelledby="dc-t" onSubmit="{{confirmDeleteChar}}" style="width: 360px; max-width: 100%; box-sizing: border-box; padding: 26px; border-radius: 14px; background: #111111; border: 1px solid #262626; display: flex; flex-direction: column; gap: 12px; animation: fadeUp .3s ease both">
-<h2 id="dc-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; color: #EDEDED; transform: rotate(-1.5deg); transform-origin: left">apagar personagem?</h2>
-<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #A1A1A1">Isso apaga <span style="color: #EDEDED; font-weight: 600">{{delCharNome}}</span> para sempre. Para confirmar, escreva <span style="color: #EDEDED; font-weight: 600; letter-spacing: .08em">APAGAR</span>.</p>
-<label for="dc-in" class="sr">Escreva APAGAR para confirmar</label>
-<input id="dc-in" type="text" autocomplete="off" value="{{delCharText}}" onChange="{{setDelCharText}}" placeholder="APAGAR" style="height: 46px; box-sizing: border-box; padding: 0 14px; background: #171717; border: 0; border-radius: 10px; color: #EDEDED; font: inherit; font-size: 15px; letter-spacing: .08em">
-<div style="margin-top: 4px; display: flex; justify-content: flex-end; gap: 8px">
-<button type="button" onClick="{{cancelDeleteChar}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #A1A1A1; font: inherit; font-size: 14px; cursor: pointer">Cancelar</button>
-<button type="submit" disabled="{{delCharLocked}}" style="{{delCharBtnStyle}}">Apagar</button>
-</div>
-</form>
-</div>
-</sc-if>
-
-<sc-if value="{{inMestre}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; overflow: auto">
-<div style="position: absolute; top: 12px; left: 16px; right: 16px; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 12px; animation: fadeUp .8s ease 2.6s both">
-<span style="display: flex; align-items: baseline; gap: 10px; padding-left: 4px"><span style="font-size: 11px; font-weight: 600; letter-spacing: .38em; color: #6E6E6E">QSMP</span><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 26px; font-weight: 600; color: #BDBDBD; transform: rotate(-3deg); display: inline-block">mestre</span></span>
-
-</div>
-<div style="min-height: 100%; box-sizing: border-box; padding: 76px 24px 40px; display: flex; align-items: center; justify-content: center; perspective: 2400px">
-<div style="{{bookStyle}}">
-<div aria-hidden="true" style="position: absolute; left: 4%; right: 4%; bottom: -7%; height: 14%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,.75) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,0) 72%); transform: translateZ(-40px)"></div>
-<div aria-hidden="true" style="position: absolute; left: 50%; top: -7px; bottom: -7px; right: -8px; border-radius: 0 14px 14px 0; background: #101010; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); transform: translateZ(-3px)"></div>
-
-<div style="position: absolute; left: 50%; top: 0; width: 50%; height: 100%; box-sizing: border-box; border-radius: 0 10px 10px 0; background: linear-gradient(to right, rgba(0,0,0,.16) 0%, rgba(0,0,0,0) 9%), #ECEAE4; box-shadow: 1px 1px 0 #D6D3CA, 2px 2px 0 #C8C5BB, 3px 3px 0 #B9B6AC, 4px 4px 0 #A9A69C; color: #141414; overflow: hidden">
-<div style="height: 100%; box-sizing: border-box; overflow-y: auto; padding: 34px 34px 26px 40px; animation: fadeIn .8s ease 2.7s both">
-
-<sc-if value="{{creating}}" hint-placeholder-val="{{ false }}">
-<form onSubmit="{{saveCamp}}" style="min-height: 100%; display: flex; flex-direction: column; gap: 22px">
-<label for="c-nome" class="sr">Nome da campanha</label>
-<input id="c-nome" class="paper" spellcheck="false" type="text" value="{{draftNome}}" onChange="{{setDraftNome}}" placeholder="nome da campanha" style="height: 56px; padding: 0 2px; background: transparent; border: 0; border-bottom: 1px solid #CAC6BB; border-radius: 0; color: #1A1A1A; font-family: Caveat, 'Segoe Print', cursive; font-size: 38px; font-weight: 600; outline: none">
-<label for="c-desc" class="sr">Descrição</label>
-<textarea id="c-desc" class="paper" spellcheck="false" rows="4" onChange="{{setDraftDesc}}" value="{{draftDesc}}" placeholder="sobre o que é essa história..." style="padding: 0 2px; background: repeating-linear-gradient(transparent 0 33px, #D6D2C7 33px 34px); line-height: 34px; border: 0; color: #2A2A2A; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; resize: none; outline: none"></textarea>
-<div role="radiogroup" aria-label="Sistema" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px">
-<span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; color: #6E6A60">sistema:</span>
-<sc-for list="{{systems}}" as="sy" hint-placeholder-count="2">
-<button type="button" role="radio" aria-checked="{{sy.on}}" onClick="{{sy.pick}}" style="{{sy.style}}">{{sy.label}}<sc-if value="{{sy.on}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 120 50" preserveAspectRatio="none" style="position: absolute; left: -6px; top: 0; width: calc(100% + 12px); height: 100%; overflow: visible; pointer-events: none"><path pathLength="1" d="M70 6 C 30 2, 4 12, 6 26 C 8 42, 60 48, 96 42 C 122 37, 120 12, 92 7 C 80 5, 66 6, 58 9" fill="none" stroke="#141414" stroke-width="1.6" stroke-linecap="round" style="stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw .55s ease-out both"></path></svg></sc-if></button>
-</sc-for>
-</div>
-<div style="display: flex; align-items: center; gap: 14px">
-<label for="c-capa" title="Foto de capa (opcional)" style="width: 92px; aspect-ratio: 16 / 10; flex: none; border-radius: 6px; overflow: hidden; background: #111111; display: flex; align-items: center; justify-content: center; cursor: pointer">
-<sc-if value="{{draftHasCapa}}" hint-placeholder-val="{{ false }}"><img src="{{draftCapa}}" alt="Capa escolhida" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if>
-<sc-if value="{{draftNoCapa}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" viewBox="0 0 100 100" width="24" height="24" style="overflow: visible"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="rgba(237,237,237,.55)" stroke-width="2.4" stroke-linejoin="round"></path></svg></sc-if>
-<span class="sr">Escolher foto de capa</span>
-</label>
-<input id="c-capa" type="file" accept="image/*" onChange="{{pickCover}}" style="position: absolute; width: 1px; height: 1px; opacity: 0">
-<sc-if value="{{draftNoCapa}}" hint-placeholder-val="{{ true }}"><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; color: #6E6A60">capa (opcional)</span></sc-if>
-<sc-if value="{{draftHasCapa}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{clearCover}}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #6E6A60; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; cursor: pointer">tirar capa</button></sc-if>
-</div>
-<sc-if value="{{hasCampError}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; color: #9B2C2C">{{campError}}</p></sc-if>
-<div style="margin-top: auto; display: flex; align-items: center; gap: 22px">
-<button type="submit" class="ink" style="position: relative; min-height: 48px; padding: 0 4px; border: 0; background: transparent; color: #141414; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; cursor: pointer">criar
-<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 4px; width: 100%; height: 8px"><path d="M2 6 C 25 2, 55 9, 98 4" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round"></path></svg>
-</button>
-<button type="button" onClick="{{cancelCamp}}" style="min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #6E6A60; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; cursor: pointer">cancelar</button>
-</div>
-</form>
-</sc-if>
-
-<sc-if value="{{showEmpty}}" hint-placeholder-val="{{ true }}">
-<div style="height: 100%; min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center">
-<div style="width: 140px; aspect-ratio: 16 / 10; border-radius: 6px; background: #111111; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" viewBox="0 0 100 100" width="34" height="34" style="overflow: visible"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="rgba(237,237,237,.55)" stroke-width="2.4" stroke-linejoin="round"></path></svg></div>
-<p style="margin: 0; font-size: 15px; color: #5C5A55">Nenhuma campanha ainda.<br>A primeira página está em branco.</p>
-</div>
-</sc-if>
-
-<sc-if value="{{showList}}" hint-placeholder-val="{{ false }}">
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px">
-<sc-for list="{{camps}}" as="c" hint-placeholder-count="2">
-<div class="campwrap" style="position: relative; min-width: 0">
-<button class="camp" onClick="{{c.open}}" style="width: 100%; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; color: #141414; font: inherit; cursor: pointer">
-<div class="campcover" style="width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #111111; display: flex; align-items: center; justify-content: center">
-<sc-if value="{{c.hasCapa}}" hint-placeholder-val="{{ false }}"><img src="{{c.capa}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if>
-<sc-if value="{{c.noCapa}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" viewBox="0 0 100 100" width="28" height="28" style="overflow: visible"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="rgba(237,237,237,.55)" stroke-width="2.4" stroke-linejoin="round"></path></svg></sc-if>
-</div>
-<span style="margin-top: 4px; font-family: Caveat, 'Segoe Print', cursive; font-size: 26px; font-weight: 600; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%">{{c.nome}}</span>
-<span style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #6E6A60">{{c.sistema}}</span>
-<span style="font-size: 13px; line-height: 1.45; color: #5C5A55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{c.desc}}</span>
-</button>
-<button class="trash" onClick="{{c.askDelete}}" aria-label="Apagar campanha {{c.nome}}" title="Apagar"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"></path></svg></button>
-</div>
-</sc-for>
-</div>
-</sc-if>
-</div>
-</div>
-
-<div style="position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: left center; transform: rotateY(-180deg); transform-style: preserve-3d; animation: coverOpen 1.5s cubic-bezier(.6,0,.2,1) 1.55s both">
-<div aria-hidden="true" style="position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 0 12px 12px 0; background: radial-gradient(circle at 30% 18%, #2A2A2A 0%, #161616 45%, #0C0C0C 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 10px 0 18px rgba(0,0,0,.6); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
-<div style="position: absolute; inset: 16px; border: 1px dashed rgba(255,255,255,.09); border-radius: 0 6px 6px 0"></div>
-<svg aria-hidden="true" viewBox="0 0 100 100" width="70" height="70" style="overflow: visible"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="rgba(237,237,237,.6)" stroke-width="2.4" stroke-linejoin="round"></path></svg>
-<span style="font-size: 13px; font-weight: 600; letter-spacing: .4em; padding-left: .4em; color: rgba(237,237,237,.75)">QSMP</span>
-<span style="font-size: 12px; letter-spacing: .12em; color: rgba(237,237,237,.45)">CADERNO DO MESTRE</span>
-</div>
-<div style="position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg); border-radius: 10px 0 0 10px; background: linear-gradient(to left, rgba(0,0,0,.16) 0%, rgba(0,0,0,0) 9%), #ECEAE4; box-shadow: -1px 1px 0 #D6D3CA, -2px 2px 0 #C8C5BB, -3px 3px 0 #B9B6AC, -8px 0 0 0 #101010, -8px -7px 0 0 #101010, -8px 7px 0 0 #101010, 0 -7px 0 0 #101010, 0 7px 0 0 #101010; color: #141414; box-sizing: border-box; padding: 34px 40px 26px 34px; display: flex; flex-direction: column">
-<div style="flex: 1; display: flex; flex-direction: column; gap: 10px; animation: fadeIn .8s ease 2.7s both">
-<span style="font-size: 12px; letter-spacing: .18em; color: #5C5A55">CADERNO DO MESTRE</span>
-<h1 style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 60px; font-weight: 700; line-height: .95; transform: rotate(-2deg); transform-origin: left">Campanhas</h1>
-<span style="font-size: 14px; color: #5C5A55">{{campCount}}</span>
-<button class="ink" onClick="{{newCamp}}" style="margin-top: 14px; align-self: flex-start; min-height: 44px; padding: 0 2px; border: 0; background: transparent; color: #141414; font-family: Caveat, 'Segoe Print', cursive; font-size: 28px; font-weight: 600; cursor: pointer">+ nova campanha</button>
-<span style="margin-top: auto; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; color: #5C5A55">mestre {{name}}</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</sc-if>
-
-<sc-if value="{{deleting}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 8; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .3s ease both">
-<form role="dialog" aria-modal="true" aria-labelledby="del-t" onSubmit="{{confirmDelete}}" style="width: 380px; max-width: 100%; box-sizing: border-box; padding: 28px; border-radius: 14px; background: #111111; border: 1px solid #262626; display: flex; flex-direction: column; gap: 14px; animation: fadeUp .35s ease both">
-<h2 id="del-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 34px; font-weight: 700; color: #EDEDED; transform: rotate(-1.5deg)">apagar campanha?</h2>
-<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #A1A1A1">Isso apaga <span style="color: #EDEDED; font-weight: 600">{{delNome}}</span> para sempre. Para confirmar, escreva <span style="color: #EDEDED; font-weight: 600; letter-spacing: .08em">APAGAR</span>.</p>
-<label for="del-in" class="sr">Escreva APAGAR para confirmar</label>
-<input id="del-in" type="text" autocomplete="off" value="{{delText}}" onChange="{{setDelText}}" placeholder="APAGAR" style="height: 46px; box-sizing: border-box; padding: 0 14px; background: #171717; border: 0; border-radius: 10px; color: #EDEDED; font: inherit; font-size: 15px; letter-spacing: .08em">
-<div style="margin-top: 4px; display: flex; justify-content: flex-end; gap: 8px">
-<button type="button" onClick="{{cancelDelete}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #A1A1A1; font: inherit; font-size: 14px; cursor: pointer">Cancelar</button>
-<button type="submit" disabled="{{delLocked}}" style="{{delBtnStyle}}">Apagar</button>
-</div>
-</form>
-</div>
-</sc-if>
-
-<sc-if value="{{inCamp}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 4; overflow-y: auto; background: #0A0A0A">
-<sc-if value="{{campHasCapa}}" hint-placeholder-val="{{ false }}"><img src="{{campCapa}}" alt="" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 420px; object-fit: cover; opacity: .16; filter: blur(28px) grayscale(1); -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); animation: fadeIn 1.6s ease .2s both"></sc-if>
-<button onClick="{{closeCamp}}" style="position: absolute; top: 12px; left: 12px; z-index: 2; min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #A1A1A1; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; animation: fadeIn .8s ease 1s both"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>Caderno</button>
-<div style="position: relative; max-width: 760px; margin: 0 auto; padding: 64px 24px 48px; display: flex; flex-direction: column; align-items: center">
-<sc-if value="{{notEditing}}" hint-placeholder-val="{{ true }}">
-<h1 style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: clamp(52px, 8vw, 92px); font-weight: 700; line-height: 1; color: #EDEDED; text-align: center; transform: rotate(-3.5deg); animation: write 1.6s cubic-bezier(.6,0,.3,1) .15s both">{{campNome}}</h1>
-</sc-if>
-<sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
-<form ref="{{setTitleForm}}" onSubmit="{{saveName}}" style="position: relative; width: 100%; transform: rotate(-3.5deg)">
-<label for="t-edit" class="sr">Nome da campanha</label>
-<input id="t-edit" ref="{{setTitleInput}}" spellcheck="false" autocomplete="off" value="{{editName}}" onChange="{{onEditName}}" onKeyDown="{{onEditKey}}" onBlur="{{onEditBlur}}" style="width: 100%; box-sizing: border-box; padding: 0; background: transparent; border: 0; outline: none; text-align: center; color: #EDEDED; caret-color: #EDEDED; font-family: Caveat, 'Segoe Print', cursive; font-size: clamp(52px, 8vw, 92px); font-weight: 700; line-height: 1.1">
-<sc-if value="{{erasing}}" hint-placeholder-val="{{ false }}">
-<span aria-hidden="true" style="{{eraserStyle}}">
-<span style="{{eraserBodyStyle}}"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 38%; border-radius: 4px 0 0 4px; background: #8F8F8F"></span></span>
-<span style="{{crumb1}}"></span><span style="{{crumb2}}"></span><span style="{{crumb3}}"></span>
-</span>
-</sc-if>
-</form>
-<p style="margin: 8px 0 0; font-size: 12px; color: #8F8F8F">Enter para salvar · Esc para cancelar</p>
-</sc-if>
-<svg aria-hidden="true" viewBox="0 0 300 20" width="260" height="18" style="margin-top: 6px; transform: rotate(-3deg)"><path pathLength="1" d="M4 12 C 60 4, 140 18, 200 9 S 280 6, 296 10" fill="none" stroke="rgba(237,237,237,.45)" stroke-width="2" stroke-linecap="round" style="stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 1s ease-out 1.4s both"></path></svg>
-<span style="margin-top: 14px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #8F8F8F; animation: fadeUp .8s ease 1.5s both">{{campSistema}}</span>
-<sc-if value="{{campHasDesc}}" hint-placeholder-val="{{ false }}"><p style="margin: 18px 0 0; max-width: 520px; font-size: 15px; line-height: 1.6; color: #8F8F8F; text-align: center; animation: fadeUp .8s ease 1.6s both">{{campDesc}}</p></sc-if>
-
-<div style="margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; animation: fadeUp .8s ease 1.8s both">
-<button class="act" onClick="{{invite}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M18 8v6M15 11h6"></path></svg>Convidar jogadores</button>
-<button class="act" onClick="{{startEdit}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>Editar campanha</button>
-<label class="act" title="Colocar ou trocar a foto da campanha" style="cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M21 16l-5-5-8 8"></path></svg>{{capaLabel}}<input type="file" accept="image/*" onChange="{{trocarCapa}}" style="display: none"></label>
-</div>
-<sc-if value="{{hasInvite}}" hint-placeholder-val="{{ false }}">
-<div style="margin: 16px 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: fadeUp .5s ease both">
-<p style="margin: 0; font-size: 14px; color: #8F8F8F">Código da mesa: <span style="color: #EDEDED; font-weight: 600; letter-spacing: .12em">{{inviteCode}}</span></p>
-<button class="act" onClick="{{copyInviteLink}}">{{inviteLinkLabel}}</button>
-<p style="margin: 0; max-width: 420px; text-align: center; font-size: 12px; color: #6E6E6E">Mande o código ou o link aos jogadores. Para eles entrarem na campanha, o site precisa estar aberto aqui no seu PC.</p>
-</div>
-</sc-if>
-
-<div style="margin-top: 36px; display: flex; justify-content: center; animation: fadeUp .9s ease 2.1s both">
-<button class="play" onClick="{{startSession}}" aria-label="Iniciar sessão" title="Iniciar sessão"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"></path></svg></button>
-</div>
-<div style="margin-top: 40px; width: 100%; animation: fadeUp .9s ease 2.2s both">
-<div role="tablist" aria-label="Seções da campanha" style="display: flex; gap: 24px; border-bottom: 1px solid #1F1F1F">
-<button role="tab" aria-selected="true" style="min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1px solid #EDEDED; margin-bottom: -1px; background: transparent; color: #EDEDED; font: inherit; font-size: 14px; font-weight: 500; cursor: default">Jogadores <span style="color: #8F8F8F; font-weight: 400">{{campCharCount}}</span></button>
-</div>
-<sc-if value="{{campNoChars}}" hint-placeholder-val="{{ true }}">
-<div style="padding: 48px 0 24px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
-<span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 30px; color: #B5B5B5; transform: rotate(-1.5deg)">nenhum personagem ainda</span>
-<span style="font-size: 14px; color: #8F8F8F">Quando um jogador entrar na campanha, o personagem dele aparece aqui.</span>
-</div>
-</sc-if>
-<sc-for list="{{campChars}}" as="m" hint-placeholder-count="0">
-<div style="min-height: 64px; padding: 10px 2px; border-bottom: 1px solid #1A1A1A; display: flex; align-items: center; gap: 14px; animation: fadeUp .5s ease both">
-<span style="width: 44px; height: 44px; flex: none; border-radius: 8px; overflow: hidden; background: #141414; border: 1px solid #262626; display: flex; align-items: center; justify-content: center"><sc-if value="{{m.hasFoto}}" hint-placeholder-val="{{ false }}"><img src="{{m.foto}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if><sc-if value="{{m.noFoto}}" hint-placeholder-val="{{ true }}"><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; color: #8F8F8F">{{m.ini}}</span></sc-if></span>
-<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 28px; font-weight: 700; line-height: 1; color: #EDEDED">{{m.nome}}</span><span style="margin-top: 4px; font-size: 12px; color: #8F8F8F">{{m.sub}}</span></span>
-<span style="margin-left: auto; font-size: 11px; letter-spacing: .14em; color: #6E6E6E">{{m.jogador}}</span>
-<sc-if value="{{m.temFicha}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.verFicha}}" class="lnk" title="{{m.fichaTitle}}" style="display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M5 17a3 3 0 0 1 3-3h11"></path></svg>ficha</button></sc-if>
-<button onClick="{{m.remove}}" class="lnk" style="{{m.rmStyle}}">{{m.rmLabel}}</button>
-</div>
-</sc-for>
-</div>
-</div>
-</div>
-</sc-if>
-
-<sc-if value="{{naming}}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 9; background: #0A0A0A; display: flex; align-items: center; justify-content: center; padding: 24px; animation: fadeIn .5s ease both">
-<form onSubmit="{{confirmSession}}" style="width: 520px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 28px; animation: fadeUp .6s ease .1s both">
-<span style="font-size: 11px; letter-spacing: .2em; color: #8F8F8F">NOVA SESSÃO · {{campNomeUpper}}</span>
-<label for="s-nome" class="sr">Nome da sessão</label>
-<input id="s-nome" ref="{{setSessionInput}}" spellcheck="false" autocomplete="off" value="{{sessionName}}" onChange="{{onSessionName}}" onKeyDown="{{onSessionKey}}" placeholder="{{sessionPlaceholder}}" class="ghost" style="width: 100%; box-sizing: border-box; padding: 0 0 6px; background: transparent; border: 0; border-bottom: 1px solid #262626; outline: none; text-align: center; color: #EDEDED; caret-color: #EDEDED; font-family: Caveat, 'Segoe Print', cursive; font-size: 52px; font-weight: 700; line-height: 1.2; transform: rotate(-2deg)">
-<div style="display: flex; align-items: center; gap: 24px">
-<button type="button" onClick="{{cancelSession}}" style="min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: #8A8A8A; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; cursor: pointer">voltar</button>
-<button type="submit" class="ink" style="position: relative; min-height: 48px; padding: 0 6px; border: 0; background: transparent; color: #EDEDED; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; cursor: pointer">iniciar
-<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 4px; width: 100%; height: 8px"><path d="M2 6 C 25 2, 55 9, 98 4" fill="none" stroke="#EDEDED" stroke-width="2.2" stroke-linecap="round"></path></svg>
-</button>
-</div>
-</form>
-</div>
-</sc-if>
-
-<sc-if value="{{opening}}" hint-placeholder-val="{{ false }}">
-<div aria-live="polite" style="position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #0A0A0A">
-<div style="position: absolute; inset: 0; background: #050505; animation: fadeIn .9s ease .1s both"></div>
-<span aria-hidden="true" class="wave" style="animation-delay: .1s"></span>
-<span aria-hidden="true" class="wave" style="animation-delay: .5s"></span>
-<span aria-hidden="true" class="wave" style="animation-delay: .9s"></span>
-<span style="position: relative; font-family: Caveat, 'Segoe Print', cursive; font-size: 36px; color: #D4D4D4; animation: fadeUp .8s ease .5s both">abrindo a mesa...</span>
-</div>
-</sc-if>
-
-<sc-if value="{{hasFichaAviso}}" hint-placeholder-val="{{ false }}"><span role="status" style="position: fixed; z-index: 120; left: 50%; bottom: 32px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; background: #EDEDED; color: #141414; font-size: 13px; animation: dropIn .4s ease both">{{fichaAviso}}</span></sc-if>
-<sc-if value="{{inFicha}}" hint-placeholder-val="{{ false }}">
-<div style="position: fixed; inset: 0; z-index: 100; background: #0A0A0A; overflow-y: auto; animation: fadeIn .45s ease both">
-<sc-if value="{{fRemota}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 20px; right: 24px; z-index: 2; padding: 6px 14px; border-radius: 999px; border: 1px solid #2A2A2A; background: #121212; color: #A1A1A1; font-size: 11px; letter-spacing: .08em; white-space: nowrap">{{fRemotaTxt}}</span></sc-if>
-<button onClick="{{closeFicha}}" class="ink" style="position: absolute; top: 14px; left: 18px; z-index: 2; min-height: 40px; padding: 0 6px; border: 0; background: transparent; color: #A1A1A1; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; cursor: pointer">← {{fVoltar}}</button>
-<div style="position: absolute; top: 18px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 30px; pointer-events: none">
-<span style="position: relative; padding: 2px 10px; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; font-weight: 600; color: #EDEDED">Ordem Paranormal<svg aria-hidden="true" viewBox="0 0 120 50" preserveAspectRatio="none" style="position: absolute; left: -6px; top: 0; width: calc(100% + 12px); height: 100%; overflow: visible; pointer-events: none"><path pathLength="1" d="M70 6 C 30 2, 4 12, 6 26 C 8 42, 60 48, 96 42 C 122 37, 120 12, 92 7 C 80 5, 66 6, 58 9" fill="none" stroke="rgba(237,237,237,.8)" stroke-width="1.6" stroke-linecap="round" style="stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw .55s ease-out both"></path></svg></span>
-
-</div>
-
-<div style="position: relative; width: 980px; max-width: calc(100% - 48px); margin: 78px auto 56px; box-sizing: border-box; padding: 38px 48px 30px; border-radius: 6px; background: #ECEAE4; color: #141414; box-shadow: 0 30px 80px rgba(0,0,0,.6); animation: sheetIn .8s cubic-bezier(.2,.8,.2,1) both">
-
-<div style="display: flex; gap: 24px; align-items: flex-start">
-<span style="width: 96px; height: 96px; flex: none; border-radius: 8px; overflow: hidden; background: #111111; display: flex; align-items: center; justify-content: center; transform: rotate(-1.5deg); box-shadow: 0 6px 14px rgba(0,0,0,.18)">
-<sc-if value="{{fHasFoto}}" hint-placeholder-val="{{ false }}"><img src="{{fFoto}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if>
-<sc-if value="{{fNoFoto}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" viewBox="0 0 100 100" width="34" height="34" style="overflow: visible"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="rgba(237,237,237,.5)" stroke-width="2.4" stroke-linejoin="round"></path></svg></sc-if>
-</span>
-<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
-<h1 style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 56px; font-weight: 700; line-height: 1; transform: rotate(-2deg); transform-origin: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{fNome}}</h1>
-<span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60; white-space: nowrap">FICHA DE AGENTE</span>
-</div>
-<div style="display: flex; gap: 38px; align-items: flex-end; flex-wrap: wrap">
-
-<div style="position: relative; display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">ORIGEM</span>
-<button onClick="{{toggleOrigem}}" aria-expanded="{{origemOpen}}" style="min-height: 36px; padding: 0 2px; border: 0; border-bottom: 1px dashed #A9A498; background: transparent; color: {{fOrigemColor}}; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; font-weight: 600; text-align: left; cursor: pointer">{{fOrigem}}</button>
-<sc-if value="{{origemOpen}}" hint-placeholder-val="{{ false }}">
-<div role="listbox" aria-label="Origens" style="position: absolute; top: calc(100% + 8px); left: -14px; z-index: 5; width: 560px; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: #F4F2ED; box-shadow: 0 18px 40px rgba(0,0,0,.25); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10px; animation: fadeUp .25s ease both">
-<sc-for list="{{origens}}" as="o" hint-placeholder-count="6">
-<button role="option" aria-selected="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.nome}}</button>
-</sc-for>
-</div>
-</sc-if>
-</div>
-
-<div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">CLASSE</span>
-<div role="radiogroup" aria-label="Classe" style="display: flex; gap: 6px">
-<sc-for list="{{classes}}" as="c" hint-placeholder-count="3">
-<button role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}<sc-if value="{{c.on}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 120 50" preserveAspectRatio="none" style="position: absolute; left: -6px; top: 0; width: calc(100% + 12px); height: 100%; overflow: visible; pointer-events: none"><path pathLength="1" d="M70 6 C 30 2, 4 12, 6 26 C 8 42, 60 48, 96 42 C 122 37, 120 12, 92 7 C 80 5, 66 6, 58 9" fill="none" stroke="#141414" stroke-width="1.6" stroke-linecap="round" style="stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw .55s ease-out both"></path></svg></sc-if></button>
-</sc-for>
-</div>
-</div>
-
-<div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">NEX</span>
-<div style="display: flex; align-items: center; gap: 4px">
-<button onClick="{{nexDown}}" aria-label="Diminuir NEX" class="pm">−</button>
-<span style="min-width: 54px; text-align: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 28px; font-weight: 700">{{fNex}}</span>
-<button onClick="{{nexUp}}" aria-label="Aumentar NEX" class="pm">+</button>
-</div>
-</div>
-
-</div>
-</div>
-</div>
-
-<div style="height: 1px; margin: 26px 0 0; background: #CFCABE"></div>
-
-<div style="display: grid; grid-template-columns: 380px 1fr; gap: 44px; margin-top: 22px">
-<section aria-label="Atributos">
-<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">ATRIBUTOS</span><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 19px; color: {{ptsColor}}">{{ptsLabel}}</span></div>
-<div style="position: relative; width: 380px; height: 360px">
-<svg aria-hidden="true" viewBox="0 0 380 360" width="380" height="360" style="position: absolute; inset: 0; overflow: visible">
-<circle cx="190" cy="186" r="124" fill="none" stroke="#141414" stroke-opacity=".35" stroke-width="1.2" pathLength="1" style="stroke-dasharray: 1; animation: draw 1.2s ease-out .3s both"></circle>
-<path d="{{starPath}}" fill="none" stroke="#141414" stroke-opacity=".28" stroke-width="1.1" stroke-linejoin="round" pathLength="1" style="stroke-dasharray: 1; animation: draw 1.6s ease-out .6s both"></path>
-</svg>
-<span style="position: absolute; left: 190px; top: 186px; transform: translate(-50%, -50%); text-align: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 17px; line-height: 1.05; color: #6E6A60">pontos<br><span style="font-size: 32px; font-weight: 700; color: {{ptsColor}}">{{pts}}</span></span>
-<sc-for list="{{attrs}}" as="t" hint-placeholder-count="5">
-<div style="{{t.pos}}">
-<span style="font-size: 9px; letter-spacing: .2em; color: #6E6A60">{{t.label}}</span>
-<div style="display: flex; align-items: center; gap: 2px">
-<button onClick="{{t.minus}}" aria-label="Diminuir {{t.label}}" class="pm" style="{{t.minusStyle}}">−</button>
-<span style="width: 52px; height: 52px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid #141414; background: #ECEAE4; display: flex; align-items: center; justify-content: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700">{{t.val}}</span>
-<button onClick="{{t.plus}}" aria-label="Aumentar {{t.label}}" class="pm" style="{{t.plusStyle}}">+</button>
-</div>
-</div>
-</sc-for>
+<p role="status" style="margin: 0; font-size: 13px; color: #CFCFCF">{{rpTxt}}</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<sc-if value="{{rpPodeTirar}}" hint-placeholder-val="{{ false }}"><button onClick="{{rpTirar}}" style="min-height: 40px; padding: 0 16px; border: 1px solid #2A2A2A; border-radius: 10px; background: transparent; color: #A1A1A1; font: inherit; font-size: 13px; cursor: pointer">tirar o recorte</button></sc-if>
+<button onClick="{{rpRefazer}}" style="min-height: 40px; padding: 0 16px; border: 1px solid #2A2A2A; border-radius: 10px; background: transparent; color: #CFCFCF; font: inherit; font-size: 13px; cursor: pointer">recortar de novo</button>
+<span style="flex: 1"></span>
+<button onClick="{{rpFechar}}" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #8F8F8F; font: inherit; font-size: 13px; cursor: pointer">fechar</button>
+<sc-if value="{{rpPodeUsar}}" hint-placeholder-val="{{ false }}"><button onClick="{{rpUsar}}" style="min-height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #EDEDED; color: #0A0A0A; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">usar esse recorte</button></sc-if>
 </div>
 </section>
-
-<section aria-label="Status" style="display: flex; flex-direction: column; gap: 14px">
-<span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">STATUS</span>
-<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px">
-<sc-for list="{{stats}}" as="st" hint-placeholder-count="4">
-<div style="padding: 14px 16px 12px; border: 1px solid #D3CEC2; border-radius: 8px; display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">{{st.label}}</span>
-<span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 52px; font-weight: 700; line-height: 1">{{st.val}}</span>
-<span style="font-size: 11px; color: #8C887E">{{st.hint}}</span>
-</div>
-</sc-for>
-</div>
-<span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 19px; color: #6E6A60">{{statusNote}}</span>
-</section>
-</div>
-
-<div style="height: 1px; margin: 22px 0 0; background: #CFCABE"></div>
-<section aria-label="Perícias" style="margin-top: 20px">
-<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px"><span style="font-size: 10px; letter-spacing: .2em; color: #6E6A60">PERÍCIAS</span><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 19px; color: #6E6A60">{{periciaNote}}</span></div>
-<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 26px">
-<sc-for list="{{pericias}}" as="pe" hint-placeholder-count="8">
-<button onClick="{{pe.cycle}}" title="{{pe.title}}" class="pr" style="{{pe.style}}"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{pe.nome}}<span style="margin-left: 6px; font-family: Inter, sans-serif; font-size: 9px; letter-spacing: .12em; color: #9C978B">{{pe.attr}}</span><sc-if value="{{pe.origem}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="margin-left: 5px; color: #141414">•</span></sc-if></span><span style="flex: none; font-family: Caveat, 'Segoe Print', cursive; font-size: 21px; font-weight: 700">{{pe.grau}}</span></button>
-</sc-for>
-</div>
-</section>
-<p style="margin: 22px 0 0; text-align: right; font-family: Caveat, 'Segoe Print', cursive; font-size: 17px; color: #8C887E">salvo sozinho, a cada mudança</p>
-</div>
-</div>
-</sc-if>
-<sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
+</sc-if><sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; inset: 0; z-index: 60; background: #0A0A0A; display: flex; flex-direction: column; align-items: center; animation: fadeIn .9s ease both">
 <sc-if value="{{hasRecorteStatus}}" hint-placeholder-val="{{ false }}"><span role="status" style="position: fixed; z-index: 63; left: 50%; bottom: 96px; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20,20,20,.92); border: 1px solid #2A2A2A; color: #CFCFCF; font-size: 12px; white-space: nowrap; animation: dropIn .4s ease both">{{recorteStatus}}</span></sc-if>
 <sc-if value="{{euMorrendo}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="tela-eu-morte"></span></sc-if>
 <sc-if value="{{euLouco}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="tela-eu-louco"></span></sc-if>
-<sc-if value="{{hasTelaFx}}" hint-placeholder-val="{{ false }}"><div role="status" style="{{tfWrap}}"><span aria-hidden="true" class="{{tfBg}}"></span><div class="tf-txt"><span class="tf-nome">{{tfNome}}</span><span class="{{tfFrase}}" data-t="{{tfTexto}}">{{tfTexto}}</span><span class="tf-linha"></span></div></div></sc-if>
+<sc-if value="{{hasTelaFx}}" hint-placeholder-val="{{ false }}"><div role="status" style="{{fxWrap}}"><span aria-hidden="true" class="{{fxBg}}"></span><div class="tf-txt"><span class="tf-nome">{{fxNome}}</span><span class="{{fxFrase}}" data-t="{{fxTexto}}">{{fxTexto}}</span><span class="tf-linha"></span></div></div></sc-if>
 <sc-if value="{{isLiveMestre}}" hint-placeholder-val="{{ false }}"><button onClick="{{abrirLivro}}" aria-label="Livro do mestre" title="Livro do mestre: personalizar a sala" class="livro-btn" style="position: absolute; z-index: 2; top: 18px; right: 20px; width: 46px; height: 46px; border: 1px solid #2A2A2A; border-radius: 12px; background: #141414; color: #D4D4D4; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"></path><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"></path><path d="M6.5 8h2.5M6.5 11h2.5M15 8h2.5M15 11h2.5"></path></svg></button></sc-if>
 <header style="width: 100%; box-sizing: border-box; padding: 22px 24px 0; display: flex; flex-direction: column; align-items: center; gap: 6px">
 <h1 style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 40px; font-weight: 700; line-height: 1.15; color: #EDEDED; transform: rotate(-2deg); text-align: center">{{sessionTitle}}</h1>
@@ -1424,7 +1459,7 @@ Lembrar de mim por 30 dias
 <sc-if value="{{p.hasHit}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{p.hitFlash}}"></span><span aria-hidden="true" style="{{p.hitNum}}">{{p.hitTxt}}</span></sc-if>
 <sc-if value="{{p.muted}}" hint-placeholder-val="{{ false }}"><span title="mudo" style="position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%; background: rgba(10,10,10,.75); color: #D98C8C; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path><path d="M4 4l16 16"></path></svg></span></sc-if>
 <sc-if value="{{p.morrendo}}" hint-placeholder-val="{{ false }}"><span class="st-tag st-morte">morrendo</span></sc-if>
-<sc-if value="{{p.louco}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="st-louco-bg"></span><span class="st-tag st-louco" data-t="enlouquecendo">enlouquecendo</span></sc-if>
+<sc-if value="{{p.louco}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="st-louco-bg"></span><span class="{{p.loucoTag}}" data-t="enlouquecendo">enlouquecendo</span></sc-if>
 <sc-if value="{{p.asChar}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; align-items: flex-end; gap: 12px">
 <span style="{{p.portrait}}"><sc-if value="{{p.hasRecorte}}" hint-placeholder-val="{{ false }}"><img src="{{p.recorte}}" alt="" style="{{p.recorteStyle}}"></sc-if><sc-if value="{{p.fotoNormal}}" hint-placeholder-val="{{ false }}"><img src="{{p.charFoto}}" alt="" style="{{p.fotoStyle}}"></sc-if><sc-if value="{{p.noCharFoto}}" hint-placeholder-val="{{ true }}"><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 34px; color: #BDBDBD">{{p.charIni}}</span></sc-if><sc-if value="{{p.hasNex}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; z-index: 2; left: -6px; bottom: -6px; min-width: 26px; height: 26px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #0A0A0A; border: 1px solid #3A3A3A; color: #EDEDED; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{p.nex}}</span></sc-if></span>
@@ -1522,14 +1557,14 @@ Lembrar de mim por 30 dias
 
 <sc-if value="{{livroOpen}}" hint-placeholder-val="{{ false }}">
 <div onClick="{{fecharLivro}}" style="position: fixed; inset: 0; z-index: 72; background: rgba(0,0,0,.45); animation: fadeIn .25s ease both"></div>
-<aside role="dialog" aria-modal="true" aria-labelledby="lv-t" style="position: fixed; z-index: 73; top: 72px; right: 16px; width: 340px; max-width: calc(100% - 32px); box-sizing: border-box; padding: 24px; border-radius: 14px; background: #ECEAE4; color: #141414; box-shadow: 0 24px 60px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 10px; transform-origin: top right; animation: livroIn .5s cubic-bezier(.2,.8,.2,1) both">
-<span style="font-size: 9px; letter-spacing: .2em; color: #6E6A60">LIVRO DO MESTRE</span>
+<aside role="dialog" aria-modal="true" aria-labelledby="lv-t" style="position: fixed; z-index: 73; top: 72px; right: 16px; width: 340px; max-width: calc(100% - 32px); box-sizing: border-box; padding: 24px; border-radius: 14px; background: #121212; border: 1px solid #262626; color: #EDEDED; box-shadow: 0 24px 60px rgba(0,0,0,.7); display: flex; flex-direction: column; gap: 10px; transform-origin: top right; animation: livroIn .5s cubic-bezier(.2,.8,.2,1) both">
+<span style="font-size: 9px; letter-spacing: .2em; color: #7A7A7A">LIVRO DO MESTRE</span>
 <h2 id="lv-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 36px; font-weight: 700; line-height: 1; transform: rotate(-2deg); transform-origin: left">a sala</h2>
 <div class="lv-hud">
 <button class="lv-item" title="Trilha sonora (em breve)" style="animation-delay: .25s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 23V7l13-3v16"></path><circle cx="9" cy="23" r="3"></circle><circle cx="22" cy="20" r="3"></circle><path d="M12 11l13-3"></path></svg><span class="lv-rot">Trilha sonora</span></button>
 <button class="lv-item" title="Soundboard (em breve)" style="animation-delay: .35s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="22" height="20" rx="4"></rect><path d="M8 22.5h16"></path><rect x="9.5" y="10" width="13" height="9" rx="2"></rect></svg><span class="lv-rot">soundboard</span></button>
 </div>
-<button onClick="{{fecharLivro}}" style="align-self: flex-end; margin-top: 6px; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: #141414; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; font-weight: 700; cursor: pointer">fechar</button>
+<button onClick="{{fecharLivro}}" style="align-self: flex-end; margin-top: 6px; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: #A1A1A1; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; font-weight: 700; cursor: pointer">fechar</button>
 </aside>
 </sc-if>
 
@@ -1803,7 +1838,7 @@ class Component extends DCLogic {
     this.onDbl = () => { if (this.state.phase === 'rolling' && Date.now() - (this.rollAt || 0) > 400) this.skip(); };
     window.addEventListener('dblclick', this.onDbl);
     if (window.QSMP_REDE) window.QSMP_REDE.attach(this);
-    if (window.QSMP_VOZ) { window.QSMP_VOZ.ouvir(() => this.forceUpdate()); window.QSMP_VOZ.aoFim(() => { if (this.state.liveKey) { const lc = this.allCamps().find((x) => x.key === this.state.liveKey); this.leaveLive(); this.setState({ fimAviso: { mestre: lc ? (lc.c.mestre || 'O mestre') : 'O mestre', titulo: lc && lc.c.aoVivo ? lc.c.aoVivo.titulo : '', camp: lc ? lc.c.nome : '' } }); } }); window.QSMP_VOZ.aoComando((d) => { if (d && d.tipo === 'ajuste') this.ajusteSessao(d.k, d.d); }); }
+    if (window.QSMP_VOZ) { window.QSMP_VOZ.ouvir(() => this.forceUpdate()); window.QSMP_VOZ.aoFim(() => { if (this.state.liveKey) { const lc = this.allCamps().find((x) => x.key === this.state.liveKey); this.leaveLive(); this.setState({ fimAviso: { mestre: lc ? (lc.c.mestre || 'O mestre') : 'O mestre', titulo: lc && lc.c.aoVivo ? lc.c.aoVivo.titulo : '', camp: lc ? lc.c.nome : '' } }); } }); window.QSMP_VOZ.aoComando((d) => { if (d && d.tipo === 'ajuste') this.ajusteSessao(d.k, d.d, d.v); }); }
     this.fit();
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.draw(0);
@@ -1908,9 +1943,32 @@ class Component extends DCLogic {
     if (!this.save('qsmp.personagens.' + this.state.email, chars)) return;
     this.setState({ chars: chars });
   }
+  // recorte antes da call: mostra a foto, o que fica e como aparece na call, e só grava quando a pessoa aceita
+  abrirRecorte(id) {
+    const ch = this.state.chars.find((c) => c.id === id); if (!ch || !ch.foto) return;
+    this.setState({ recPrev: { id: id, nome: ch.nome || '', foto: ch.foto, png: ch.recorte || '', pct: null, erro: false, salvo: !!ch.recorte } });
+    if (!ch.recorte) setTimeout(() => this.rodarRecorte(), 0);
+  }
+  rodarRecorte() {
+    const R = window.QSMP_RECORTE, rp = this.state.recPrev; if (!rp) return;
+    const n = this.recN = (this.recN || 0) + 1;
+    const mudar = (o) => { const a = this.state.recPrev; if (a && this.recN === n) this.setState({ recPrev: Object.assign({}, a, o) }); };
+    if (!R) { mudar({ erro: true, pct: null }); return; }
+    mudar({ pct: 0, erro: false, png: '', salvo: false });
+    R.recortar(rp.foto, (pct) => mudar({ pct: Math.min(99, pct) }))
+      .then((png) => mudar(png ? { png: png, pct: null } : { erro: true, pct: null }))
+      .catch((e) => { console.warn('recorte', e); mudar({ erro: true, pct: null }); });
+  }
+  salvarRecorte(usar) {
+    const rp = this.state.recPrev; if (!rp) return;
+    const chars = this.state.chars.map((c) => c.id === rp.id ? Object.assign({}, c, { recorte: usar ? rp.png : '' }) : c);
+    if (!this.save('qsmp.personagens.' + this.state.email, chars)) { this.setState({ recPrev: Object.assign({}, rp, { erro: true }) }); return; }
+    this.recN = (this.recN || 0) + 1;
+    this.setState({ chars: chars, recPrev: null });
+  }
   // tira o fundo da foto do personagem, no navegador (src/recorte.js)
   gerarRecorte(id) {
-    const R = window.QSMP_RECORTE; const ch = this.state.chars.find((c) => c.id === id);
+    const R = window.QSMP_RECORTE; const ch = this.charDe(id);
     if (!R || !ch || !ch.foto) return;
     const marcar = (v) => {
       this.setState({ recortes: Object.assign({}, this.state.recortes || {}, { [id]: v }) });
@@ -1918,7 +1976,7 @@ class Component extends DCLogic {
     };
     marcar(0);
     R.recortar(ch.foto, (pct) => marcar(Math.min(99, pct))).then((png) => {
-      const atual = this.state.chars.find((c) => c.id === id);
+      const atual = this.charDe(id);
       if (!png || !atual || atual.foto !== ch.foto) { marcar('erro'); return; }
       const chars = this.state.chars.map((c) => c.id === id ? Object.assign({}, c, { recorte: png }) : c);
       if (!this.save('qsmp.personagens.' + this.state.email, chars)) { marcar('erro'); return; }
@@ -1930,12 +1988,15 @@ class Component extends DCLogic {
   abrirFichaRemota(codigo, email, jogador) {
     const R = this.rede, x = R && R.fichaDe(codigo, email);
     if (!x) { this.setState({ fichaAviso: (jogador || 'O jogador') + ' precisa abrir o site uma vez para a ficha aparecer aqui.' }); setTimeout(() => this.setState({ fichaAviso: '' }), 5000); return; }
-    this.setState({ fichaRemota: { codigo: codigo, email: email, jogador: jogador || '', char: x.char }, fichaId: 'remoto', origemOpen: false, fichaPeer: null });
+    if (!x.char || !x.char.ficha) { this.setState({ fichaAviso: (jogador || 'O jogador') + ' ainda não fez a ficha desse personagem.' }); setTimeout(() => this.setState({ fichaAviso: '' }), 5000); return; }
+    // abre a mesma ficha pronta que o jogador vê, não o editor em branco
+    this.frAtual = { codigo: codigo, email: email, jogador: jogador || '', char: x.char };
+    this.setState({ fichaRemota: this.frAtual, wizId: 'remoto', fichaId: null, origemOpen: false, fichaPeer: null, origPick: null, clsPick: null });
   }
   aoFichaRemota(codigo, email) {
     const r = this.state.fichaRemota;
     if (r && r.codigo === codigo && r.email === email && Date.now() - (this.fichaRemotaEm || 0) > 1500) {
-      const x = this.rede.fichaDe(codigo, email); if (x) this.setState({ fichaRemota: Object.assign({}, r, { char: x.char }) });
+      const x = this.rede.fichaDe(codigo, email); if (x) { this.frAtual = Object.assign({}, r, { char: x.char }); this.setState({ fichaRemota: this.frAtual }); }
     } else this.forceUpdate();
   }
   // (jogador) o mestre mudou algo na minha ficha
@@ -1966,17 +2027,27 @@ class Component extends DCLogic {
   setFicha(id, patch) {
     if (id === 'remoto') {
       // o mestre editando a ficha de um jogador
-      const r = this.state.fichaRemota; if (!r) return;
-      const ficha = Object.assign({}, r.char.ficha || OP.novaFicha(), patch);
+      const r = this.frAtual || this.state.fichaRemota; if (!r) return;
+      const f0 = r.char.ficha || OP.novaFicha(), p = typeof patch === 'function' ? patch(f0) : patch;
+      const ficha = Object.assign({}, f0, p);
       this.fichaRemotaEm = Date.now();
-      this.setState({ fichaRemota: Object.assign({}, r, { char: Object.assign({}, r.char, { sistema: 'ordem', ficha: ficha }) }) });
-      if (this.rede) this.rede.editarFicha(r.codigo, r.email, r.char.id, patch);
+      this.frAtual = Object.assign({}, r, { char: Object.assign({}, r.char, { sistema: 'ordem', ficha: ficha }) });
+      this.setState({ fichaRemota: this.frAtual });
+      if (this.rede) this.rede.editarFicha(r.codigo, r.email, r.char.id, p);
       return;
     }
-    const chars = this.state.chars.map((c) => c.id === id ? Object.assign({}, c, { sistema: 'ordem', ficha: Object.assign({}, c.ficha || OP.novaFicha(), patch) }) : c);
-    this.save('qsmp.personagens.' + this.state.email, chars);
-    this.setState({ chars: chars });
+    // várias mudanças seguidas (ex.: o mestre clicando rápido) não podem se apagar: cada uma parte da anterior
+    this.setState((st) => {
+      const chars = st.chars.map((c) => {
+        if (c.id !== id) return c;
+        const f0 = c.ficha || OP.novaFicha(), p = typeof patch === 'function' ? patch(f0) : patch;
+        return Object.assign({}, c, { sistema: 'ordem', ficha: Object.assign({}, f0, p) });
+      });
+      this.save('qsmp.personagens.' + st.email, chars);
+      return { chars: chars };
+    });
   }
+  charDe(id) { return id === 'remoto' ? (this.frAtual || this.state.fichaRemota || {}).char : this.state.chars.find((c) => c.id === id); }
   confirmDeleteChar(e) {
     e.preventDefault();
     if (this.state.delCharText !== 'APAGAR') return;
@@ -2115,14 +2186,17 @@ class Component extends DCLogic {
       if (novo) {
         const velho = this.fxAtivo.get(id);
         novo.dano = novo.d < 0; novo.t = agora; novo.par = !(velho && velho.par);
+        novo.soma = velho && velho.k === novo.k && velho.dano === novo.dano && agora - velho.t < 1250 ? velho.soma + novo.d : novo.d;
         this.fxAtivo.set(id, novo);
         // o som sai uma vez só: no mestre já tocou no clique, então aqui só se não foi ele quem mandou
         const recente = this.ultimoClique && agora - this.ultimoClique.t < 2500 && this.ultimoClique.id === id && this.ultimoClique.k === novo.k;
         if (!recente) this.som(novo.dano ? (novo.k === 'san' ? 'sanDano' : 'dano') : (novo.k === 'san' ? 'sanCura' : 'cura'), Math.abs(novo.d));
         if (novo.zerou) {
-          this.telaFx = { tipo: novo.k === 'pv' ? 'morte' : 'loucura', nome: nome || '', eu: !!eu, t: agora, n: (this.telaFx ? this.telaFx.n : 0) + 1 };
-          this.som(novo.k === 'pv' ? 'morte' : 'loucura');
-          setTimeout(() => this.forceUpdate(), 0); setTimeout(() => this.forceUpdate(), 3300);
+          this.telaFila = (this.telaFila || []).filter((x) => agora - x.t < 3200);
+          const ult = this.telaFila[this.telaFila.length - 1], ini = ult ? Math.max(agora, ult.t + 3300) : agora, espera = ini - agora;
+          const tipo = novo.k === 'pv' ? 'morte' : 'loucura';
+          this.telaFila.push({ tipo: tipo, nome: nome || '', eu: !!eu, t: ini });
+          setTimeout(() => { this.som(tipo); this.forceUpdate(); }, espera); setTimeout(() => this.forceUpdate(), espera + 3300);
         }
         setTimeout(() => this.forceUpdate(), 1300);
       }
@@ -2205,12 +2279,16 @@ class Component extends DCLogic {
     } };
   }
   // só o mestre manda mudar vida/sanidade; o jogador aplica na própria ficha
-  ajusteSessao(k, d) {
-    if (['pv', 'san', 'pe'].indexOf(k) < 0 || typeof d !== 'number' || !isFinite(d)) return;
+  ajusteSessao(k, d, v) {
+    const temV = typeof v === 'number' && isFinite(v), temD = typeof d === 'number' && isFinite(d);
+    if (['pv', 'san', 'pe'].indexOf(k) < 0 || (!temV && !temD)) return;
     const mc = this.meuCharNaSessao(); if (!mc) return;
-    const f = mc.ch.ficha || {}; const st = this.statusFicha(f); if (!st) return;
-    const v = Math.max(0, Math.min(st[k + 'Max'], st[k] + Math.round(d)));
-    this.setFicha(mc.ch.id, { atual: Object.assign({}, f.atual || {}, { [k]: v }) });
+    // o mestre manda o valor final; aplicar duas vezes dá no mesmo, então nada some nem volta sozinho
+    this.setFicha(mc.ch.id, (f) => {
+      const st = this.statusFicha(f); if (!st) return {};
+      const alvo = temV ? v : st[k] + d;
+      return { atual: Object.assign({}, f.atual || {}, { [k]: Math.max(0, Math.min(st[k + 'Max'], Math.round(alvo))) }) };
+    });
   }
   syncPerfilVoz() {
     const V = window.QSMP_VOZ; if (!V || !V.on) return;
@@ -2615,7 +2693,7 @@ class Component extends DCLogic {
     const peMax = (K ? K.pe[0] + A.pre + lvl * (K.pe[1] + A.pre) : 0) + (ori === 'Universitário' ? 1 + OP.nexs.slice(0, lvl + 1).filter((n) => (n / 5) % 2 === 1 && n > 5).length : 0);
     const at = f.atual || {}, ov0 = f.over || {}, cur = { pv: at.pv != null ? at.pv : (ov0.pv != null ? ov0.pv : pvMax), san: at.san != null ? at.san : (ov0.san != null ? ov0.san : sanMax), pe: at.pe != null ? at.pe : (ov0.pe != null ? ov0.pe : peMax) };
     const ov = f.over || {}; const max = { pv: ov.pv != null ? ov.pv : pvMax, san: ov.san != null ? ov.san : sanMax, pe: ov.pe != null ? ov.pe : peMax };
-    const bump = (k, d) => { const v = Math.max(0, Math.min(max[k], cur[k] + d)); const c2 = this.state.chars.find((c) => c.id === id); set({ atual: Object.assign({}, (c2 && c2.ficha && c2.ficha.atual) || {}, { [k]: v }) }); };
+    const bump = (k, d) => { const v = Math.max(0, Math.min(max[k], cur[k] + d)); const c2 = this.charDe(id); set({ atual: Object.assign({}, (c2 && c2.ficha && c2.ficha.atual) || {}, { [k]: v }) }); };
     const oriSk = OP.origens[ori] || [];
     const grade = (n) => Math.max(oriSk.indexOf(n) >= 0 ? 1 : 0, f.pericias[n] || 0);
     const maxG = f.nex >= 70 ? 3 : f.nex >= 35 ? 2 : 1;
@@ -2623,7 +2701,7 @@ class Component extends DCLogic {
     const def = 10 + A.agi + eq + ou + (ori === 'Policial' ? 2 : 0) + (ori === 'Ginasta' ? 2 : 0);
     const outros = f.outrosPer || {};
     const per = (n) => grade(n) * 5 + (parseInt(outros[n], 10) || 0);
-    const setOver = (k, v) => { const c2 = this.state.chars.find((c) => c.id === id); set({ over: Object.assign({}, (c2 && c2.ficha && c2.ficha.over) || {}, { [k]: v }) }); };
+    const setOver = (k, v) => { const c2 = this.charDe(id); set({ over: Object.assign({}, (c2 && c2.ficha && c2.ficha.over) || {}, { [k]: v }) }); };
     const ab = { agi: 'AGI', for: 'FOR', int: 'INT', pre: 'PRE', vig: 'VIG' }, lab = { agi: 'Agilidade', for: 'Força', int: 'Intelecto', pre: 'Presença', vig: 'Vigor' };
     const attrRoll = (key, label, bonus) => { const v = A[key]; this.rollDice(label, v > 0 ? v : 2, 20, bonus || 0, v > 0 ? 'hi' : 'lo'); };
     const ang = { agi: -90, int: -18, vig: 54, pre: 126, for: 198 };
@@ -2659,8 +2737,8 @@ class Component extends DCLogic {
     const fd = f.desc || {};
     return {
       shFoto: ch.foto || '', shFotoOn: !!ch.foto, shFotoOff: !ch.foto,
-      shLinha: [ori, C ? C.nome : ''].filter(Boolean).join(' · '), shJogador: 'jogador: ' + ((fd.jogador != null ? fd.jogador : s.name) || '—'),
-      shAttrs: ['agi', 'int', 'vig', 'pre', 'for'].map((k) => { const a = ang[k] * Math.PI / 180; return { val: A[k], ab: ab[k], label: lab[k], roll: () => attrRoll(k, lab[k]), focus: (e) => { try { e.target.select(); } catch (x) {} }, set: (e) => { const d = String(e.target.value || '').replace(/\D/g, ''); if (d === '') return; const c2 = this.state.chars.find((c) => c.id === id); const A2 = (c2 && c2.ficha && c2.ficha.attrs) || A; set({ attrs: Object.assign({}, A2, { [k]: Math.min(9, parseInt(d.slice(-1), 10)) }) }); }, pos: 'left:' + (130 + 86 * Math.cos(a)).toFixed(1) + 'px;top:' + (122 + 86 * Math.sin(a)).toFixed(1) + 'px' }; }),
+      shLinha: [ori, C ? C.nome : ''].filter(Boolean).join(' · '), shJogador: 'jogador: ' + ((fd.jogador != null ? fd.jogador : id === 'remoto' ? ((s.fichaRemota || {}).jogador || '') : s.name) || '—'),
+      shAttrs: ['agi', 'int', 'vig', 'pre', 'for'].map((k) => { const a = ang[k] * Math.PI / 180; return { val: A[k], ab: ab[k], label: lab[k], roll: () => attrRoll(k, lab[k]), focus: (e) => { try { e.target.select(); } catch (x) {} }, set: (e) => { const d = String(e.target.value || '').replace(/\D/g, ''); if (d === '') return; const c2 = this.charDe(id); const A2 = (c2 && c2.ficha && c2.ficha.attrs) || A; set({ attrs: Object.assign({}, A2, { [k]: Math.min(9, parseInt(d.slice(-1), 10)) }) }); }, pos: 'left:' + (130 + 86 * Math.cos(a)).toFixed(1) + 'px;top:' + (122 + 86 * Math.sin(a)).toFixed(1) + 'px' }; }),
       shNex: f.nex + '%', nexListOpen: !!s.nexListOpen, toggleNexList: () => this.setState({ nexListOpen: !this.state.nexListOpen }),
       nexList: OP.nexs.map((n) => ({ v: n + '%', on: n === f.nex, pick: () => { set({ nex: n }); this.setState({ nexListOpen: false }); }, style: 'display:block;width:100%;min-height:30px;border:0;background:' + (n === f.nex ? '#222' : 'transparent') + ';color:' + (n === f.nex ? '#FFFFFF' : '#9A9A9A') + ';font:inherit;font-size:13px;cursor:pointer' })),
       shPeT: String(ov.peT != null ? ov.peT : nxPE), setPeT: (e) => { const v = parseInt(e.target.value, 10); setOver('peT', isNaN(v) ? null : v); },
@@ -2677,7 +2755,7 @@ class Component extends DCLogic {
           treino: g ? '+' + g * 5 : '—', outros: String(oth),
           style: 'color:' + (g || oth ? '#EDEDED' : '#7A7A7A'),
           roll: () => attrRoll(k, n, b),
-          setOutros: (e) => { const c2 = this.state.chars.find((c) => c.id === id); const o2 = Object.assign({}, (c2 && c2.ficha && c2.ficha.outrosPer) || {}); const v = parseInt(e.target.value, 10); if (isNaN(v)) delete o2[n]; else o2[n] = v; set({ outrosPer: o2 }); },
+          setOutros: (e) => { const c2 = this.charDe(id); const o2 = Object.assign({}, (c2 && c2.ficha && c2.ficha.outrosPer) || {}); const v = parseInt(e.target.value, 10); if (isNaN(v)) delete o2[n]; else o2[n] = v; set({ outrosPer: o2 }); },
           cycle: () => { const o = oriSk.indexOf(n) >= 0; const nx = g + 1 > 3 ? (o ? 1 : 0) : g + 1; set({ pericias: Object.assign({}, f.pericias, { [n]: nx }) }); } }; }),
       shTabs: [['hab', 'HABILIDADES'], ['rit', 'RITUAIS'], ['inv', 'INVENTÁRIO'], ['desc', 'DESCRIÇÃO']].map((t) => ({ label: t[1], on: tab === t[0], pick: () => this.setState({ shTab: t[0] }),
         style: 'position:relative;padding:0 0 12px;margin-bottom:-1px;border:0;border-bottom:1px solid ' + (tab === t[0] ? '#EDEDED' : 'transparent') + ';background:transparent;font:inherit;font-size:10.5px;font-weight:600;letter-spacing:.14em;white-space:nowrap;flex:none;cursor:pointer;transition:color .2s ease,border-color .3s ease;color:' + (tab === t[0] ? '#EDEDED' : '#5E5E5E') })),
@@ -2712,10 +2790,10 @@ class Component extends DCLogic {
           chev: 'flex:none;color:#6E6E6E;transition:transform .3s ease;transform:rotate(' + (op ? 180 : 0) + 'deg)',
           toggle: () => this.setState({ catOpenItem: this.state.catOpenItem === key ? null : key }),
           addLabel: got ? 'adicionada ✓' : 'adicionar', addStyle: got ? 'opacity:.5' : '',
-          add: () => { if (got) return; const c2 = this.state.chars.find((c) => c.id === id); const ex2 = (c2 && c2.ficha && c2.ficha.habilidades) || []; set({ habilidades: ex2.concat([{ nome: it.nome, txt: it.txt + (it.af ? '\n\nAfinidade: ' + it.af : ''), src: (cSub.trilha ? 'TRILHA · ' + cSub.nome : cT.key === 'paranormal' ? 'PARANORMAL · ' + (it.el || '') : cT.nome).toUpperCase() }]) }); } }; }),
+          add: () => { if (got) return; const c2 = this.charDe(id); const ex2 = (c2 && c2.ficha && c2.ficha.habilidades) || []; set({ habilidades: ex2.concat([{ nome: it.nome, txt: it.txt + (it.af ? '\n\nAfinidade: ' + it.af : ''), src: (cSub.trilha ? 'TRILHA · ' + cSub.nome : cT.key === 'paranormal' ? 'PARANORMAL · ' + (it.el || '') : cT.nome).toUpperCase() }]) }); } }; }),
       criarOpen: !!s.criarOpen, toggleCriar: () => this.setState({ criarOpen: !this.state.criarOpen }),
       cNome: s.cNome || '', setCNome: (e) => this.setState({ cNome: e.target.value }), cTxt: s.cTxt || '', setCTxt: (e) => this.setState({ cTxt: e.target.value }),
-      addCustom: (e) => { e.preventDefault(); const n = (this.state.cNome || '').trim(); if (!n) return; const c2 = this.state.chars.find((c) => c.id === id); const ex2 = (c2 && c2.ficha && c2.ficha.habilidades) || []; set({ habilidades: ex2.concat([{ nome: n, txt: (this.state.cTxt || '').trim(), src: 'PRÓPRIA' }]) }); this.setState({ cNome: '', cTxt: '', criarOpen: false }); },
+      addCustom: (e) => { e.preventDefault(); const n = (this.state.cNome || '').trim(); if (!n) return; const c2 = this.charDe(id); const ex2 = (c2 && c2.ficha && c2.ficha.habilidades) || []; set({ habilidades: ex2.concat([{ nome: n, txt: (this.state.cTxt || '').trim(), src: 'PRÓPRIA' }]) }); this.setState({ cNome: '', cTxt: '', criarOpen: false }); },
       ritNote: f.classe === 'ocultista' ? 'você começa com três rituais de 1º círculo' : 'nenhum ritual aprendido ainda',
       noRit: !lst('rituais').length,
       ritDT: String(ov.dtRit != null ? ov.dtRit : 10 + nxPE + A.pre), setRitDT: (e) => { const v = parseInt(e.target.value, 10); setOver('dtRit', isNaN(v) ? null : v); },
@@ -2741,7 +2819,7 @@ class Component extends DCLogic {
           chev: 'flex:none;color:#6E6E6E;transition:transform .3s ease;transform:rotate(' + (op ? 180 : 0) + 'deg)',
           toggle: () => this.setState({ rcOpen: this.state.rcOpen === key ? null : key }),
           addLabel: got ? 'aprendido ✓' : 'adicionar', addStyle: got ? 'opacity:.5' : '',
-          add: () => { if (got) return; const c2 = this.state.chars.find((c) => c.id === id); const ex2 = (c2 && c2.ficha && c2.ficha.rituais) || []; set({ rituais: ex2.concat([{ nome: r.nome, circ: r.c, el: r.el, txt: r.txt }]) }); } }; }),
+          add: () => { if (got) return; const c2 = this.charDe(id); const ex2 = (c2 && c2.ficha && c2.ficha.rituais) || []; set({ rituais: ex2.concat([{ nome: r.nome, circ: r.c, el: r.el, txt: r.txt }]) }); } }; }),
       invPrest: String(prest), setInvPrest: (e) => { const v = parseInt(e.target.value, 10); set({ prestigio: isNaN(v) ? 0 : Math.max(0, v), patente: null, credito: null }); },
       invPatente: pat[1], invCredito: cred,
       patListOpen: !!s.patListOpen, togglePatList: () => this.setState({ patListOpen: !this.state.patListOpen, credListOpen: false }),
@@ -2775,15 +2853,16 @@ class Component extends DCLogic {
           chev: 'flex:none;color:#6E6E6E;transition:transform .3s ease;transform:rotate(' + (op ? 180 : 0) + 'deg)',
           toggle: () => this.setState({ icOpen: this.state.icOpen === key ? null : key }),
           addLabel: got ? 'mais um (' + got + ')' : 'adicionar', addStyle: got ? 'opacity:.6' : '',
-          add: () => { const c2 = this.state.chars.find((c) => c.id === id); const ex2 = (c2 && c2.ficha && c2.ficha.inventario) || []; const v = parseInt(it.esp, 10); set({ inventario: ex2.concat([{ nome: it.nome, cat: it.cat, esp: isNaN(v) ? 0 : v, el: it.el || '', stats: it.stats || [], txt: it.txt }]) }); } }; }),
+          add: () => { const c2 = this.charDe(id); const ex2 = (c2 && c2.ficha && c2.ficha.inventario) || []; const v = parseInt(it.esp, 10); set({ inventario: ex2.concat([{ nome: it.nome, cat: it.cat, esp: isNaN(v) ? 0 : v, el: it.el || '', stats: it.stats || [], txt: it.txt }]) }); } }; }),
       descF: [['aparencia', 'Aparência', 'nome, gênero, idade, descrição física...'], ['personalidade', 'Personalidade', 'traços marcantes, opiniões, ideais...'], ['historico', 'Histórico', 'infância, família, contato com o Paranormal...'], ['objetivo', 'Objetivo', 'por que ele faz parte da Ordem?']].map((d) => ({ id: 'sd-' + d[0], label: d[1], ph: d[2], val: fd[d[0]] || '',
-        set: (e) => { const c2 = this.state.chars.find((c) => c.id === id); set({ desc: Object.assign({}, (c2 && c2.ficha && c2.ficha.desc) || {}, { [d[0]]: e.target.value }) }); } }))
+        set: (e) => { const c2 = this.charDe(id); set({ desc: Object.assign({}, (c2 && c2.ficha && c2.ficha.desc) || {}, { [d[0]]: e.target.value }) }); } }))
     };
   }
   wizVals() {
-    const s = this.state, ch = s.chars.find((c) => c.id === s.wizId);
+    const s = this.state, remota = s.wizId === 'remoto' && s.fichaRemota;
+    const ch = remota ? remota.char : s.chars.find((c) => c.id === s.wizId);
     if (!ch || !ch.ficha) return { inWiz: false };
-    const f = ch.ficha, A = f.attrs, id = ch.id, etapa = f.etapa || 'atributos';
+    const f = remota ? Object.assign(OP.novaFicha(), ch.ficha) : ch.ficha, A = f.attrs, id = remota ? 'remoto' : ch.id, etapa = remota ? 'ficha' : (f.etapa || 'atributos');
     const keys = ['agi', 'for', 'int', 'pre', 'vig'];
     const zeros = keys.filter((k) => A[k] === 0).length, sum = keys.reduce((t, k) => t + A[k], 0);
     const pts = 4 - (sum - 5);
@@ -2794,7 +2873,9 @@ class Component extends DCLogic {
     const cd = s.clsPick ? CLASSES.find((c) => c.key === s.clsPick) : null, cdK = cd ? OP.classes[cd.key] : null;
     return {
       inWiz: true,
-      closeWiz: () => this.setState({ wizId: null }),
+      closeWiz: () => { if (remota) this.frAtual = null; this.setState(remota ? { wizId: null, fichaRemota: null } : { wizId: null }); },
+      wizRemota: !!remota, wizVoltar: remota ? 'voltar' : 'cartas',
+      wizRemotaTxt: remota ? 'ficha de ' + (remota.jogador || 'jogador') + ' · ' + (this.rede && this.rede.jogadorOnline(remota.codigo, remota.email) ? 'mudanças vão na hora' : 'offline: as mudanças chegam quando abrir o site') : '',
       wizStepLabel: etapa === 'atributos' ? 'ETAPA 1 · ATRIBUTOS' : etapa === 'origem' ? 'ETAPA 2 · ORIGENS' : etapa === 'classe' ? 'ETAPA 3 · CLASSES' : etapa === 'final' ? 'ETAPA 4 · TOQUES FINAIS' : '',
       wizClasse: etapa === 'classe',
       wizBackOrigem: () => { this.setFicha(id, { etapa: 'origem' }); this.setState({ origPick: null }); },
@@ -2803,10 +2884,10 @@ class Component extends DCLogic {
       trOn: !!s.trOn, trA: s.trKind === 'a', trB: s.trKind === 'b', trC: s.trKind === 'c', trD: s.trKind === 'd', trIcon: s.trIcon || '', trName: s.trName || '',
       wizFinal: etapa === 'final', wizFicha: etapa === 'ficha',
       wizToFinal: () => { const c = CLASSES.find((x) => x.key === f.classe); this.goStep(id, 'final', 'c', { trIcon: c ? c.icon : '' }); },
-      tfNome: ch.nome, tfJogador: (f.desc && f.desc.jogador != null) ? f.desc.jogador : s.name,
+      tfNome: ch.nome, tfJogador: (f.desc && f.desc.jogador != null) ? f.desc.jogador : remota ? (remota.jogador || '') : s.name,
       setTfNome: (e) => { const v = e.target.value; const chars = this.state.chars.map((c) => c.id === id ? Object.assign({}, c, { nome: v }) : c); this.save('qsmp.personagens.' + this.state.email, chars); this.setState({ chars: chars, tfErr: false }); },
       setTfJogador: (e) => this.setFicha(id, { desc: Object.assign({}, f.desc || {}, { jogador: e.target.value }) }),
-      ...['aparencia', 'personalidade', 'historico', 'objetivo'].reduce((o, k) => { o['tf_' + k] = (f.desc && f.desc[k]) || ''; o['set_' + k] = (e) => { const cur = this.state.chars.find((c) => c.id === id); const fd = (cur && cur.ficha && cur.ficha.desc) || {}; this.setFicha(id, { desc: Object.assign({}, fd, { [k]: e.target.value }) }); }; return o; }, {}),
+      ...['aparencia', 'personalidade', 'historico', 'objetivo'].reduce((o, k) => { o['tf_' + k] = (f.desc && f.desc[k]) || ''; o['set_' + k] = (e) => { const cur = this.charDe(id); const fd = (cur && cur.ficha && cur.ficha.desc) || {}; this.setFicha(id, { desc: Object.assign({}, fd, { [k]: e.target.value }) }); }; return o; }, {}),
       tfErr: !!s.tfErr,
       wizFinalizar: () => { if (!String(ch.nome || '').trim()) { this.setState({ tfErr: true }); return; } this.goStep(id, 'ficha', 'd', { trName: ch.nome }); },
       ...(etapa === 'ficha' ? this.sheetVals(ch, f, id) : {}),
@@ -2894,7 +2975,7 @@ class Component extends DCLogic {
     const dim = 'opacity:.25;pointer-events:none';
     return {
       inFicha: true,
-      closeFicha: () => this.setState({ fichaId: null, fichaRemota: null, origemOpen: false }),
+      closeFicha: () => { this.frAtual = null; this.setState({ fichaId: null, fichaRemota: null, origemOpen: false }); },
       fRemota: !!remota, fVoltar: remota ? 'voltar' : 'cartas', fRemotaTxt: remota ? 'ficha de ' + (remota.jogador || 'jogador') + ' · ' + (this.rede && this.rede.jogadorOnline(remota.codigo, remota.email) ? 'mudanças vão na hora' : 'offline: as mudanças chegam quando abrir o site') : '',
       fNome: ch.nome, fFoto: ch.foto || '', fHasFoto: !!ch.foto, fNoFoto: !ch.foto,
       fOrigem: f.origem || 'escolher', fOrigemColor: f.origem ? '#141414' : '#8C887E',
@@ -2998,7 +3079,7 @@ class Component extends DCLogic {
             focus: () => { if (it.blank) this.focusChar = true; this.setState({ focusId: c.id, charError: '' }); },
             pickFoto: (e) => this.readImage(e, (url) => this.trocarFotoChar(c.id, url)),
             hasRecorteMsg: !it.blank && !!(c.foto || c.recorte), recorteMsg: (() => { const r = (s.recortes || {})[c.id]; if (r === 'erro') return 'não deu, tentar de novo'; if (typeof r === 'number') return 'recortando ' + r + '%'; return c.recorte ? 'refazer' : 'fazer recorte'; })(),
-            recorteOcupado: typeof (s.recortes || {})[c.id] === 'number', fazerRecorte: () => this.gerarRecorte(c.id),
+            recorteOcupado: typeof (s.recortes || {})[c.id] === 'number', fazerRecorte: () => this.gerarRecorte(c.id), abrirRecorte: () => this.abrirRecorte(c.id), recorteBtn: c.recorte ? 'ver recorte' : 'recortar',
             askDelete: () => this.setState({ delCharId: c.id, delCharText: '' }), mesas: (acM.filter((x) => (x.c.membros || []).some((m) => m.email === s.email && m.charId === c.id)).map((x) => x.c.nome).join(', ')) || 'nenhuma ainda' };
         });
       })(),
@@ -3048,7 +3129,7 @@ class Component extends DCLogic {
           // o mestre vê na hora o que mandou, sem esperar a volta do jogador
           const ot = !p.eu && como && this.otimista && this.otimista.get(p.id);
           if (ot) {
-            if (Date.now() - ot.t > 4000 || ['pv', 'san', 'pe'].every((k) => ot[k] == null || ot[k] === como[k])) this.otimista.delete(p.id);
+            if (Date.now() - ot.t > 8000 || ['pv', 'san', 'pe'].every((k) => ot[k] == null || ot[k] === como[k])) this.otimista.delete(p.id);
             else { como = Object.assign({}, como); ['pv', 'san', 'pe'].forEach((k) => { if (ot[k] != null) como[k] = ot[k]; }); }
           }
           const papel = p.eu ? (souMestre ? 'MESTRE' : 'JOGADOR') : (p.papel || 'JOGADOR');
@@ -3060,13 +3141,14 @@ class Component extends DCLogic {
           const fx = this.efeitos(p.id, pv, san, como ? como.nome : '', p.eu);
           const morrendo = !!(pv && pv.c <= 0);
           const louco = !!(san && san.c <= 0);
+          const NUM = "'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif";
           const pct = (v) => v ? Math.max(0, Math.min(100, v.c / v.m * 100)) : 0;
           const shake = fx && fx.dano ? ';animation:' + (fx.par ? 'shakeA' : 'shakeB') + ' .55s cubic-bezier(.36,.07,.19,.97) both' : fx ? ';animation:' + (fx.par ? 'popA' : 'popB') + ' .5s ease both' : '';
           const fxCor = fx ? (fx.k === 'san' ? (fx.dano ? '79,141,240' : '150,190,255') : (fx.dano ? '220,38,38' : '120,220,150')) : '';
           const canClick = souMestre && !p.eu && !!como;
           return {
             tile: tileBase + ring + (canClick ? ';cursor:pointer' : '') + (shake || (louco ? ';animation:madTile 2.6s steps(1) infinite' : '')),
-            louco: louco,
+            louco: louco, loucoTag: 'st-tag st-louco' + (morrendo ? ' st-2' : ''),
             abrirFicha: canClick ? () => this.setState({ fichaPeer: p.id }) : undefined,
             tileTitle: canClick ? 'Ver a ficha de ' + como.nome : '',
             cam: p.cam, noCam: !p.cam,
@@ -3079,9 +3161,9 @@ class Component extends DCLogic {
             muted: !p.mic,
             morrendo: morrendo,
             hasHit: !!fx,
-            hitFlash: fx ? 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 85%, rgba(' + fxCor + ',.75), rgba(' + fxCor + ',.15) 55%, rgba(' + fxCor + ',0) 80%);animation:hitFlash .8s ease-out both' : '',
-            hitNum: fx ? 'position:absolute;left:' + (palco ? '40%' : '30%') + ';bottom:' + (palco ? '70px' : '110px') + ';pointer-events:none;font-family:Caveat,\'Segoe Print\',cursive;font-size:' + (palco ? '34px' : '52px') + ';font-weight:700;color:rgb(' + fxCor + ');text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 20px rgba(' + fxCor + ',.6);animation:hitNum 1.2s cubic-bezier(.2,.8,.2,1) both' : '',
-            hitTxt: fx ? (fx.d > 0 ? '+' : '') + fx.d + (fx.k === 'san' ? ' SAN' : '') : '',
+            hitFlash: fx ? 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 85%, rgba(' + fxCor + ',.75), rgba(' + fxCor + ',.15) 55%, rgba(' + fxCor + ',0) 80%);animation:' + (fx.par ? 'hitFlashA' : 'hitFlashB') + ' .8s ease-out both' : '',
+            hitNum: fx ? 'position:absolute;left:' + (palco ? '40%' : '30%') + ';bottom:' + (palco ? '70px' : '110px') + ';pointer-events:none;white-space:nowrap;font-family:' + NUM + ';font-size:' + (palco ? '22px' : '34px') + ';font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:rgb(' + fxCor + ');text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 20px rgba(' + fxCor + ',.6);animation:' + (fx.par ? 'hitNumA' : 'hitNumB') + ' 1.2s cubic-bezier(.2,.8,.2,1) both' : '',
+            hitTxt: fx ? (fx.soma > 0 ? '+' : '') + fx.soma + (fx.k === 'san' ? ' sanidade' : ' vida') : '',
             asChar: !!como, notChar: !como,
             nome: nomeP + (p.eu ? ' (você)' : ''),
             sub: (como ? papel + ' · ' + (nomeP || '').toUpperCase() : papel) + (p.eu && s.deaf ? ' · SEM ÁUDIO' : ''),
@@ -3099,12 +3181,12 @@ class Component extends DCLogic {
             charNomeStyle: "font-family:Caveat,'Segoe Print',cursive;font-size:" + (palco ? '26px' : '32px') + ';font-weight:700;line-height:.95;color:#EDEDED;text-shadow:0 2px 10px rgba(0,0,0,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis',
             hasPv: !!pv, pvTxt: pv ? pv.c + '/' + pv.m : '',
             pvRow: 'display:flex;align-items:center;gap:8px',
-            pvTxtStyle: 'min-width:46px;font-size:' + (palco ? '15px' : '18px') + ';font-weight:700;color:' + (morrendo ? '#FF6B5E' : '#F26457') + ';font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.8);display:inline-block;transform-origin:left' + (fx && fx.k === 'pv' ? ';animation:' + (fx.par ? 'txtHitA' : 'txtHitB') + ' .6s ease-out both' : ''),
+            pvTxtStyle: 'min-width:46px;font-family:' + NUM + ';letter-spacing:.02em;font-size:' + (palco ? '15px' : '18px') + ';font-weight:700;color:' + (morrendo ? '#FF6B5E' : '#F26457') + ';font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.8);display:inline-block;transform-origin:left' + (fx && fx.k === 'pv' ? ';animation:' + (fx.par ? 'txtHitA' : 'txtHitB') + ' .6s ease-out both' : ''),
             pvBar: 'position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#8E1B12,#E0392B);box-shadow:0 0 10px rgba(224,57,43,.55);transition:width .45s cubic-bezier(.2,.8,.2,1);width:' + pct(pv) + '%',
             pvGhost: 'position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:' + (fx && fx.k === 'pv' && !fx.dano ? '#9AF0B5' : '#FFE1DC') + ';width:' + (fx && fx.k === 'pv' ? (fx.dano ? Math.max(pct(pv), fx.antes) : pct(pv)) : 0) + '%;' + (fx && fx.k === 'pv' ? 'animation:ghostDrain .9s ease-out both' : 'opacity:0'),
             hasSan: !!san, sanTxt: san ? san.c + '/' + san.m : '',
             sanRow: 'display:flex;align-items:center;gap:8px',
-            sanTxtStyle: 'min-width:46px;font-size:' + (palco ? '12px' : '13px') + ';font-weight:700;color:#7FAEF5;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.8);display:inline-block;transform-origin:left' + (fx && fx.k === 'san' ? ';animation:' + (fx.par ? 'txtHitA' : 'txtHitB') + ' .6s ease-out both' : ''),
+            sanTxtStyle: 'min-width:46px;font-family:' + NUM + ';letter-spacing:.02em;font-size:' + (palco ? '12px' : '13px') + ';font-weight:700;color:#7FAEF5;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.8);display:inline-block;transform-origin:left' + (fx && fx.k === 'san' ? ';animation:' + (fx.par ? 'txtHitA' : 'txtHitB') + ' .6s ease-out both' : ''),
             sanBar: 'position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#1E3F8A,#4F8DF0);box-shadow:0 0 8px rgba(79,141,240,.5);transition:width .45s cubic-bezier(.2,.8,.2,1);width:' + pct(san) + '%',
             sanGhost: 'position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#DCE8FF;width:' + (fx && fx.k === 'san' ? (fx.dano ? Math.max(pct(san), fx.antes) : pct(san)) : 0) + '%;' + (fx && fx.k === 'san' ? 'animation:ghostDrain .9s ease-out both' : 'opacity:0'),
           };
@@ -3125,17 +3207,18 @@ class Component extends DCLogic {
           layoutBtnStyle: 'width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;color:#D4D4D4',
           toggleLayout: () => this.setState({ liveLayout: (this.state.liveLayout || 'mesa') === 'tela' ? 'mesa' : 'tela' }),
           ...(() => {
-            const fx = this.telaFx, ativo = fx && Date.now() - fx.t < 3200;
+            const agoraT = Date.now(); this.telaFila = (this.telaFila || []).filter((x) => agoraT - x.t < 3200);
+            const fx = this.telaFila.find((x) => agoraT >= x.t), ativo = !!fx;
             const mc = !souMestre && s.playAs ? this.meuCharNaSessao() : null, mi = mc && mc.info;
             const morte = fx && fx.tipo === 'morte';
             return {
               euMorrendo: !!(mi && mi.pvMax && mi.pv <= 0), euLouco: !!(mi && mi.sanMax && mi.san <= 0 && !(mi.pv <= 0)),
               hasTelaFx: !!ativo,
-              tfWrap: 'position:fixed;inset:0;z-index:64;pointer-events:none;display:flex;align-items:center;justify-content:center',
-              tfBg: ativo ? (morte ? 'tf-bg-morte' : 'tf-bg-louco') : '',
-              tfNome: ativo ? (fx.eu ? 'você' : fx.nome) : '',
-              tfTexto: ativo ? (morte ? 'está morrendo' : 'está enlouquecendo') : '',
-              tfFrase: 'tf-frase ' + (morte ? 'tf-morte' : 'tf-louco'),
+              fxWrap: 'position:fixed;inset:0;z-index:64;pointer-events:none;display:flex;align-items:center;justify-content:center',
+              fxBg: ativo ? (morte ? 'tf-bg-morte' : 'tf-bg-louco') : '',
+              fxNome: ativo ? (fx.eu ? 'você' : fx.nome) : '',
+              fxTexto: ativo ? (morte ? 'está morrendo' : 'está enlouquecendo') : '',
+              fxFrase: 'tf-frase ' + (morte ? 'tf-morte' : 'tf-louco'),
             };
           })(),
           abrirLivro: () => this.setState({ livroOpen: true }), fecharLivro: () => this.setState({ livroOpen: false }), livroOpen: !!s.livroOpen && souMestre,
@@ -3144,7 +3227,7 @@ class Component extends DCLogic {
             const c0 = alvo && alvo.extra && alvo.extra.como;
             if (!c0) return { hasFichaPeer: false };
             const ot = this.otimista && this.otimista.get(alvo.id);
-            const c = ot && Date.now() - ot.t < 4000 ? Object.assign({}, c0, ...['pv', 'san', 'pe'].filter((k) => ot[k] != null).map((k) => ({ [k]: ot[k] }))) : c0;
+            const c = ot && Date.now() - ot.t < 8000 ? Object.assign({}, c0, ...['pv', 'san', 'pe'].filter((k) => ot[k] != null).map((k) => ({ [k]: ot[k] }))) : c0;
             const enviar = (k, d) => {
               if (!V) return;
               const max = c[k + 'Max'], antes = c[k], depois = Math.max(0, Math.min(max, antes + d));
@@ -3155,13 +3238,13 @@ class Component extends DCLogic {
               this.som(depois < antes ? (k === 'san' ? 'sanDano' : 'dano') : (k === 'san' ? 'sanCura' : 'cura'), Math.abs(d));
               this.otimista = this.otimista || new Map();
               this.otimista.set(alvo.id, Object.assign({}, this.otimista.get(alvo.id) || {}, { [k]: depois, t: Date.now() }));
-              V.comando(alvo.id, { tipo: 'ajuste', k: k, d: d });
+              V.comando(alvo.id, { tipo: 'ajuste', k: k, d: depois - antes, v: depois });
               this.forceUpdate();
             };
             const btn = 'flex:1;height:34px;border:0;border-radius:8px;background:#222;color:#EDEDED;font:inherit;font-size:13px;font-weight:600;cursor:pointer';
             const stats = [['pv', 'VIDA', 'linear-gradient(90deg,#8E1B12,#E0392B)', '#F26457'], ['san', 'SANIDADE', 'linear-gradient(90deg,#1E3F8A,#4F8DF0)', '#7FAEF5'], ['pe', 'ESFORÇO', 'linear-gradient(90deg,#5A5A5A,#BDBDBD)', '#D4D4D4']]
               .filter((x) => c[x[0] + 'Max']).map((x) => { const k = x[0], cur = c[k], max = c[k + 'Max'], nm = x[1].toLowerCase(); return {
-                label: x[1], val: cur + '/' + max, valStyle: 'font-size:20px;font-weight:700;color:' + x[3] + ';font-variant-numeric:tabular-nums',
+                label: x[1], val: cur + '/' + max, valStyle: "font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;font-size:20px;font-weight:600;letter-spacing:.02em;color:" + x[3] + ';font-variant-numeric:tabular-nums',
                 bar: 'position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:' + x[2] + ';transition:width .45s cubic-bezier(.2,.8,.2,1);width:' + Math.max(0, Math.min(100, cur / max * 100)) + '%',
                 btn: btn, m5: () => enviar(k, -5), m1: () => enviar(k, -1), p1: () => enviar(k, 1), p5: () => enviar(k, 5),
                 m5Label: 'Tirar 5 de ' + nm, m1Label: 'Tirar 1 de ' + nm, p1Label: 'Dar 1 de ' + nm, p5Label: 'Dar 5 de ' + nm,
@@ -3186,11 +3269,9 @@ class Component extends DCLogic {
             if (!meuChar) return;
             const on = !this.state.playAs;
             this.setState({ playAs: on });
-            // o recorte do personagem só é feito aqui, dentro da call, e uma vez por foto
-            const ch = meuChar.ch;
-            if (on && ch.foto && !ch.recorte && typeof (this.state.recortes || {})[ch.id] !== 'number') this.gerarRecorte(ch.id);
+
           },
-          hasRecorteStatus: (() => { const r = meuChar && (s.recortes || {})[meuChar.ch.id]; return !!(s.playAs && r != null); })(),
+          hasRecorteStatus: false,
           recorteStatus: (() => { const r = meuChar && (s.recortes || {})[meuChar.ch.id]; return r === 'erro' ? 'não deu para recortar a foto' : 'recortando o personagem… ' + (r || 0) + '%'; })(),
         };
       })(),
@@ -3281,6 +3362,18 @@ class Component extends DCLogic {
       noop: () => {},
       editing: s.editing, notEditing: !s.editing, editName: s.editName,
       startEdit: () => this.startEdit(),
+      ...(() => {
+        const rp = s.recPrev; if (!rp) return { hasRecPrev: false };
+        const rodando = rp.pct != null;
+        return {
+          hasRecPrev: true, rpFoto: rp.foto, rpPng: rp.png, rpTemPng: !!rp.png && !rodando, rpRodando: rodando, rpNome: rp.nome || 'Personagem',
+          rpBarra: 'position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#EDEDED;transition:width .3s ease;width:' + (rp.pct || 0) + '%',
+          rpTxt: rodando ? (rp.pct ? 'recortando… ' + rp.pct + '%' : 'preparando o recorte… na primeira vez ele baixa uns 95 MB') : rp.erro ? 'não deu para recortar essa foto. Tente outra foto, de preferência com fundo liso.' : rp.salvo ? 'esse é o recorte que está salvo' : 'confira: se ficou bom, é só usar',
+          rpErro: !!rp.erro && !rodando, rpPodeUsar: !!rp.png && !rodando && !rp.salvo, rpPodeTirar: !!rp.salvo && !rodando,
+          rpUsar: () => this.salvarRecorte(true), rpTirar: () => this.salvarRecorte(false), rpRefazer: () => this.rodarRecorte(),
+          rpFechar: () => { this.recN = (this.recN || 0) + 1; this.setState({ recPrev: null }); },
+        };
+      })(),
       trocarCapa: (e) => this.trocarCapa(e), capaLabel: oc && oc.capa ? 'Trocar foto' : 'Colocar foto',
       setTitleInput: (el) => { this.titleInput = el; },
       setTitleForm: (el) => { this.titleForm = el; },
