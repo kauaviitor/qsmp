@@ -136,7 +136,7 @@ function abrirSala(codigo, host, dono, campId) {
 }
 
 // (jogador) manda ao mestre a ficha do personagem que está nesta campanha
-function enviarFicha(codigo, peerId) {
+function enviarFicha(codigo, peerId, deNovo) {
   const s = salas.get(codigo);
   if (!s || s.host || !app) return;
   const c = (campsDeOutros().find((x) => x.c.codigo === codigo) || {}).c;
@@ -144,7 +144,10 @@ function enviarFicha(codigo, peerId) {
   if (!me || me.charId == null) return;
   const ch = (app.state.chars || []).find((x) => x.id === me.charId);
   if (!ch) return;
-  const dados = { email: eu(), charId: ch.id, char: { id: ch.id, nome: ch.nome, foto: app.thumb ? app.thumb(ch.foto) : ch.foto, sistema: ch.sistema, ficha: ch.ficha || null } };
+  const foto = app.thumb ? app.thumb(ch.foto) : ch.foto;
+  // a miniatura da foto fica pronta um instante depois: manda de novo quando ela existir
+  if (ch.foto && !foto && !deNovo) setTimeout(() => enviarFicha(codigo, peerId, true), 1200);
+  const dados = { email: eu(), charId: ch.id, char: { id: ch.id, nome: ch.nome, foto: foto, sistema: ch.sistema, ficha: ch.ficha || null } };
   const alvos = peerId ? [peerId] : [...s.hostPeers];
   alvos.forEach((pid) => s.ficha.send(dados, { target: pid }));
 }
