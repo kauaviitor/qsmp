@@ -7,6 +7,8 @@ import { joinRoom } from 'trystero';
 const APP_ID = 'kauaviitor.github.io/qsmp';
 const CAMP = 'qsmp.campanhas.';
 const PEND = 'qsmp.pendentes';
+const FICHAS = 'qsmp.fichasMesa.';   // (mestre) última ficha que cada jogador mandou: codigo|email -> { charId, char, em }
+const FILA = 'qsmp.fichaFila.';      // (mestre) mudanças do mestre esperando o jogador abrir o site
 
 let app = null;
 const salas = new Map();   // código -> { room, enviar: {...}, host: bool, dono, campId, hostPeers:Set }
@@ -56,14 +58,15 @@ function esquecerDeOutro(dono, campId) {
 function abrirSala(codigo, host, dono, campId) {
   if (salas.has(codigo)) { const s = salas.get(codigo); s.host = host; s.dono = dono; s.campId = campId; return s; }
   const room = joinRoom({ appId: APP_ID, password: codigo }, 'camp-' + codigo);
-  const [ola, camp, op] = ['ola', 'camp', 'op'].map((n) => room.makeAction(n));
-  const s = { room, ola, camp, op, host, dono, campId, hostPeers: new Set() };
+  const [ola, camp, op, ficha, fset] = ['ola', 'camp', 'op', 'ficha', 'fset'].map((n) => room.makeAction(n));
+  const s = { room, ola, camp, op, ficha, fset, host, dono, campId, hostPeers: new Set(), emails: new Map() };
   salas.set(codigo, s);
 
   room.onPeerJoin(({ peerId }) => {
     ola.send({ email: eu(), nome: app ? app.state.name : '', host: s.host }, { target: peerId });
   });
   room.onPeerLeave(({ peerId }) => {
+    s.emails.delete(peerId);
     if (s.hostPeers.delete(peerId) && !s.host && s.hostPeers.size === 0) {
       // o mestre saiu: a sessão ao vivo dele acabou para mim
       const arr = ler(CAMP + s.dono, []); const c = arr.find((x) => x.id === s.campId);
@@ -71,9 +74,10 @@ function abrirSala(codigo, host, dono, campId) {
     }
   });
   ola.onMessage((d, { peerId }) => {
+    if (d && d.email) s.emails.set(peerId, d.email);
     if (d && d.host) {
       s.hostPeers.add(peerId);
-      if (!s.host) enviarPendentes(codigo, peerId);
+      if (!s.host) { enviarPendentes(codigo, peerId); enviarFicha(codigo, peerId); }
     } else if (s.host) {
       const c = minhasCamps().find((x) => x.codigo === codigo);
       if (c) camp.send({ dono: eu(), camp: c }, { target: peerId });
@@ -105,7 +109,44 @@ function abrirSala(codigo, host, dono, campId) {
       return Object.assign(cc, { membros: ms });
     });
   });
+  // (mestre) um jogador mandou a ficha dele
+  ficha.onMessage((d, { peerId }) => {
+    if (!s.host || !d || !d.char || s.emails.get(peerId) !== d.email) return;
+    const c = minhasCamps().find((x) => x.codigo === codigo);
+    const m = c && (c.membros || []).find((x) => x.email === d.email);
+    if (!m || m.charId !== d.charId) return;
+    const cache = ler(FICHAS + eu(), {});
+    cache[codigo + '|' + d.email] = { charId: d.charId, char: d.char, em: Date.now() };
+    gravar(FICHAS + eu(), cache);
+    // manda o que o mestre mudou enquanto o jogador estava fora
+    const fila = ler(FILA + eu(), {}), k = codigo + '|' + d.email;
+    if (fila[k] && fila[k].charId === d.charId) { fset.send({ charId: d.charId, patch: fila[k].patch }, { target: peerId }); }
+    if (fila[k]) { delete fila[k]; gravar(FILA + eu(), fila); }
+    if (app && app.aoFichaRemota) app.aoFichaRemota(codigo, d.email);
+  });
+  // (jogador) o mestre mudou minha ficha
+  fset.onMessage((d, { peerId }) => {
+    if (s.host || !s.hostPeers.has(peerId) || !d || !d.patch || typeof d.patch !== 'object') return;
+    const c = (campsDeOutros().find((x) => x.c.codigo === codigo) || {}).c;
+    const me = c && (c.membros || []).find((m) => m.email === eu());
+    if (!me || me.charId !== d.charId || !app || !app.aplicarFichaDoMestre) return;
+    app.aplicarFichaDoMestre(d.charId, d.patch);
+  });
   return s;
+}
+
+// (jogador) manda ao mestre a ficha do personagem que está nesta campanha
+function enviarFicha(codigo, peerId) {
+  const s = salas.get(codigo);
+  if (!s || s.host || !app) return;
+  const c = (campsDeOutros().find((x) => x.c.codigo === codigo) || {}).c;
+  const me = c && (c.membros || []).find((m) => m.email === eu());
+  if (!me || me.charId == null) return;
+  const ch = (app.state.chars || []).find((x) => x.id === me.charId);
+  if (!ch) return;
+  const dados = { email: eu(), charId: ch.id, char: { id: ch.id, nome: ch.nome, foto: app.thumb ? app.thumb(ch.foto) : ch.foto, sistema: ch.sistema, ficha: ch.ficha || null } };
+  const alvos = peerId ? [peerId] : [...s.hostPeers];
+  alvos.forEach((pid) => s.ficha.send(dados, { target: pid }));
 }
 
 function fecharSala(codigo) {
@@ -129,6 +170,7 @@ function enviarPendentes(codigo, peerId) {
   minhas.forEach((p) => s.op.send({ email: eu(), membro: p.membro }, { target: peerId }));
   recentes.set(codigo, Date.now());
   gravar(PEND, lista.filter((p) => p.codigo !== codigo));
+  setTimeout(() => enviarFicha(codigo, peerId), 1500);
   setTimeout(sincronizar, 3000);
 }
 
@@ -147,12 +189,20 @@ function sincronizar() {
 }
 
 let ultimoMeu = '';
+let tFicha = null;
 export const Rede = {
   attach(component) { app = component; sincronizar(); },
 
   // chamado a cada gravação do app
   onSave(k, v) {
-    if (!app || k.indexOf(CAMP) !== 0) return;
+    if (!app) return;
+    if (k === 'qsmp.personagens.' + eu()) {
+      // minha ficha mudou: o mestre de cada campanha recebe a nova versão
+      clearTimeout(tFicha);
+      tFicha = setTimeout(() => { for (const [cod, s] of salas) if (!s.host && s.hostPeers.size) enviarFicha(cod); }, 250);
+      return;
+    }
+    if (k.indexOf(CAMP) !== 0) return;
     if (k === CAMP + eu()) {
       // minhas campanhas mudaram: mando as que mudaram para as salas
       const antes = ultimoMeu ? JSON.parse(ultimoMeu) : [];
@@ -197,6 +247,26 @@ export const Rede = {
     if (arr.some((c) => c.aoVivo)) { gravar(k, arr.map((c) => Object.assign({}, c, { aoVivo: null }))); avisar(k); }
     ultimoMeu = JSON.stringify(ler(k, []));
   },
+
+  // (mestre) a última ficha conhecida de um jogador
+  fichaDe(codigo, email) { return ler(FICHAS + eu(), {})[codigo + '|' + email] || null; },
+  // (mestre) muda a ficha de um jogador: vai na hora se ele estiver com o site aberto, senão fica guardado
+  editarFicha(codigo, email, charId, patch) {
+    const cache = ler(FICHAS + eu(), {}), k = codigo + '|' + email;
+    if (cache[k] && cache[k].charId === charId) {
+      cache[k].char = Object.assign({}, cache[k].char, { ficha: Object.assign({}, cache[k].char.ficha || {}, patch) });
+      gravar(FICHAS + eu(), cache);
+    }
+    const s = salas.get(codigo);
+    const pid = s && s.host ? [...s.emails].find(([, e]) => e === email) : null;
+    if (pid) { s.fset.send({ charId, patch }, { target: pid[0] }); return true; }
+    const fila = ler(FILA + eu(), {});
+    const antes = fila[k] && fila[k].charId === charId ? fila[k].patch : {};
+    fila[k] = { charId, patch: Object.assign({}, antes, patch) };
+    gravar(FILA + eu(), fila);
+    return false;
+  },
+  jogadorOnline(codigo, email) { const s = salas.get(codigo); return !!(s && [...s.emails.values()].includes(email)); },
 
   sincronizar,
   parar() { [...salas.keys()].forEach(fecharSala); ultimoMeu = ''; },
