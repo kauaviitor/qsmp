@@ -107,7 +107,7 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .mini-livro:hover .ml-capa,.mini-livro:focus-visible .ml-capa{transform:rotateY(-150deg);background:#2A2A2A}
 .mini-livro:hover .ml-txt,.mini-livro:focus-visible .ml-txt{color:#D4D4D4}
 .mini-livro:active .ml-capa{transform:rotateY(-165deg)}
-.lv-hud{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lv-hud{margin-top:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .lv-item{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 6px 12px;border:1px solid #2A2A2A;border-radius:12px;background:#171717;color:#D4D4D4;cursor:pointer;transition:background .25s ease,transform .25s ease,border-color .25s ease;animation:lvItem .5s cubic-bezier(.2,.8,.2,1) both}
 .lv-item:hover{background:#1F1F1F;border-color:#3A3A3A;color:#FFFFFF;transform:translateY(-2px)}
 .lv-rot{font-family:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif;font-size:10px;font-weight:400;letter-spacing:.14em;color:#8F8F8F}
@@ -117,6 +117,103 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .st-morte{color:#FF8A80;text-shadow:0 0 14px rgba(255,60,40,.55);animation:tagPulse 1.1s ease-in-out infinite}
 .st-louco{color:#A9C4FF;text-shadow:-1.5px 0 rgba(255,60,120,.7),1.5px 0 rgba(60,160,255,.8);animation:glitch 2.2s steps(1) infinite}
 .st-2{top:40px}
+.pz{position:fixed;inset:0;z-index:62;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#EDEDED;background:rgba(5,5,6,.62);-webkit-backdrop-filter:blur(5px) saturate(.45);backdrop-filter:blur(5px) saturate(.45);animation:pzIn 1.4s ease both}
+@keyframes pzIn{from{opacity:0}}
+.pz-grao{position:absolute;inset:-50%;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:pzGrao .6s steps(3) infinite}
+@keyframes pzGrao{33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}}
+.pz-centro{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;padding:24px;max-width:92vw}
+.pz-intervalo{background:radial-gradient(ellipse at 50% 55%,rgba(40,30,18,.45),rgba(4,4,4,.78) 70%)}
+.pz-vela{position:absolute;left:50%;top:50%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,190,120,.13),rgba(255,190,120,0) 60%);animation:pzVela 3.4s ease-in-out infinite}
+@keyframes pzVela{0%,100%{opacity:.7;transform:scale(1)}37%{opacity:1;transform:scale(1.05)}41%{opacity:.75}63%{opacity:.95;transform:scale(.98)}}
+.pz-titulo{margin:0;font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;font-weight:200;font-size:clamp(48px,9vw,124px);line-height:1;letter-spacing:.3em;padding-left:.3em;color:#ECE6D8;text-shadow:0 0 40px rgba(255,210,160,.18)}
+.pz-titulo span{display:inline-block;animation:pzLetra 1.8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pzLetra{from{opacity:0;filter:blur(14px);transform:translateY(16px)}}
+.pz-maq{margin:0;font-family:'Courier New',ui-monospace,monospace;font-size:18px;color:#CFC8B8;white-space:nowrap;overflow:hidden;width:0;border-right:2px solid #CFC8B8;animation:pzMaq 2.6s steps(36) 1.6s forwards,pzCaret .8s step-end infinite}
+@keyframes pzMaq{to{width:36ch}}
+@keyframes pzCaret{50%{border-color:transparent}}
+.pz-ampulheta{width:240px;height:1px;background:rgba(255,255,255,.12);overflow:hidden}
+.pz-ampulheta span{display:block;height:100%;background:#CFC8B8;transform-origin:left;animation:pzAreia 45s linear infinite}
+@keyframes pzAreia{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pz-dicas{position:relative;height:30px;width:min(680px,90vw);margin-top:20px}
+.pz-dicas span{position:absolute;inset:0;font-family:Caveat,'Segoe Print',cursive;font-size:23px;color:#9A9383;opacity:0;animation:pzDica 30s linear infinite}
+@keyframes pzDica{0%{opacity:0;transform:translateY(6px)}3%,17%{opacity:1;transform:none}20%,100%{opacity:0;transform:translateY(-4px)}}
+.pz-poeira{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:rgba(255,226,190,.8);pointer-events:none;animation:pzPoeira linear infinite}
+@keyframes pzPoeira{from{transform:translate(0,0)}to{transform:translate(40px,-112vh)}}
+.pz-arquivo{background:radial-gradient(ellipse at 50% 50%,rgba(30,26,18,.4),rgba(5,5,5,.8) 72%)}
+.pz-dossie{position:relative;width:min(460px,86vw);box-sizing:border-box;padding:36px 34px 30px;text-align:left;font-family:'Courier New',ui-monospace,monospace;color:#2A261E;border-radius:3px;background:#E9E3D2 repeating-linear-gradient(transparent 0 27px,rgba(0,0,0,.05) 27px 28px);box-shadow:0 30px 80px rgba(0,0,0,.65);transform:rotate(-2.5deg);animation:pzPapel 1.1s cubic-bezier(.2,.8,.2,1) both,pzBate .35s ease 2.95s}
+@keyframes pzPapel{from{opacity:0;transform:translateY(70px) rotate(5deg)}}
+@keyframes pzBate{35%{transform:rotate(-2.5deg) translateY(5px) scale(.99)}}
+.pz-clip{position:absolute;top:-16px;left:42px;width:16px;height:46px;border:3px solid #9C9C9C;border-radius:9px}
+.pz-d-cab{margin:0 0 6px;font-size:10px;letter-spacing:.2em;color:#7A7160}
+.pz-d-tit{margin:0 0 16px;font-family:Caveat,'Segoe Print',cursive;font-size:40px;font-weight:700;line-height:1;color:#1A1712}
+.pz-d-lin{margin:9px 0;font-size:13px}
+.pz-tarja{display:inline-block;height:12px;vertical-align:middle;background:#16130F;transform-origin:left;animation:pzTarja .5s ease-out both}
+@keyframes pzTarja{from{transform:scaleX(0)}}
+.pz-d-obs{margin:20px 0 0;font-family:Caveat,'Segoe Print',cursive;font-size:21px;color:#6A3A2A}
+.pz-carimbo{position:absolute;right:20px;top:110px;padding:6px 14px;border:3px solid #A3241C;border-radius:4px;color:#A3241C;font-family:'Segoe UI',system-ui,sans-serif;font-weight:800;font-size:22px;letter-spacing:.14em;transform:rotate(-14deg);opacity:.85;mix-blend-mode:multiply;animation:pzCarimbo .32s cubic-bezier(.3,1.5,.5,1) 2.8s both}
+@keyframes pzCarimbo{from{opacity:0;transform:rotate(-14deg) scale(2.6)}}
+.pz-sinal{background:rgba(6,8,10,.74)}
+.pz-vhs{position:absolute;inset:0;pointer-events:none}
+.pz-linhas{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
+.pz-rolo{position:absolute;left:0;right:0;height:18%;background:linear-gradient(180deg,transparent,rgba(255,255,255,.07),transparent);animation:pzRolo 4.5s linear infinite}
+@keyframes pzRolo{from{top:-20%}to{top:110%}}
+.pz-barras{position:absolute;left:0;right:0;top:0;height:100%;opacity:.07;background:linear-gradient(90deg,#BFBFBF 0 14.28%,#BFBF00 0 28.56%,#00BFBF 0 42.84%,#00BF00 0 57.12%,#BF00BF 0 71.4%,#BF0000 0 85.68%,#0000BF 0);animation:pzBarras 7s steps(1) infinite}
+@keyframes pzBarras{0%,100%{opacity:.07}31%{opacity:.16;transform:translateX(-12px)}32%{opacity:.07;transform:none}77%{opacity:.13;transform:translateY(4px)}78%{opacity:.07;transform:none}}
+.pz-rec{margin:0;font-family:'Courier New',ui-monospace,monospace;font-size:13px;letter-spacing:.22em;color:#D0D0D0}
+.pz-rec i{display:inline-block;width:9px;height:9px;margin-right:10px;border-radius:50%;background:#E0392B;vertical-align:1px;animation:pzPisca 1s steps(1) infinite}
+@keyframes pzPisca{50%{opacity:0}}
+.pz-glitch{margin:0;font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;font-weight:300;font-size:clamp(40px,7vw,96px);line-height:1.1;letter-spacing:.18em;padding-left:.18em;color:#EDEDED;text-shadow:-3px 0 rgba(255,0,80,.55),3px 0 rgba(0,200,255,.55);animation:pzGlitch 3.2s steps(1) infinite}
+@keyframes pzGlitch{0%,100%{transform:none;clip-path:none}8%{transform:translate(-6px,1px) skewX(12deg)}9%{transform:none}46%{clip-path:inset(30% 0 40% 0);transform:translateX(9px)}47%{clip-path:none;transform:none}72%{transform:translate(4px,-2px)}73%{transform:none}}
+.pz-maq2{margin:0;font-family:'Courier New',ui-monospace,monospace;font-size:15px;color:#A8A8A8}
+.pz-tc{position:absolute;left:36px;top:30px;margin:0;font-family:'Courier New',ui-monospace,monospace;font-size:14px;letter-spacing:.2em;color:#CFCFCF;text-shadow:0 0 6px rgba(255,255,255,.4)}
+.pz-ritual{background:radial-gradient(ellipse at 50% 50%,rgba(80,0,0,.5),rgba(6,0,0,.84) 70%);animation:pzIn 1.4s ease both,pzSangue 1.6s ease-in-out infinite}
+@keyframes pzSangue{0%,100%{box-shadow:inset 0 0 120px rgba(120,0,0,.4)}12%{box-shadow:inset 0 0 220px rgba(170,0,0,.65)}36%{box-shadow:inset 0 0 180px rgba(150,0,0,.55)}}
+.pz-sigilo{width:min(420px,58vh);height:auto;overflow:visible;animation:pzPulso 1.6s ease-in-out infinite}
+@keyframes pzPulso{0%,100%{filter:drop-shadow(0 0 8px rgba(255,40,30,.35))}12%{filter:drop-shadow(0 0 28px rgba(255,40,30,.95))}26%{filter:drop-shadow(0 0 12px rgba(255,40,30,.5))}36%{filter:drop-shadow(0 0 24px rgba(255,40,30,.8))}}
+.pz-sigilo circle,.pz-sigilo polygon{fill:none;stroke:#E5463A;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pz-traco{stroke-dasharray:1;stroke-dashoffset:1;animation:pzTraco 2.6s ease forwards}
+.pz-traco.d2{animation-delay:.9s;animation-duration:3.4s}
+.pz-traco.d3{animation-delay:2s}
+.pz-traco.d4{animation-delay:2.8s;animation-duration:1.2s}
+@keyframes pzTraco{to{stroke-dashoffset:0}}
+.pz-sigilo .pz-ticks{stroke-width:7;stroke-dasharray:2 14;opacity:.75}
+.pz-sigilo .pz-arco{stroke-width:1;stroke-dasharray:60 18 6 18;opacity:.6}
+.pz-gira{transform-origin:200px 200px;animation:pzGira 40s linear infinite}
+.pz-gira2{transform-origin:200px 200px;animation:pzGira 24s linear infinite reverse}
+@keyframes pzGira{to{transform:rotate(360deg)}}
+.pz-sigilo .pz-nucleo{fill:#E5463A;stroke:none;transform-origin:200px 200px;animation:pzNucleo 1.6s ease-in-out infinite}
+@keyframes pzNucleo{0%,100%{transform:scale(.8)}12%{transform:scale(1.35)}36%{transform:scale(1.15)}}
+.pz-rit-tit{margin:0;font-family:Caveat,'Segoe Print',cursive;font-size:48px;font-weight:700;line-height:1;color:#F4DAD6;text-shadow:0 0 18px rgba(255,40,30,.6);animation:pzLetra 2s ease 1s both}
+.pz-rit-sub{margin:0;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:#C98E88;animation:pzLetra 2s ease 1.6s both}
+.pz-membrana{background:radial-gradient(ellipse at 50% 50%,rgba(14,14,24,.5),rgba(0,0,2,.92) 75%);animation:pzIn 2.2s ease both,pzRespira 6s ease-in-out infinite}
+@keyframes pzRespira{0%,100%{box-shadow:inset 0 0 200px 60px #000}50%{box-shadow:inset 0 0 340px 160px #000}}
+.pz-rachas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pz-racha{fill:none;stroke:rgba(200,210,255,.6);stroke-width:1.3;stroke-linejoin:bevel;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 4px rgba(130,150,255,.9));animation:pzTraco 6s cubic-bezier(.6,0,.4,1) forwards}
+.pz-olho{position:relative;width:220px;height:96px;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse,#1C1C26,#050507);box-shadow:0 0 70px rgba(120,140,255,.28),inset 0 0 24px #000;transform:scaleY(.02);animation:pzAbre 9s ease-in-out 1.2s infinite}
+@keyframes pzAbre{0%{transform:scaleY(.02)}18%{transform:scaleY(1)}62%{transform:scaleY(1)}63.5%{transform:scaleY(.04)}65%{transform:scaleY(1)}96%{transform:scaleY(1)}100%{transform:scaleY(.02)}}
+.pz-iris{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:radial-gradient(circle,#050505 26%,#8A95FF 29%,#353C8C 58%,#0D0E20 70%);animation:pzOlhar 9s ease-in-out 1.2s infinite}
+@keyframes pzOlhar{0%,22%{transform:translateX(0) scale(1)}30%,44%{transform:translateX(-52px)}52%,60%{transform:translateX(46px)}66%,100%{transform:translateX(0) scale(1.08)}}
+.pz-mem-tit{margin:0;font-family:'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;font-weight:200;font-size:clamp(30px,5vw,62px);letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:#D9DEFF;animation:pzLetra 2.4s ease 1.6s both}
+.pz-mem-sub{margin:0;font-family:Caveat,'Segoe Print',cursive;font-size:28px;color:#A3ADF0;opacity:0;animation:pzAparece 2.4s ease 4s forwards,pzTremor .14s steps(2) 4s infinite}
+@keyframes pzAparece{to{opacity:1}}
+@keyframes pzTremor{50%{transform:translate(.7px,-.5px)}}
+.pz-mestre{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:999px;background:rgba(14,14,14,.88);border:1px solid #2A2A2A;font-size:12px;color:#8F8F8F;white-space:nowrap;animation:fadeUp .6s ease 1s both}
+.pz-mestre button{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid #2A2A2A;background:transparent;color:#CFCFCF;font:inherit;cursor:pointer}
+.pz-mestre button.on{background:#EDEDED;border-color:#EDEDED;color:#0A0A0A;font-weight:600}
+.pz-menu{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.pz-volta{align-self:flex-start;min-height:30px;padding:0;border:0;background:transparent;color:#8F8F8F;font-family:Caveat,'Segoe Print',cursive;font-size:20px;cursor:pointer}
+.pz-sec{margin:8px 0 2px;font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#6E6E6E}
+.pz-item{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;border:1px solid #232323;border-radius:10px;background:#161616;color:#D4D4D4;font:inherit;text-align:left;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.pz-item:hover{background:#1D1D1D;border-color:#333;transform:translateX(2px)}
+.pz-item.on{border-color:#5A5A5A;background:#202020}
+.pz-dot{flex:none;width:9px;height:9px;border-radius:50%}
+.pz-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.pz-txt b{font-size:13px;font-weight:600;color:#EDEDED}
+.pz-txt small{font-size:11px;color:#8A8A8A}
+.pz-noar{flex:none;padding:3px 8px;border-radius:999px;background:#E0392B;color:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;animation:pzPisca 1.4s steps(1) infinite}
+.pz-tirar{margin-top:8px;min-height:40px;border:0;border-radius:10px;background:#EDEDED;color:#0A0A0A;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pz-dica{margin:6px 0 0;font-size:11px;line-height:1.5;color:#7A7A7A}
+@media (prefers-reduced-motion: reduce){.pz *,.pz{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 .rp-ferr{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px;border:1px solid #2A2A2A;border-radius:9px;background:transparent;color:#A1A1A1;font:inherit;font-size:12px;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease}
 .rp-ferr:hover{color:#EDEDED;border-color:#3A3A3A}
 .rp-ferr.on{background:#EDEDED;border-color:#EDEDED;color:#0A0A0A}
@@ -1464,7 +1561,87 @@ Lembrar de mim por 30 dias
 <sc-if value="{{hasRecorteStatus}}" hint-placeholder-val="{{ false }}"><span role="status" style="position: fixed; z-index: 63; left: 50%; bottom: 96px; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20,20,20,.92); border: 1px solid #2A2A2A; color: #CFCFCF; font-size: 12px; white-space: nowrap; animation: dropIn .4s ease both">{{recorteStatus}}</span></sc-if>
 <sc-if value="{{euMorrendo}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="tela-eu-morte"></span></sc-if>
 <sc-if value="{{euLouco}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="tela-eu-louco"></span></sc-if>
-<sc-if value="{{hasTelaFx}}" hint-placeholder-val="{{ false }}"><div role="status" style="{{fxWrap}}"><span aria-hidden="true" class="{{fxBg}}"></span><div class="tf-txt"><span class="tf-nome">{{fxNome}}</span><span class="{{fxFrase}}" data-t="{{fxTexto}}">{{fxTexto}}</span><span class="tf-linha"></span></div></div></sc-if>
+<sc-if value="{{hasPausa}}" hint-placeholder-val="{{ false }}">
+<div class="{{pzCls}}" role="status" aria-live="polite">
+<span class="pz-grao" aria-hidden="true"></span>
+<sc-if value="{{pzIntervalo}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{pzPoeira}}" as="d" hint-placeholder-count="16"><span class="pz-poeira" aria-hidden="true" style="{{d.st}}"></span></sc-for>
+<div class="pz-centro">
+<span class="pz-vela" aria-hidden="true"></span>
+<h2 class="pz-titulo" aria-label="Intervalo"><sc-for list="{{pzLetras}}" as="l" hint-placeholder-count="9"><span aria-hidden="true" style="{{l.st}}">{{l.c}}</span></sc-for></h2>
+<p class="pz-maq">a investigação continua em instantes</p>
+<div class="pz-ampulheta" aria-hidden="true"><span></span></div>
+<div class="pz-dicas">
+<span style="animation-delay: 3s">manual do agente, regra 3: se a sala disser o seu nome, não responda.</span>
+<span style="animation-delay: 9s">o Outro Lado não precisa de portas. só de atenção.</span>
+<span style="animation-delay: 15s">confira a munição. depois confira de novo. depois conte quem está na sala.</span>
+<span style="animation-delay: 21s">se o seu reflexo piscar antes de você, saia do banheiro.</span>
+<span style="animation-delay: 27s">o medo alimenta a Membrana. respire fundo e espere.</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{pzArquivo}}" hint-placeholder-val="{{ false }}">
+<div class="pz-centro">
+<div class="pz-dossie">
+<span class="pz-clip" aria-hidden="true"></span>
+<p class="pz-d-cab">ORDEM · ARQUIVO INTERNO · CASO Nº {{pzCaso}}</p>
+<h2 class="pz-d-tit">relatório em revisão</h2>
+<p class="pz-d-lin">Agentes envolvidos: <b>{{pzAgentes}}</b></p>
+<p class="pz-d-lin">Ocorrência: <span class="pz-tarja" style="width: 11em; animation-delay: 1.1s"></span></p>
+<p class="pz-d-lin">Local: <span class="pz-tarja" style="width: 7em; animation-delay: 1.4s"></span></p>
+<p class="pz-d-lin">Testemunhas: <span class="pz-tarja" style="width: 9em; animation-delay: 1.7s"></span></p>
+<p class="pz-d-lin">Sobreviventes: <span class="pz-tarja" style="width: 4em; animation-delay: 2s"></span></p>
+<p class="pz-d-obs">o mestre está reorganizando as provas. não toquem em nada.</p>
+<span class="pz-carimbo">EM REVISÃO</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{pzSinal}}" hint-placeholder-val="{{ false }}">
+<div class="pz-vhs" aria-hidden="true"><span class="pz-barras"></span><span class="pz-linhas"></span><span class="pz-rolo"></span></div>
+<div class="pz-centro">
+<p class="pz-rec"><i></i>AO VIVO · PAUSADO</p>
+<h2 class="pz-glitch">SINAL PERDIDO</h2>
+<p class="pz-maq2">transmissão interrompida · não ajuste a sua mesa</p>
+</div>
+<p class="pz-tc">CH 03 · PLAY ▸▸ · {{pzHora}}</p>
+</sc-if>
+<sc-if value="{{pzRitual}}" hint-placeholder-val="{{ false }}">
+<div class="pz-centro">
+<svg class="pz-sigilo" viewBox="0 0 400 400" aria-hidden="true">
+<g class="pz-gira"><circle cx="200" cy="200" r="186" class="pz-ticks"></circle></g>
+<g class="pz-gira2"><circle cx="200" cy="200" r="172" class="pz-arco"></circle></g>
+<circle cx="200" cy="200" r="158" pathLength="1" class="pz-traco"></circle>
+<polygon points="200,50 288.2,321.4 57.3,153.6 342.7,153.6 111.8,321.4" pathLength="1" class="pz-traco d2"></polygon>
+<circle cx="200" cy="200" r="62" pathLength="1" class="pz-traco d3"></circle>
+<circle cx="200" cy="50" r="9" pathLength="1" class="pz-traco d4"></circle>
+<circle cx="342.7" cy="153.6" r="9" pathLength="1" class="pz-traco d4"></circle>
+<circle cx="288.2" cy="321.4" r="9" pathLength="1" class="pz-traco d4"></circle>
+<circle cx="111.8" cy="321.4" r="9" pathLength="1" class="pz-traco d4"></circle>
+<circle cx="57.3" cy="153.6" r="9" pathLength="1" class="pz-traco d4"></circle>
+<circle cx="200" cy="200" r="10" class="pz-nucleo"></circle>
+</svg>
+<h2 class="pz-rit-tit">ritual em andamento</h2>
+<p class="pz-rit-sub">não quebrem o círculo · não olhem para trás</p>
+</div>
+</sc-if>
+<sc-if value="{{pzMembrana}}" hint-placeholder-val="{{ false }}">
+<svg class="pz-rachas" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<path pathLength="1" class="pz-racha" d="M500 300 L540 270 L560 280 L620 220 L660 230 L740 150 L790 160 L880 60 L1000 20"></path>
+<path pathLength="1" class="pz-racha" style="animation-delay: .6s" d="M500 300 L470 330 L430 320 L380 380 L330 370 L250 460 L200 450 L90 590"></path>
+<path pathLength="1" class="pz-racha" style="animation-delay: 1.2s" d="M500 300 L470 260 L480 220 L420 170 L430 120 L360 60 L370 0"></path>
+<path pathLength="1" class="pz-racha" style="animation-delay: 1.8s" d="M500 300 L550 340 L540 380 L610 430 L600 480 L690 540 L720 600"></path>
+<path pathLength="1" class="pz-racha" style="animation-delay: 2.4s" d="M500 300 L440 300 L410 280 L300 290 L260 260 L120 270 L0 230"></path>
+<path pathLength="1" class="pz-racha" style="animation-delay: 3s" d="M500 300 L570 300 L600 320 L720 310 L760 340 L900 330 L1000 370"></path>
+</svg>
+<div class="pz-centro">
+<div class="pz-olho" aria-hidden="true"><span class="pz-iris"></span></div>
+<h2 class="pz-mem-tit">a membrana está fina</h2>
+<p class="pz-mem-sub">{{pzAlvo}}… algo do outro lado já sabe o seu nome.</p>
+</div>
+</sc-if>
+<sc-if value="{{pzMestre}}" hint-placeholder-val="{{ false }}"><div class="pz-mestre"><span>pausa no ar · só você vê estes botões</span><button onClick="{{pzTrocar}}">trocar</button><button onClick="{{pzTirar}}" class="on">tirar pausa</button></div></sc-if>
+</div>
+</sc-if><sc-if value="{{hasTelaFx}}" hint-placeholder-val="{{ false }}"><div role="status" style="{{fxWrap}}"><span aria-hidden="true" class="{{fxBg}}"></span><div class="tf-txt"><span class="tf-nome">{{fxNome}}</span><span class="{{fxFrase}}" data-t="{{fxTexto}}">{{fxTexto}}</span><span class="tf-linha"></span></div></div></sc-if>
 <sc-if value="{{isLiveMestre}}" hint-placeholder-val="{{ false }}"><button onClick="{{abrirLivro}}" aria-label="Livro do mestre" title="Livro do mestre: personalizar a sala" class="livro-btn" style="position: absolute; z-index: 2; top: 18px; right: 20px; width: 46px; height: 46px; border: 1px solid #2A2A2A; border-radius: 12px; background: #141414; color: #D4D4D4; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"></path><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"></path><path d="M6.5 8h2.5M6.5 11h2.5M15 8h2.5M15 11h2.5"></path></svg></button></sc-if>
 <header style="width: 100%; box-sizing: border-box; padding: 22px 24px 0; display: flex; flex-direction: column; align-items: center; gap: 6px">
 <h1 style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 40px; font-weight: 700; line-height: 1.15; color: #EDEDED; transform: rotate(-2deg); text-align: center">{{sessionTitle}}</h1>
@@ -1593,10 +1770,24 @@ Lembrar de mim por 30 dias
 <aside role="dialog" aria-modal="true" aria-labelledby="lv-t" style="position: fixed; z-index: 73; top: 72px; right: 16px; width: 340px; max-width: calc(100% - 32px); box-sizing: border-box; padding: 24px; border-radius: 14px; background: #121212; border: 1px solid #262626; color: #EDEDED; box-shadow: 0 24px 60px rgba(0,0,0,.7); display: flex; flex-direction: column; gap: 10px; transform-origin: top right; animation: livroIn .5s cubic-bezier(.2,.8,.2,1) both">
 <span style="font-size: 9px; letter-spacing: .2em; color: #7A7A7A">LIVRO DO MESTRE</span>
 <h2 id="lv-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 36px; font-weight: 700; line-height: 1; transform: rotate(-2deg); transform-origin: left">a sala</h2>
+<sc-if value="{{livroInicio}}" hint-placeholder-val="{{ true }}">
 <div class="lv-hud">
 <button class="lv-item" title="Trilha sonora (em breve)" style="animation-delay: .25s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 23V7l13-3v16"></path><circle cx="9" cy="23" r="3"></circle><circle cx="22" cy="20" r="3"></circle><path d="M12 11l13-3"></path></svg><span class="lv-rot">Trilha sonora</span></button>
 <button class="lv-item" title="Soundboard (em breve)" style="animation-delay: .35s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="22" height="20" rx="4"></rect><path d="M8 22.5h16"></path><rect x="9.5" y="10" width="13" height="9" rx="2"></rect></svg><span class="lv-rot">soundboard</span></button>
+<button onClick="{{abrirTela}}" class="lv-item" title="Tela: pausas que cobrem a tela de todos" style="animation-delay: .45s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5c0-2.2 3-3.5 7-3.5s7 1.3 7 3.5V16c0 5.5-3.2 9-7 9s-7-3.5-7-9z"></path><path d="M9 11.5C6 10.5 4 8 5.2 5.6 6.4 7.4 8 8.4 9.6 8.6M23 11.5c3-1 5-3.5 3.8-5.9-1.2 1.8-2.8 2.8-4.4 3M16 8c-.6-2-.1-3.8 1.4-5"></path><path d="M11.5 14.2l3 1.1M20.5 14.2l-3 1.1"></path><path d="M11.5 19.2c1.6 2.4 7.4 2.4 9 0"></path><circle cx="5.2" cy="5.4" r=".6"></circle><circle cx="26.8" cy="5.4" r=".6"></circle><circle cx="17.4" cy="2.8" r=".6"></circle></svg><span class="lv-rot">tela</span></button>
 </div>
+</sc-if>
+<sc-if value="{{livroTela}}" hint-placeholder-val="{{ false }}">
+<div class="pz-menu">
+<button onClick="{{livroVoltar}}" class="pz-volta">← o livro</button>
+<p class="pz-sec">intervalos</p>
+<sc-for list="{{pzIntervalos}}" as="x" hint-placeholder-count="3"><button onClick="{{x.ativar}}" class="{{x.cls}}"><span class="pz-dot" style="{{x.dot}}"></span><span class="pz-txt"><b>{{x.nome}}</b><small>{{x.desc}}</small></span><sc-if value="{{x.on}}" hint-placeholder-val="{{ false }}"><span class="pz-noar">no ar</span></sc-if></button></sc-for>
+<p class="pz-sec">situações</p>
+<sc-for list="{{pzSituacoes}}" as="x" hint-placeholder-count="2"><button onClick="{{x.ativar}}" class="{{x.cls}}"><span class="pz-dot" style="{{x.dot}}"></span><span class="pz-txt"><b>{{x.nome}}</b><small>{{x.desc}}</small></span><sc-if value="{{x.on}}" hint-placeholder-val="{{ false }}"><span class="pz-noar">no ar</span></sc-if></button></sc-for>
+<sc-if value="{{pzAtiva}}" hint-placeholder-val="{{ false }}"><button onClick="{{pzTirar}}" class="pz-tirar">tirar pausa</button></sc-if>
+<p class="pz-dica">A pausa cobre a tela de todo mundo e congela o que está por trás até você tirar.</p>
+</div>
+</sc-if>
 <button onClick="{{fecharLivro}}" style="align-self: flex-end; margin-top: 6px; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: #A1A1A1; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; font-weight: 700; cursor: pointer">fechar</button>
 </aside>
 </sc-if>
@@ -1871,7 +2062,7 @@ class Component extends DCLogic {
     this.onDbl = () => { if (this.state.phase === 'rolling' && Date.now() - (this.rollAt || 0) > 400) this.skip(); };
     window.addEventListener('dblclick', this.onDbl);
     if (window.QSMP_REDE) window.QSMP_REDE.attach(this);
-    if (window.QSMP_VOZ) { window.QSMP_VOZ.ouvir(() => this.forceUpdate()); window.QSMP_VOZ.aoFim(() => { if (this.state.liveKey) { const lc = this.allCamps().find((x) => x.key === this.state.liveKey); this.leaveLive(); this.setState({ fimAviso: { mestre: lc ? (lc.c.mestre || 'O mestre') : 'O mestre', titulo: lc && lc.c.aoVivo ? lc.c.aoVivo.titulo : '', camp: lc ? lc.c.nome : '' } }); } }); window.QSMP_VOZ.aoComando((d) => { if (d && d.tipo === 'ajuste') this.ajusteSessao(d.k, d.d, d.v); }); }
+    if (window.QSMP_VOZ) { window.QSMP_VOZ.ouvir(() => this.forceUpdate()); window.QSMP_VOZ.aoFim(() => { if (this.state.liveKey) { const lc = this.allCamps().find((x) => x.key === this.state.liveKey); this.leaveLive(); this.setState({ fimAviso: { mestre: lc ? (lc.c.mestre || 'O mestre') : 'O mestre', titulo: lc && lc.c.aoVivo ? lc.c.aoVivo.titulo : '', camp: lc ? lc.c.nome : '' } }); } }); window.QSMP_VOZ.aoComando((d) => { if (d && d.tipo === 'ajuste') this.ajusteSessao(d.k, d.d, d.v); }); if (window.QSMP_VOZ.aoPausa) window.QSMP_VOZ.aoPausa((pz) => this.aoPausa(pz)); }
     this.fit();
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.draw(0);
@@ -2510,6 +2701,73 @@ class Component extends DCLogic {
     const av = x.c.aoVivo; if (!av) return;
     this.setState({ session: 'live', liveKey: x.key, sessionTitle: av.titulo, startedAt: av.inicio, inviteCode: x.c.codigo || '' }, () => this.entrarVoz(x.c.codigo));
     clearInterval(this.clock); this.clock = setInterval(() => this.forceUpdate(), 1000);
+  }
+  // ---------- telas de pausa: o mestre cobre a tela de todos (livro do mestre > tela) ----------
+  aoPausa(pz) {
+    const antes = this.state.pausa;
+    this.setState({ pausa: pz || null });
+    if (!pz) this.trilhaPausa(null);
+    else if (!antes || antes.id !== pz.id) this.trilhaPausa(pz.id);
+    clearInterval(this.pausaGelo);
+    if (pz && !this.souMestreLive) {
+      // congela o que está por trás (tela e câmeras) até o mestre tirar
+      const gelar = () => document.querySelectorAll('video').forEach((v) => { if (!v.paused) { v.pause(); v.dataset.gelado = '1'; } });
+      gelar(); this.pausaGelo = setInterval(gelar, 300);
+    } else {
+      document.querySelectorAll('video[data-gelado]').forEach((v) => { delete v.dataset.gelado; v.play().catch(() => {}); });
+    }
+    const V = window.QSMP_VOZ; if (V && V.mutarTela) V.mutarTela(!!pz);
+  }
+  // trilha baixinha, feita na hora, diferente para cada pausa
+  trilhaPausa(id) {
+    if (this.trilha) { const velha = this.trilha; this.trilha = null; velha.parar(); }
+    if (!id) return;
+    const ac = this.sfx(); if (!ac) return;
+    const out = ac.createGain(), t0 = ac.currentTime;
+    out.gain.setValueAtTime(0.0001, t0); out.gain.linearRampToValueAtTime(0.1, t0 + 3.5); out.connect(this.acOut);
+    const nos = [], timers = [], R = () => Math.random();
+    const api = {};
+    const osc = (tipo, f, g, dest) => { const o = ac.createOscillator(), gg = ac.createGain(); o.type = tipo; o.frequency.value = f; gg.gain.value = g; o.connect(gg); gg.connect(dest || out); o.start(); nos.push(o); return gg; };
+    const ruido = (dest) => { const s = ac.createBufferSource(); s.buffer = this.acRuido; s.loop = true; s.connect(dest); s.start(); nos.push(s); };
+    const filtro = (tipo, f, q, dest) => { const b = ac.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q) b.Q.value = q; b.connect(dest || out); return b; };
+    const ganho = (g, dest) => { const gg = ac.createGain(); gg.gain.value = g; gg.connect(dest || out); return gg; };
+    const lfo = (param, f, amt) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = amt; o.connect(g); g.connect(param); o.start(); nos.push(o); };
+    const cada = (ms, fn) => { const tick = () => { if (this.trilha !== api) return; fn(ac.currentTime + 0.05); timers.push(setTimeout(tick, typeof ms === 'function' ? ms() : ms)); }; timers.push(setTimeout(tick, 900)); };
+    const nota = (t, f, dur, g, tipo) => { const o = ac.createOscillator(), gg = ac.createGain(); o.type = tipo || 'sine'; o.frequency.value = f; gg.gain.setValueAtTime(0.0001, t); gg.gain.exponentialRampToValueAtTime(g, t + 0.012); gg.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(gg); gg.connect(out); o.start(t); o.stop(t + dur + 0.05); };
+    const estalo = (t, f, dur, g, q) => { const s = ac.createBufferSource(); s.buffer = this.acRuido; const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q || 1; const gg = ac.createGain(); gg.gain.setValueAtTime(g, t); gg.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(b); b.connect(gg); gg.connect(out); s.start(t, R() * 0.4); s.stop(t + dur + 0.02); };
+    const sopro = (t, f, dur, g) => { const s = ac.createBufferSource(); s.buffer = this.acRuido; s.loop = true; const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = 5; b.frequency.setValueAtTime(f, t); b.frequency.linearRampToValueAtTime(f * 1.6, t + dur); const gg = ac.createGain(); gg.gain.setValueAtTime(0.0001, t); gg.gain.exponentialRampToValueAtTime(g, t + dur * 0.45); gg.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(b); b.connect(gg); gg.connect(out); s.start(t); s.stop(t + dur + 0.05); };
+    const coracao = (t, g) => { nota(t, 55, 0.28, g); nota(t + 0.24, 48, 0.32, g * 0.7); };
+    if (id === 'intervalo') {
+      const lp = filtro('lowpass', 520, 0.7); lfo(lp.frequency, 0.05, 160);
+      osc('triangle', 110, 0.2, lp); osc('sine', 110.7, 0.16, lp); osc('sine', 164.8, 0.08, lp);
+      ruido(filtro('highpass', 3200, 0.5, ganho(0.012)));
+      cada(() => 90 + R() * 600, (t) => estalo(t, 1500 + R() * 2500, 0.018, 0.18, 2));
+      cada(() => 3500 + R() * 4500, (t) => nota(t, [440, 523.25, 587.33, 659.25, 783.99][Math.floor(R() * 5)], 2.8, 0.035));
+    } else if (id === 'arquivo') {
+      const lp = filtro('lowpass', 320, 0.7); osc('sine', 73.4, 0.24, lp); osc('sine', 110, 0.06, lp);
+      cada(1000, (t) => estalo(t, 4200, 0.012, 0.08, 8));
+      cada(() => 2500 + R() * 3500, (t) => { const n = 3 + Math.floor(R() * 9); let d = 0; for (let i = 0; i < n; i++) { d += 0.07 + R() * 0.09; estalo(t + d, 2300 + R() * 600, 0.03, 0.3, 3); } if (R() < 0.35) nota(t + d + 0.25, 2093, 0.7, 0.025); });
+    } else if (id === 'sinal') {
+      const st = ganho(0.05); lfo(st.gain, 0.23, 0.025); ruido(filtro('bandpass', 1400, 0.5, st));
+      osc('sine', 50, 0.045); osc('sine', 100, 0.02);
+      cada(6000, (t) => nota(t, 1000, 0.5, 0.03));
+    } else if (id === 'ritual') {
+      const lp = filtro('lowpass', 650, 0.8); lfo(lp.frequency, 0.08, 260);
+      osc('sine', 65.4, 0.2, lp); osc('sine', 98, 0.12, lp); osc('sawtooth', 130.8, 0.025, lp); osc('sawtooth', 131.9, 0.025, lp);
+      cada(1600, (t) => coracao(t, 0.45));
+      cada(() => 5000 + R() * 4000, (t) => sopro(t, 500 + R() * 500, 3, 0.09));
+    } else if (id === 'membrana') {
+      const rb = ganho(0.55); lfo(rb.gain, 0.17, 0.25); ruido(filtro('lowpass', 110, 0.9, rb));
+      osc('sine', 61.7, 0.1); osc('sine', 87.3, 0.06);
+      cada(2400, (t) => coracao(t, 0.28));
+      cada(() => 6000 + R() * 5000, (t) => sopro(t, 280 + R() * 500, 4.5, 0.12));
+    }
+    api.parar = () => {
+      const t = ac.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(Math.max(0.0001, out.gain.value), t); out.gain.linearRampToValueAtTime(0.0001, t + 1.4);
+      timers.forEach(clearTimeout);
+      setTimeout(() => { nos.forEach((n) => { try { n.stop(); } catch (e) {} }); out.disconnect(); }, 1600);
+    };
+    this.trilha = api;
   }
   leaveLive() {
     clearInterval(this.clock);
@@ -3348,6 +3606,34 @@ class Component extends DCLogic {
           liveCampNome: liveC ? liveC.c.nome : (oc ? oc.nome : ''),
           hasVozErro: !!s.vozErro, vozErro: s.vozErro || '',
           isLiveMestre: souMestre,
+          ...(() => {
+            this.souMestreLive = souMestre;
+            const pz = s.pausa, VP = window.QSMP_VOZ;
+            const PZ = [
+              { id: 'intervalo', nome: 'Intervalo', desc: 'luz de vela, poeira e o manual do agente', cor: '#C9A46A', sit: false },
+              { id: 'arquivo', nome: 'Arquivo em revisão', desc: 'o dossiê da equipe leva um carimbo', cor: '#E9E3D2', sit: false },
+              { id: 'sinal', nome: 'Sinal perdido', desc: 'fita VHS sem sinal, ao vivo e parada', cor: '#6FA8C9', sit: false },
+              { id: 'ritual', nome: 'Ritual em andamento', desc: 'um círculo que pulsa no ritmo de um coração', cor: '#E5463A', sit: true },
+              { id: 'membrana', nome: 'A Membrana está fina', desc: 'algo do outro lado olha para um dos agentes', cor: '#7F8CFF', sit: true },
+            ];
+            const item = (x) => { const on = !!(pz && pz.id === x.id); return { nome: x.nome, desc: x.desc, cls: 'pz-item' + (on ? ' on' : ''), dot: 'background:' + x.cor + ';box-shadow:0 0 12px ' + x.cor, on: on, ativar: () => { if (VP) VP.pausa(on ? null : x.id); } }; };
+            const nomes = ps.map((q) => q.eu ? (s.playAs && meuChar ? meuChar.info.nome : '') : (q.extra && q.extra.como && q.extra.como.nome) || '').filter(Boolean);
+            const seg = pz ? Math.floor(pz.t / 1000) : 0;
+            return {
+              livroInicio: !s.livroAba, livroTela: s.livroAba === 'tela',
+              abrirTela: () => this.setState({ livroAba: 'tela' }), livroVoltar: () => this.setState({ livroAba: null }),
+              pzIntervalos: PZ.filter((x) => !x.sit).map(item), pzSituacoes: PZ.filter((x) => x.sit).map(item),
+              pzAtiva: !!pz, pzTirar: () => { if (VP) VP.pausa(null); },
+              hasPausa: !!pz, pzCls: pz ? 'pz pz-' + pz.id : 'pz',
+              pzIntervalo: !!pz && pz.id === 'intervalo', pzArquivo: !!pz && pz.id === 'arquivo', pzSinal: !!pz && pz.id === 'sinal', pzRitual: !!pz && pz.id === 'ritual', pzMembrana: !!pz && pz.id === 'membrana',
+              pzMestre: souMestre, pzTrocar: () => this.setState({ livroOpen: true, livroAba: 'tela' }),
+              pzLetras: 'INTERVALO'.split('').map((c, i) => ({ c: c, st: 'animation-delay:' + (0.2 + i * 0.11).toFixed(2) + 's' })),
+              pzPoeira: Array.from({ length: 16 }, (_, i) => ({ st: 'left:' + ((i * 37 + 11) % 100) + '%;animation-duration:' + (14 + (i * 7) % 11) + 's;animation-delay:-' + ((i * 5) % 14) + 's;opacity:' + (0.3 + (i % 4) * 0.15) })),
+              pzCaso: String(1000 + (seg % 9000)), pzAgentes: nomes.join(', ') || 'equipe sem registro',
+              pzHora: pz ? new Date(pz.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '',
+              pzAlvo: nomes.length ? nomes[seg % nomes.length] : 'agentes',
+            };
+          })(),
           layoutTela: (s.liveLayout || 'mesa') === 'tela', layoutMesa: (s.liveLayout || 'mesa') !== 'tela',
           layoutLabel: (s.liveLayout || 'mesa') === 'tela' ? 'Layout: tela em destaque (trocar para mesa)' : 'Layout: mesa (trocar para tela em destaque)',
           layoutBtnStyle: 'width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;color:#D4D4D4',
@@ -3367,7 +3653,7 @@ class Component extends DCLogic {
               fxFrase: 'tf-frase ' + (morte ? 'tf-morte' : 'tf-louco'),
             };
           })(),
-          abrirLivro: () => this.setState({ livroOpen: true }), fecharLivro: () => this.setState({ livroOpen: false }), livroOpen: !!s.livroOpen && souMestre,
+          abrirLivro: () => this.setState({ livroOpen: true, livroAba: null }), fecharLivro: () => this.setState({ livroOpen: false }), livroOpen: !!s.livroOpen && souMestre,
           ...(() => {
             const alvo = souMestre && s.fichaPeer ? ps.find((q) => q.id === s.fichaPeer && !q.eu) : null;
             const c0 = alvo && alvo.extra && alvo.extra.como;
