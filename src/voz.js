@@ -9,6 +9,7 @@ const APP_ID = 'kauaviitor.github.io/qsmp';
 const base = new URL('../vendor/noise/', import.meta.url).href;
 
 let room = null, info = null, fimAcao = null, listener = null, fimFn = null, cmdAcao = null, cmdFn = null;
+let pausaAcao = null, pausaFn = null, pausaAtual = null;
 let cam = null, tela = null;
 const pessoas = new Map();   // peerId -> { nome, papel, mic, cam, tela, falando, audio, camStream, telaStream, an }
 let euInfo = { nome: '', papel: '' }, euExtra = null;
@@ -258,6 +259,17 @@ export const Voz = {
   // comandos do mestre para um jogador (ex.: mudar vida e sanidade)
   aoComando(fn) { cmdFn = fn; },
   comando(peerId, dados) { if (cmdAcao && euInfo.papel === 'MESTRE') cmdAcao.send(dados, { target: peerId }); },
+  // pausa na tela (o mestre cobre a tela de todo mundo enquanto arruma algo)
+  aoPausa(fn) { pausaFn = fn; },
+  pausa(id) {
+    if (euInfo.papel !== 'MESTRE') return;
+    pausaAtual = id ? { id: String(id), t: Date.now() } : null;
+    if (pausaAcao) pausaAcao.send(pausaAtual || { id: null });
+    if (pausaFn) pausaFn(pausaAtual);
+  },
+  get pausaAtual() { return pausaAtual; },
+  // durante a pausa o som da tela compartilhada fica mudo
+  mutarTela(on) { for (const p of pessoas.values()) if (p.telaAudio) p.telaAudio.muted = !!on; },
 
   // nível do microfone para o medidor: 0 a 100, limiar e se está transmitindo
   medidor() {
@@ -298,9 +310,16 @@ export const Voz = {
     fimAcao.onMessage(acabou);
     cmdAcao = room.makeAction('cmd');
     cmdAcao.onMessage((d, { peerId }) => { const p = pessoas.get(peerId); if (p && p.papel === 'MESTRE' && cmdFn) cmdFn(d); });
+    pausaAcao = room.makeAction('pausa');
+    pausaAcao.onMessage((d, { peerId }) => {
+      const p = pessoas.get(peerId); if (!p || p.papel !== 'MESTRE' || !d) return;
+      pausaAtual = d.id ? { id: String(d.id).slice(0, 40), t: typeof d.t === 'number' && isFinite(d.t) ? d.t : Date.now() } : null;
+      if (pausaFn) pausaFn(pausaAtual);
+    });
     room.onPeerJoin(({ peerId }) => {
       pessoas.set(peerId, pessoas.get(peerId) || { nome: '...', papel: '', mic: true, cam: false, tela: false, falando: false });
       estado.send(meuEstado(), { target: peerId });
+      if (euInfo.papel === 'MESTRE' && pausaAtual) setTimeout(() => { if (pausaAcao && pausaAtual) pausaAcao.send(pausaAtual, { target: peerId }); }, 1500);
       mandarStreams(peerId);
       notify();
     });
@@ -342,7 +361,7 @@ export const Voz = {
     if (!room) return;
     clearTimeout(tickFala); clearInterval(tickQual);
     if (euInfo.papel === 'MESTRE' && fimAcao) { try { await fimAcao.send({ fim: true }); } catch (e) {} }
-    const r = room; room = null; info = null; fimAcao = null; cmdAcao = null;
+    const r = room; room = null; info = null; fimAcao = null; cmdAcao = null; pausaAcao = null; pausaAtual = null; if (pausaFn) pausaFn(null);
     for (const p of pessoas.values()) { if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }
     pessoas.clear();
     if (cam) { cam.getTracks().forEach((t) => t.stop()); cam = null; }
