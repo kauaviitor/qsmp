@@ -117,6 +117,16 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .st-morte{color:#FF8A80;text-shadow:0 0 14px rgba(255,60,40,.55);animation:tagPulse 1.1s ease-in-out infinite}
 .st-louco{color:#A9C4FF;text-shadow:-1.5px 0 rgba(255,60,120,.7),1.5px 0 rgba(60,160,255,.8);animation:glitch 2.2s steps(1) infinite}
 .st-2{top:40px}
+.rp-passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rp-passos li{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #222;border-radius:12px;background:#151515}
+.rp-passos li>span{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid #3A3A3A;display:flex;align-items:center;justify-content:center;font-family:Caveat,'Segoe Print',cursive;font-size:17px;font-weight:700;color:#EDEDED}
+.rp-passos li>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;font-size:13px}
+.rp-passos small{font-size:12px;line-height:1.4;color:#8F8F8F}
+.rp-passos a{text-decoration:none}
+.rp-zona{position:relative;height:220px;border-radius:12px;border:1px dashed #3A3A3A;background:repeating-conic-gradient(#232323 0 25%,#171717 0 50%) 0 0/18px 18px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease}
+.rp-zona:hover,.rp-zona:focus-within{border-color:#6A6A6A}
+.rp-zona.on{border-color:#EDEDED;box-shadow:inset 0 0 0 2px rgba(237,237,237,.25)}
+.rp-zona-txt{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:10px;background:rgba(17,17,17,.85);font-size:12px;line-height:1.4;text-align:center;color:#CFCFCF}
 .pz{position:fixed;inset:0;z-index:62;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#EDEDED;background:rgba(5,5,6,.62);-webkit-backdrop-filter:blur(5px) saturate(.45);backdrop-filter:blur(5px) saturate(.45);animation:pzIn 1.4s ease both}
 @keyframes pzIn{from{opacity:0}}
 .pz-grao{position:absolute;inset:-50%;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:pzGrao .6s steps(3) infinite}
@@ -224,6 +234,45 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 @keyframes madPulse{0%,100%{opacity:.55;filter:hue-rotate(0deg)}50%{opacity:1;filter:hue-rotate(40deg)}}
 @keyframes madTile{0%,100%{filter:none}20%{filter:hue-rotate(25deg) saturate(1.4)}21%{filter:none}60%{filter:contrast(1.25) hue-rotate(-20deg)}61%{filter:none}}
 @keyframes madSway{0%,100%{transform:none}25%{transform:translate(1px,-1px) rotate(.25deg)}50%{transform:translate(-1px,1px)}75%{transform:translate(1px,1px) rotate(-.25deg)}}
+.tr-topo{display:flex;align-items:center;justify-content:space-between}
+.tr-topo .pz-volta{align-self:auto}
+.tr-ib{width:32px;height:32px;padding:0;border:1px solid #2A2A2A;border-radius:9px;background:transparent;color:#A1A1A1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:color .2s ease,border-color .2s ease}
+.tr-ib:hover{color:#EDEDED;border-color:#4A4A4A}
+.tr-ic{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tr-cenas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tr-cena{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:80px;padding:9px 10px;border:1px solid #232323;border-radius:11px;background:#161616;color:#9A9A9A;font:inherit;text-align:left;cursor:pointer;transition:background .25s ease,border-color .25s ease,color .25s ease}
+.tr-cena:hover{background:#1D1D1D;border-color:#3A3A3A;color:#D4D4D4}
+.tr-cena b{margin-top:auto;font-size:12.5px;font-weight:600;color:#DADADA}
+.tr-cena small{font-size:10px;line-height:1.3;color:#808080}
+.tr-cena.on{background:#E6E6E6;border-color:#E6E6E6;color:#0A0A0A}
+.tr-cena.on b{color:#0A0A0A}.tr-cena.on small{color:#4A4A4A}
+.tr-cena.mudo{background:#2A2A2A;border-color:#5A5A5A;color:#D4D4D4}.tr-cena.mudo b{color:#EDEDED}.tr-cena.mudo small{color:#A1A1A1}
+.tr-ambs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tr-amb{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px 8px;border:1px solid #232323;border-radius:10px;background:transparent;color:#9A9A9A;font:inherit;font-size:11px;cursor:pointer;transition:all .2s ease}
+.tr-amb:hover{border-color:#3A3A3A;color:#D4D4D4}
+.tr-amb.on{background:#2A2A2A;border-color:#6A6A6A;color:#FFFFFF}
+.tr-linha{display:flex;justify-content:space-between;font-size:12px;color:#A1A1A1}
+.tr-sil{display:flex;align-items:center;justify-content:center;gap:9px;min-height:42px;border:1px solid #3A3A3A;border-radius:11px;background:#0C0C0C;color:#D4D4D4;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s ease}
+.tr-sil:hover{border-color:#6A6A6A;color:#FFFFFF}
+.tr-sil.on{background:#EDEDED;border-color:#EDEDED;color:#0A0A0A}
+.tr-sil:disabled{opacity:.4;cursor:default}
+.tr-tocando{margin:0;min-height:16px;font-size:11px;color:#8A8A8A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-erro{margin:0;font-size:12px;color:#D98C8C}
+.tr-cred{font-size:10.5px;line-height:1.5;color:#7A7A7A}.tr-cred summary{cursor:pointer;color:#8A8A8A}.tr-cred a{color:#A1A1A1}.tr-cred p{margin:6px 0 0}
+.tr-bola{position:fixed;z-index:66;width:36px;height:36px;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(22,22,22,.82);color:#EDEDED;cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center;opacity:.5;box-shadow:0 4px 14px rgba(0,0,0,.5);transition:opacity .3s ease}
+.tr-bola:hover,.tr-bola:focus-visible,.tr-bola.on{opacity:1}.tr-bola:active{cursor:grabbing}
+.tr-bola::before{content:'';position:absolute;inset:3px;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);pointer-events:none}
+.tr-bola.on::before{border-color:rgba(255,255,255,.7)}
+.tr-fora{position:fixed;inset:0;z-index:66}
+.tr-mini{position:fixed;z-index:67;width:178px;box-sizing:border-box;padding:9px;border-radius:16px;background:rgba(20,20,20,.94);border:1px solid #2E2E2E;box-shadow:0 14px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px;animation:trAbre .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes trAbre{from{opacity:0;transform:scale(.3)}}
+.tr-mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.tr-mb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:42px;padding:0;border:0;border-radius:9px;background:transparent;color:#B0B0B0;font:inherit;font-size:8.5px;letter-spacing:-.01em;cursor:pointer;transition:background .15s ease,color .15s ease}
+.tr-mb:hover{background:#242424;color:#FFFFFF}
+.tr-mb.on{background:#E6E6E6;color:#0A0A0A}.tr-mb.mudo{background:#333333;color:#EDEDED}
+.tr-mp{display:flex;align-items:center;gap:6px}
+.tr-mp .tr-ib{width:28px;height:28px;flex:none}.tr-mp .tr-ib.on{background:#EDEDED;border-color:#EDEDED;color:#0A0A0A}
+.tr-mp .rng{flex:1;min-width:0;width:0}
 .livro-btn{transition:transform .25s ease,border-color .25s ease}.livro-btn:hover{transform:translateY(-2px) rotate(-4deg);border-color:#4A4A4A}
 .lift{position:absolute;inset:0;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 .lift:hover{transform:translateY(-26px)}
@@ -1503,14 +1552,20 @@ Lembrar de mim por 30 dias
 <h2 id="rp-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 32px; font-weight: 700; transform: rotate(-1.5deg); transform-origin: left">recorte do personagem</h2>
 <button onClick="{{rpFechar}}" aria-label="Fechar" class="icon-btn" style="width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: #8F8F8F; font-size: 20px; cursor: pointer">×</button>
 </div>
-<p style="margin: -6px 0 0; font-size: 13px; line-height: 1.5; color: #A1A1A1">O fundo da foto sai e fica só o personagem. Na call ele aparece assim, sem moldura, por cima do quadro.</p>
+<p style="margin: -6px 0 0; font-size: 13px; line-height: 1.5; color: #A1A1A1">O fundo sai e fica só o personagem, que aparece assim na call, sem moldura. O recorte é feito no <b style="color: #EDEDED">RemoveBGFree</b>, que é grátis, sem limite, sem cadastro e sem marca d'água.</p>
+<ol class="rp-passos">
+<li><span>1</span><div><b>Baixe a foto</b><a href="{{rpFoto}}" download="{{rpBaixarNome}}" class="rp-ferr">baixar a foto</a></div></li>
+<li><span>2</span><div><b>Tire o fundo no site</b><a href="https://removebgfree.me/" target="_blank" rel="noopener noreferrer" class="rp-ferr on">abrir o site ↗</a><small>não gostou? tente o <a href="https://pixian.ai/" target="_blank" rel="noopener noreferrer" style="color: #CFCFCF; text-decoration: underline">Pixian</a> (melhor em cabelo, mas a versão grátis sai pequena)</small></div></li>
+<li><span>3</span><div><b>Baixe o resultado e traga aqui</b><small>solte no quadro do meio, clique nele ou cole com Ctrl+V</small></div></li>
+</ol>
 <sc-if value="{{rpNormal}}" hint-placeholder-val="{{ true }}">
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; letter-spacing: .18em; color: #7A7A7A">SUA FOTO</span><div style="height: 220px; border-radius: 12px; background: #181818; border: 1px solid #222; display: flex; align-items: center; justify-content: center; overflow: hidden"><img src="{{rpFoto}}" alt="Foto original" style="max-width: 100%; max-height: 100%; object-fit: contain"></div></div>
-<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; letter-spacing: .18em; color: #7A7A7A">O QUE FICA</span><div style="position: relative; height: 220px; border-radius: 12px; border: 1px solid #222; background: repeating-conic-gradient(#232323 0 25%, #171717 0 50%) 0 0 / 18px 18px; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; letter-spacing: .18em; color: #7A7A7A">O QUE FICA</span><label class="{{rpZona}}" onDragOver="{{rpSobre}}" onDragLeave="{{rpSai}}" onDrop="{{rpSolta}}" title="Escolher a imagem sem fundo"><input type="file" accept="image/png,image/webp,image/*" onChange="{{rpArquivo}}" style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none">
+<sc-if value="{{rpVazio}}" hint-placeholder-val="{{ true }}"><span class="rp-zona-txt"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"></path></svg>solte aqui a imagem<br>sem fundo</span></sc-if>
 <sc-if value="{{rpTemPng}}" hint-placeholder-val="{{ false }}"><img src="{{rpPng}}" alt="Personagem recortado" style="max-width: 100%; max-height: 100%; object-fit: contain"></sc-if>
-<sc-if value="{{rpRodando}}" hint-placeholder-val="{{ false }}"><img src="{{rpFoto}}" alt="" style="max-width: 100%; max-height: 100%; object-fit: contain; opacity: .25; filter: blur(2px) grayscale(1)"><span style="position: absolute; left: 16px; right: 16px; bottom: 16px; height: 3px; border-radius: 2px; background: #2A2A2A"><span style="{{rpBarra}}"></span></span></sc-if>
-</div></div>
+<sc-if value="{{rpRodando}}" hint-placeholder-val="{{ false }}"><span class="rp-zona-txt">lendo…</span></sc-if>
+</label></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 10px; letter-spacing: .18em; color: #7A7A7A">NA CALL</span><div style="position: relative; height: 220px; border-radius: 12px; border: 1px solid #2A2A2A; background: radial-gradient(ellipse at 50% 0%, #2A2A2A, #101010 70%); overflow: hidden">
 <sc-if value="{{rpTemPng}}" hint-placeholder-val="{{ false }}"><img src="{{rpPng}}" alt="" style="position: absolute; left: 4px; bottom: 0; height: 74%; width: auto; max-width: 50%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 6px 14px rgba(0,0,0,.6))"></sc-if>
 <span style="position: absolute; left: 50%; right: 10px; bottom: 34px; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{rpNome}}</span>
@@ -1518,7 +1573,7 @@ Lembrar de mim por 30 dias
 <span style="position: absolute; left: 50%; right: 30px; bottom: 14px; height: 3px; border-radius: 3px; background: linear-gradient(90deg,#1E3F8A,#4F8DF0)"></span>
 </div></div>
 </div>
-<p role="status" style="margin: 0; font-size: 13px; color: #CFCFCF">{{rpTxt}}</p>
+<sc-if value="{{rpTemTxt}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-size: 13px; color: #CFCFCF">{{rpTxt}}</p></sc-if>
 </sc-if>
 <sc-if value="{{rpEditando}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
@@ -1549,7 +1604,7 @@ Lembrar de mim por 30 dias
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
 <sc-if value="{{rpPodeEditar}}" hint-placeholder-val="{{ false }}"><button onClick="{{rpEditar}}" style="min-height: 40px; padding: 0 16px; border: 1px solid #3A3A3A; border-radius: 10px; background: #1A1A1A; color: #EDEDED; font: inherit; font-size: 13px; cursor: pointer">editar recorte</button></sc-if>
 <sc-if value="{{rpPodeTirar}}" hint-placeholder-val="{{ false }}"><button onClick="{{rpTirar}}" style="min-height: 40px; padding: 0 16px; border: 1px solid #2A2A2A; border-radius: 10px; background: transparent; color: #A1A1A1; font: inherit; font-size: 13px; cursor: pointer">tirar o recorte</button></sc-if>
-<button onClick="{{rpRefazer}}" style="min-height: 40px; padding: 0 16px; border: 1px solid #2A2A2A; border-radius: 10px; background: transparent; color: #CFCFCF; font: inherit; font-size: 13px; cursor: pointer">recortar de novo</button>
+
 <span style="flex: 1"></span>
 <button onClick="{{rpFechar}}" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #8F8F8F; font: inherit; font-size: 13px; cursor: pointer">fechar</button>
 <sc-if value="{{rpPodeUsar}}" hint-placeholder-val="{{ false }}"><button onClick="{{rpUsar}}" style="min-height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #EDEDED; color: #0A0A0A; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">usar esse recorte</button></sc-if>
@@ -1736,12 +1791,12 @@ Lembrar de mim por 30 dias
 
 <sc-if value="{{livroOpen}}" hint-placeholder-val="{{ false }}">
 <div onClick="{{fecharLivro}}" style="position: fixed; inset: 0; z-index: 72; background: rgba(0,0,0,.45); animation: fadeIn .25s ease both"></div>
-<aside role="dialog" aria-modal="true" aria-labelledby="lv-t" style="position: fixed; z-index: 73; top: 72px; right: 16px; width: 340px; max-width: calc(100% - 32px); box-sizing: border-box; padding: 24px; border-radius: 14px; background: #121212; border: 1px solid #262626; color: #EDEDED; box-shadow: 0 24px 60px rgba(0,0,0,.7); display: flex; flex-direction: column; gap: 10px; transform-origin: top right; animation: livroIn .5s cubic-bezier(.2,.8,.2,1) both">
+<aside role="dialog" aria-modal="true" aria-labelledby="lv-t" style="position: fixed; z-index: 73; top: 72px; right: 16px; width: {{livroLarg}}; max-width: calc(100% - 32px); max-height: calc(100vh - 88px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3A3A3A transparent; box-sizing: border-box; padding: 24px; border-radius: 14px; background: #121212; border: 1px solid #262626; color: #EDEDED; box-shadow: 0 24px 60px rgba(0,0,0,.7); display: flex; flex-direction: column; gap: 10px; transform-origin: top right; animation: livroIn .5s cubic-bezier(.2,.8,.2,1) both">
 <span style="font-size: 9px; letter-spacing: .2em; color: #7A7A7A">LIVRO DO MESTRE</span>
-<h2 id="lv-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 36px; font-weight: 700; line-height: 1; transform: rotate(-2deg); transform-origin: left">a sala</h2>
+<h2 id="lv-t" style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 36px; font-weight: 700; line-height: 1; transform: rotate(-2deg); transform-origin: left">{{livroTit}}</h2>
 <sc-if value="{{livroInicio}}" hint-placeholder-val="{{ true }}">
 <div class="lv-hud">
-<button class="lv-item" title="Trilha sonora (em breve)" style="animation-delay: .25s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 23V7l13-3v16"></path><circle cx="9" cy="23" r="3"></circle><circle cx="22" cy="20" r="3"></circle><path d="M12 11l13-3"></path></svg><span class="lv-rot">Trilha sonora</span></button>
+<button onClick="{{abrirTrilha}}" class="lv-item" title="Trilha sonora: cenas, ambientes e volume para todos" style="animation-delay: .25s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 23V7l13-3v16"></path><circle cx="9" cy="23" r="3"></circle><circle cx="22" cy="20" r="3"></circle><path d="M12 11l13-3"></path></svg><span class="lv-rot">Trilha sonora</span></button>
 <button class="lv-item" title="Soundboard (em breve)" style="animation-delay: .35s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="22" height="20" rx="4"></rect><path d="M8 22.5h16"></path><rect x="9.5" y="10" width="13" height="9" rx="2"></rect></svg><span class="lv-rot">soundboard</span></button>
 <button onClick="{{abrirTela}}" class="lv-item" title="Tela: pausas que cobrem a tela de todos" style="animation-delay: .45s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="24" height="16" rx="3"></rect><path d="M12 4.5l4 4.5 4-4.5M11 28h10"></path></svg><span class="lv-rot">tela</span></button>
 </div>
@@ -1757,8 +1812,34 @@ Lembrar de mim por 30 dias
 <p class="pz-dica">A pausa cobre a tela de todo mundo e congela o que está por trás até você tirar.</p>
 </div>
 </sc-if>
+<sc-if value="{{livroTrilha}}" hint-placeholder-val="{{ false }}">
+<div class="pz-menu" style="gap: 10px">
+<div class="tr-topo"><button onClick="{{livroVoltar}}" class="pz-volta">← o livro</button><button onClick="{{trPip}}" class="tr-ib" aria-label="Virar bolinha flutuante" title="Virar bolinha flutuante"><svg class="tr-ic" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12.5 12h6v4.5h-6z"></path></svg></button></div>
+<div class="tr-linha"><label for="tr-vol">Volume para todos</label><span>{{trVol}}%</span></div>
+<input id="tr-vol" type="range" min="0" max="100" value="{{trVol}}" onChange="{{trSetVol}}" class="rng">
+<p class="pz-sec">cenas</p>
+<div class="tr-cenas"><sc-for list="{{trCenas}}" as="x" hint-placeholder-count="9"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" class="{{x.cls}}"><svg class="tr-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg><b>{{x.nome}}</b><small>{{x.desc}}</small></button></sc-for></div>
+<button onClick="{{trSilencio}}" disabled="{{trParado}}" aria-pressed="{{trSilOn}}" class="{{trSilCls}}"><svg class="tr-ic" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"></path></svg>{{trSilTxt}}</button>
+<p class="tr-tocando" role="status">{{trTocando}}</p>
+<sc-if value="{{trTemErro}}" hint-placeholder-val="{{ false }}"><p class="tr-erro" role="alert">{{trErro}}</p></sc-if>
+<div class="tr-linha"><label for="tr-int">Intensidade</label><span>{{trIntTxt}}</span></div>
+<input id="tr-int" type="range" min="0" max="100" value="{{trInt}}" onChange="{{trSetInt}}" class="rng">
+<p class="pz-sec">ambiente por cima</p>
+<div class="tr-ambs"><sc-for list="{{trAmbs}}" as="x" hint-placeholder-count="4"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" class="{{x.cls}}"><svg class="tr-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg>{{x.nome}}</button></sc-for></div>
+<details class="tr-cred"><summary>créditos das músicas</summary><p>{{trCreditos}}</p><p>Todas de Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), convertidas para M4A. Licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons: By Attribution 4.0</a>.</p></details>
+</div>
+</sc-if>
 <button onClick="{{fecharLivro}}" style="align-self: flex-end; margin-top: 6px; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: #A1A1A1; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; font-weight: 700; cursor: pointer">fechar</button>
 </aside>
+</sc-if>
+
+<sc-if value="{{trBola}}" hint-placeholder-val="{{ false }}"><button ref="{{trBolaRef}}" onPointerDown="{{trPega}}" onClick="{{trBolaClique}}" class="{{trBolaCls}}" style="{{trBolaSt}}" aria-label="Trilha sonora: abrir controles rápidos" title="{{trBolaTit}}"><svg class="tr-ic" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24"><path d="{{trBolaIc}}"></path></svg></button></sc-if>
+<sc-if value="{{trMini}}" hint-placeholder-val="{{ false }}">
+<div class="tr-fora" onPointerDown="{{trEncolhe}}"></div>
+<div class="tr-mini" role="dialog" aria-label="Trilha sonora" style="{{trMiniSt}}" onKeyDown="{{trMiniKey}}">
+<div class="tr-mg"><sc-for list="{{trCenas}}" as="x" hint-placeholder-count="9"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" title="{{x.dica}}" class="{{x.mcls}}"><svg class="tr-ic" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg>{{x.nome}}</button></sc-for></div>
+<div class="tr-mp"><button onClick="{{trSilencio}}" disabled="{{trParado}}" aria-pressed="{{trSilOn}}" aria-label="{{trSilTxt}}" title="{{trSilTxt}}" class="{{trSilMini}}"><svg class="tr-ic" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"></path></svg></button><input type="range" min="0" max="100" value="{{trVol}}" onChange="{{trSetVol}}" aria-label="Volume para todos" title="Volume para todos" class="rng"><button onClick="{{trVoltarLivro}}" class="tr-ib" aria-label="Voltar para o livro do mestre" title="Voltar para o livro do mestre"><svg class="tr-ic" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 5H4v15h15v-6"></path></svg></button></div>
+</div>
 </sc-if>
 
 <sc-if value="{{settingsOpen}}" hint-placeholder-val="{{ false }}">
@@ -1840,6 +1921,10 @@ Lembrar de mim por 30 dias
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; justify-content: space-between; font-size: 12px; color: #A1A1A1"><label for="vz-gout">Volume geral</label><span>{{vzOutVol}}%</span></div>
 <input id="vz-gout" type="range" min="0" max="100" value="{{vzOutVol}}" onChange="{{setVzOutVol}}" class="rng">
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #A1A1A1"><label for="vz-tri">Trilha sonora (só para você)</label><span>{{trMeuVol}}%</span></div>
+<input id="vz-tri" type="range" min="0" max="100" value="{{trMeuVol}}" onChange="{{trSetMeuVol}}" class="rng">
 </div>
 <sc-if value="{{hasPeerVols}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 10px">
@@ -2032,6 +2117,8 @@ class Component extends DCLogic {
     window.addEventListener('dblclick', this.onDbl);
     if (window.QSMP_REDE) window.QSMP_REDE.attach(this);
     if (window.QSMP_VOZ) { window.QSMP_VOZ.ouvir(() => this.forceUpdate()); window.QSMP_VOZ.aoFim(() => { if (this.state.liveKey) { const lc = this.allCamps().find((x) => x.key === this.state.liveKey); this.leaveLive(); this.setState({ fimAviso: { mestre: lc ? (lc.c.mestre || 'O mestre') : 'O mestre', titulo: lc && lc.c.aoVivo ? lc.c.aoVivo.titulo : '', camp: lc ? lc.c.nome : '' } }); } }); window.QSMP_VOZ.aoComando((d) => { if (d && d.tipo === 'ajuste') this.ajusteSessao(d.k, d.d, d.v); }); if (window.QSMP_VOZ.aoPausa) window.QSMP_VOZ.aoPausa((pz) => this.aoPausa(pz)); }
+    window.addEventListener('paste', (e) => { if (!this.state.recPrev || !e.clipboardData) return; const f = [...e.clipboardData.files].find((x) => /^image\//.test(x.type)); if (f) { e.preventDefault(); this.importarRecorte(f); } });
+    if (window.QSMP_TRILHA) window.QSMP_TRILHA.ouvir(() => this.forceUpdate());
     this.fit();
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.draw(0);
@@ -2140,7 +2227,26 @@ class Component extends DCLogic {
   abrirRecorte(id) {
     const ch = this.state.chars.find((c) => c.id === id); if (!ch || !ch.foto) return;
     this.setState({ recPrev: { id: id, nome: ch.nome || '', foto: ch.foto, png: ch.recorte || '', pct: null, erro: false, salvo: !!ch.recorte } });
-    if (!ch.recorte) setTimeout(() => this.rodarRecorte(), 0);
+  }
+  // o recorte é feito num site de fora (remove.bg); aqui a pessoa só traz a imagem sem fundo
+  importarRecorte(file) {
+    const rp = this.state.recPrev; if (!rp || !file || !/^image\//.test(file.type || '')) return;
+    const mudar = (o) => { const a = this.state.recPrev; if (a && a.id === rp.id) this.setState({ recPrev: Object.assign({}, a, o) }); };
+    mudar({ lendo: true, erro: false, semFundo: false });
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, c.width, c.height);
+      const d = g.getImageData(0, 0, c.width, c.height).data; let transp = 0;
+      for (let i = 3; i < d.length; i += 4 * 7) if (d[i] < 200) transp++;
+      if (transp < (d.length / 28) * 0.02) { mudar({ lendo: false, semFundo: true }); return; }
+      const R = window.QSMP_RECORTE, png = R && R.aparar ? R.aparar(c) : c.toDataURL('image/png');
+      mudar(png ? { lendo: false, png: png, salvo: false } : { lendo: false, erro: true });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mudar({ lendo: false, erro: true }); };
+    img.src = url;
   }
   rodarRecorte() {
     const R = window.QSMP_RECORTE, rp = this.state.recPrev; if (!rp) return;
@@ -2686,6 +2792,79 @@ class Component extends DCLogic {
       document.querySelectorAll('video[data-gelado]').forEach((v) => { delete v.dataset.gelado; v.play().catch(() => {}); });
     }
     const V = window.QSMP_VOZ; if (V && V.mutarTela) V.mutarTela(!!pz);
+    if (window.QSMP_TRILHA) window.QSMP_TRILHA.pausa(!!pz);
+  }
+  // ---------- trilha sonora (livro do mestre > Trilha sonora, e a bolinha) ----------
+  trilhaVals(souMestre) {
+    const T = window.QSMP_TRILHA, s = this.state; if (!T) return {};
+    const e = T.estado, IC = {
+      vigilia: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+      investigacao: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20',
+      exploracao: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z',
+      tensao: 'M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+      combate: 'M5 4l12 12M19 4L7 16M14 19l5-5M10 19l-5-5M16.5 16.5L20 20M7.5 16.5L4 20',
+      ritual: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3l7.8 13.5H4.2z',
+      perseguicao: 'M5 6l6 6-6 6M12 6l6 6-6 6',
+      luto: 'M12 3v18M7 8.5h10',
+      alivio: 'M4 11.5L12 5l8 6.5M6.5 10v9h11v-9M12 19v-4',
+      chuva: 'M7 15a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.3 1.5A3.3 3.3 0 0 1 17 15M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5',
+      floresta: 'M12 3l5.5 7h-3l4 6h-13l4-6h-3zM12 16v5',
+      hospital: 'M3 12h4l2.5-6 4 12 2.5-6h5',
+      radio: 'M4 9h16v11H4zM7 9l9-5M8.5 16.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM14 13h3M14 16h3',
+    };
+    const toca = !!(e.cena || e.ambs.length), nomeCena = (T.cenas.find((c) => c.id === e.cena) || {}).nome;
+    const vivo = souMestre && s.session === 'live', pip = vivo && !!this.trPipOn();
+    // a bolinha fica sempre dentro da janela, mesmo depois de redimensionar
+    const W = window.innerWidth, H = window.innerHeight, L = 178, A = 190;
+    const p0 = s.trPos || this.load('qsmp.trilha.bola', null) || { x: 0.985, y: 0.45 };
+    const bx = Math.max(6, Math.min(W - 42, p0.x * (W - 36))), by = Math.max(6, Math.min(H - 42, p0.y * (H - 36)));
+    const mx = Math.max(8, Math.min(W - L - 8, bx + 18 - L / 2)), my = Math.max(8, Math.min(H - A - 8, by + 18 - A / 2));
+    const n = e.inten;
+    return {
+      trVol: Math.round(e.vol), trInt: Math.round(n), trIntTxt: n < 5 ? 'calmo' : n < 30 ? 'inquieto' : n < 55 ? 'tenso' : n < 78 ? 'com medo' : 'desesperador',
+      trSetVol: (ev) => T.volume(+ev.target.value), trSetInt: (ev) => T.intensidade(+ev.target.value),
+      trMeuVol: Math.round(T.meuVol), trSetMeuVol: (ev) => T.meuVolume(+ev.target.value),
+      trCenas: T.cenas.map((c) => { const on = e.cena === c.id, k = on ? (e.sil ? ' mudo' : ' on') : ''; return { id: c.id, nome: c.nome, desc: c.desc, dica: c.nome + ': ' + c.desc, ic: IC[c.id], press: on ? 'true' : 'false', cls: 'tr-cena' + k, mcls: 'tr-mb' + k, ativar: () => T.cena(c.id) }; }),
+      trAmbs: T.ambientes.map((a) => { const on = e.ambs.includes(a.id) && !e.sil; return { id: a.id, nome: a.nome, ic: IC[a.id], press: on ? 'true' : 'false', cls: 'tr-amb' + (on ? ' on' : ''), ativar: () => T.ambiente(a.id) }; }),
+      trTocando: e.sil ? 'silêncio para todos' : T.titulo ? 'tocando: ' + T.titulo : toca ? 'só o ambiente' : 'nada tocando. escolha uma cena',
+      trTemErro: !!T.erro, trErro: T.erro,
+      trParado: !toca, trSilOn: e.sil ? 'true' : 'false', trSilencio: () => T.silencio(), trSilTxt: e.sil ? 'Voltar o som' : 'Silêncio',
+      trSilCls: 'tr-sil' + (e.sil ? ' on' : ''), trSilMini: 'tr-ib' + (e.sil ? ' on' : ''),
+      trCreditos: T.cenas.map((c) => c.nome + ': ' + c.faixas.map((f) => '"' + f.titulo + '"').join(', ')).join('. ') + '.',
+      trPip: () => { this.save('qsmp.trilha.pip', true); this.setState({ livroOpen: false, trPip: true, trMiniOn: false }); },
+      trVoltarLivro: () => { this.save('qsmp.trilha.pip', false); this.setState({ trPip: false, trMiniOn: false, livroOpen: true, livroAba: 'trilha' }); },
+      trBola: pip && !s.trMiniOn, trMini: pip && !!s.trMiniOn,
+      trBolaRef: this.trBolaRef = this.trBolaRef || ((el) => { this.trBolaEl = el; }),
+      trBolaCls: 'tr-bola' + (toca && !e.sil ? ' on' : ''), trBolaSt: 'left:' + bx + 'px;top:' + by + 'px',
+      trBolaTit: 'Trilha sonora' + (e.sil ? ' · silêncio' : nomeCena ? ' · ' + nomeCena : ''),
+      trBolaIc: e.sil ? 'M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5' : e.cena ? IC[e.cena] : 'M9 18V6l11-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM20 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
+      trMiniSt: 'left:' + mx + 'px;top:' + my + 'px;transform-origin:' + (bx + 18 - mx) + 'px ' + (by + 18 - my) + 'px',
+      trPega: (ev) => this.trPega(ev, bx, by),
+      trBolaClique: () => { if (this.trArrastou) { this.trArrastou = false; return; } this.setState({ trMiniOn: true }); },
+      trEncolhe: () => this.setState({ trMiniOn: false }),
+      trMiniKey: (ev) => { if (ev.key === 'Escape') this.setState({ trMiniOn: false }); },
+    };
+  }
+  trPipOn() { return this.state.trPip == null ? this.load('qsmp.trilha.pip', false) : this.state.trPip; }
+  // arrastar a bolinha; um toque sem mover abre os controles
+  trPega(ev, bx, by) {
+    if (ev.button) return;
+    const x0 = ev.clientX, y0 = ev.clientY; this.trArrastou = false; let pos = null;
+    const move = (m) => {
+      const dx = m.clientX - x0, dy = m.clientY - y0;
+      if (!this.trArrastou && Math.hypot(dx, dy) < 5) return;
+      this.trArrastou = true;
+      const W = window.innerWidth - 36, H = window.innerHeight - 36;
+      pos = { x: Math.max(0, Math.min(1, (bx + dx) / W)), y: Math.max(0, Math.min(1, (by + dy) / H)) };
+      this.setState({ trPos: pos });
+    };
+    const fim = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', fim); window.removeEventListener('pointercancel', fim);
+      if (pos) this.save('qsmp.trilha.bola', pos);
+      // o clique vem logo depois de soltar; se não vier, a próxima vez abre normal
+      setTimeout(() => { this.trArrastou = false; }, 60);
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', fim); window.addEventListener('pointercancel', fim);
   }
   // trilha baixinha, feita na hora, diferente para cada pausa
   trilhaPausa(id) {
@@ -3587,7 +3766,9 @@ class Component extends DCLogic {
             const nomes = ps.map((q) => q.eu ? (s.playAs && meuChar ? meuChar.info.nome : '') : (q.extra && q.extra.como && q.extra.como.nome) || '').filter(Boolean);
             const seg = pz ? Math.floor(pz.t / 1000) : 0;
             return {
-              livroInicio: !s.livroAba, livroTela: s.livroAba === 'tela',
+              livroInicio: !s.livroAba, livroTela: s.livroAba === 'tela', livroTrilha: s.livroAba === 'trilha',
+              livroLarg: s.livroAba === 'trilha' ? '430px' : '340px', livroTit: s.livroAba === 'trilha' ? 'trilha sonora' : 'a sala',
+              abrirTrilha: () => this.setState({ livroAba: 'trilha' }),
               abrirTela: () => this.setState({ livroAba: 'tela' }), livroVoltar: () => this.setState({ livroAba: null }),
               pzIntervalos: PZ.filter((x) => !x.sit).map(item), pzSituacoes: PZ.filter((x) => x.sit).map(item),
               pzAtiva: !!pz, pzTirar: () => { if (VP) VP.pausa(null); },
@@ -3620,6 +3801,7 @@ class Component extends DCLogic {
               fxFrase: 'tf-frase ' + (morte ? 'tf-morte' : 'tf-louco'),
             };
           })(),
+          ...this.trilhaVals(souMestre),
           abrirLivro: () => this.setState({ livroOpen: true, livroAba: null }), fecharLivro: () => this.setState({ livroOpen: false }), livroOpen: !!s.livroOpen && souMestre,
           ...(() => {
             const alvo = souMestre && s.fichaPeer ? ps.find((q) => q.id === s.fichaPeer && !q.eu) : null;
@@ -3763,15 +3945,22 @@ class Component extends DCLogic {
       startEdit: () => this.startEdit(),
       ...(() => {
         const rp = s.recPrev; if (!rp) return { hasRecPrev: false };
-        const rodando = rp.pct != null;
+        const rodando = !!rp.lendo;
         return {
           hasRecPrev: true, rpFoto: rp.foto, rpPng: rp.png, rpTemPng: !!rp.png && !rodando, rpRodando: rodando, rpNome: rp.nome || 'Personagem',
           rpBarra: 'position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#EDEDED;transition:width .3s ease;width:' + (rp.pct || 0) + '%',
-          rpTxt: rodando ? (rp.pct ? 'recortando… ' + rp.pct + '%' : 'preparando o recorte… na primeira vez ele baixa uns 95 MB') : rp.erro ? 'não deu para recortar essa foto. Tente outra foto, de preferência com fundo liso.' : rp.salvo ? 'esse é o recorte que está salvo' : 'confira: se ficou bom, é só usar',
+          rpTxt: rodando ? 'lendo a imagem…' : rp.semFundo ? 'essa imagem ainda está com fundo. No site, baixe o resultado em PNG transparente, sem fundo branco ou colorido.' : rp.erro ? 'não deu para abrir essa imagem. Tente baixar de novo do site.' : rp.salvo ? 'esse é o recorte que está salvo. Para trocar, é só trazer outra imagem.' : rp.png ? 'confira: se ficou bom, é só usar' : '',
+          rpTemTxt: rodando || rp.semFundo || rp.erro || rp.salvo || !!rp.png, rpVazio: !rp.png && !rodando,
+          rpBaixarNome: (rp.nome || 'personagem').replace(/[^\w\u00C0-\u00FF -]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '.' + ((String(rp.foto).match(/^data:image\/(\w+)/) || [])[1] || 'png').replace('jpeg', 'jpg'),
+          rpArquivo: (ev) => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; this.importarRecorte(f); },
+          rpSobre: (ev) => { ev.preventDefault(); if (!this.state.recPrev.arrastando) this.setState({ recPrev: Object.assign({}, this.state.recPrev, { arrastando: true }) }); },
+          rpSai: () => { if (this.state.recPrev && this.state.recPrev.arrastando) this.setState({ recPrev: Object.assign({}, this.state.recPrev, { arrastando: false }) }); },
+          rpSolta: (ev) => { ev.preventDefault(); this.setState({ recPrev: Object.assign({}, this.state.recPrev, { arrastando: false }) }); const f = ev.dataTransfer && [...ev.dataTransfer.files].find((x) => /^image\//.test(x.type)); this.importarRecorte(f); },
+          rpZona: 'rp-zona' + (rp.arrastando ? ' on' : ''),
           rpErro: !!rp.erro && !rodando, rpPodeUsar: !!rp.png && !rodando && !rp.salvo, rpPodeTirar: !!rp.salvo && !rodando,
           rpUsar: () => this.salvarRecorte(true), rpTirar: () => this.salvarRecorte(false), rpRefazer: () => this.rodarRecorte(),
           rpFechar: () => { this.recN = (this.recN || 0) + 1; this.edFechar(); this.recCheio = null; this.setState({ recPrev: null }); },
-          rpNormal: !rp.editando, rpEditando: !!rp.editando, rpPodeEditar: !!rp.png && !rodando && !rp.editando,
+          rpNormal: !rp.editando, rpEditando: !!rp.editando, rpPodeEditar: false,
           rpEditar: () => this.edEntrar(),
           rpEdRef: this.edRefFn || (this.edRefFn = (el) => this.edMontar(el)),
           rpEdPng: rp.edPng || rp.png, rpEdTemPng: !!(rp.edPng || rp.png),
