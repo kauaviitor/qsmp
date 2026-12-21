@@ -10,9 +10,11 @@ const base = new URL('../vendor/noise/', import.meta.url).href;
 
 let room = null, info = null, fimAcao = null, listener = null, fimFn = null, cmdAcao = null, cmdFn = null;
 let pausaAcao = null, pausaFn = null, pausaAtual = null;
+let trilhaAcao = null, trilha = null;   // trilha = ligação com src/trilha.js
 let cam = null, tela = null;
 const pessoas = new Map();   // peerId -> { nome, papel, mic, cam, tela, falando, audio, camStream, telaStream, an }
 let euInfo = { nome: '', papel: '' }, euExtra = null;
+const trilhaEspera = new Map();
 const videoEls = new Map(), refFns = new Map();
 let tickFala = 0, tickQual = 0;
 
@@ -193,7 +195,9 @@ function tocar(p) {
   if (!p.audio) { p.audio = new Audio(); p.audio.autoplay = true; aplicarSaida(p.audio); }
   p.audio.muted = deaf; p.audio.volume = volPessoa(p);
 }
+function avisarTrilha() { if (trilha) trilha.audio({ surdo: deaf, geral: Math.min(1, cfg.outVol / 100), saida: cfg.output }); }
 function atualizarSaidas() {
+  avisarTrilha();
   for (const p of pessoas.values()) {
     if (p.audio) { p.audio.muted = deaf; p.audio.volume = volPessoa(p); }
     if (p.telaAudio) { p.telaAudio.muted = deaf; p.telaAudio.volume = Math.min(1, cfg.outVol / 100); }
@@ -268,6 +272,11 @@ export const Voz = {
     if (pausaFn) pausaFn(pausaAtual);
   },
   get pausaAtual() { return pausaAtual; },
+  // trilha sonora: o mestre manda o estado, cada PC toca o próprio som
+  ligarTrilha(t) { trilha = t; avisarTrilha(); },
+  mandarTrilha(d) { if (trilhaAcao && euInfo.papel === 'MESTRE') trilhaAcao.send(d); },
+  get souMestre() { return !!room && euInfo.papel === 'MESTRE'; },
+  get alguemFala() { if (!room) return false; if (gateAberto && micOn) return true; for (const p of pessoas.values()) if (p.falando) return true; return false; },
   // durante a pausa o som da tela compartilhada fica mudo
   mutarTela(on) { for (const p of pessoas.values()) if (p.telaAudio) p.telaAudio.muted = !!on; },
 
@@ -298,7 +307,7 @@ export const Voz = {
     if (room) await Voz.sair();
     cfg = normCfg(vz);
     euInfo = { nome, papel }; euExtra = null; micOn = true; deaf = false;
-    base_();
+    base_(); avisarTrilha();
     // sem microfone a pessoa ainda entra para ouvir e ver a tela
     let erroMic = null;
     if (!pipe.ok) { try { await abrirMic(); } catch (e) { erroMic = e; micOn = false; } }
@@ -316,10 +325,18 @@ export const Voz = {
       pausaAtual = d.id ? { id: String(d.id).slice(0, 40), t: typeof d.t === 'number' && isFinite(d.t) ? d.t : Date.now() } : null;
       if (pausaFn) pausaFn(pausaAtual);
     });
+    trilhaAcao = room.makeAction('trilha');
+    trilhaAcao.onMessage((d, { peerId }) => {
+      const p = pessoas.get(peerId); if (!d || euInfo.papel === 'MESTRE') return;
+      // chegou antes de eu saber quem é: guarda até o estado dele chegar
+      if (!p || !p.papel) { trilhaEspera.set(peerId, d); return; }
+      if (p.papel === 'MESTRE' && trilha) trilha.receber(d);
+    });
     room.onPeerJoin(({ peerId }) => {
       pessoas.set(peerId, pessoas.get(peerId) || { nome: '...', papel: '', mic: true, cam: false, tela: false, falando: false });
       estado.send(meuEstado(), { target: peerId });
       if (euInfo.papel === 'MESTRE' && pausaAtual) setTimeout(() => { if (pausaAcao && pausaAtual) pausaAcao.send(pausaAtual, { target: peerId }); }, 1500);
+      if (euInfo.papel === 'MESTRE') setTimeout(() => { const d = trilha && trilha.atual(); if (trilhaAcao && d) trilhaAcao.send(d, { target: peerId }); }, 1200);
       mandarStreams(peerId);
       notify();
     });
@@ -338,6 +355,8 @@ export const Voz = {
       if (!d.tela) p.telaStream = null;
       pessoas.set(peerId, p);
       if (p.audio) p.audio.volume = volPessoa(p);
+      const te = trilhaEspera.get(peerId);
+      if (te && p.papel) { trilhaEspera.delete(peerId); if (p.papel === 'MESTRE' && euInfo.papel !== 'MESTRE' && trilha) trilha.receber(te); }
       notify();
     });
     room.onPeerStream((stream, { peerId, metadata }) => {
@@ -362,6 +381,7 @@ export const Voz = {
     clearTimeout(tickFala); clearInterval(tickQual);
     if (euInfo.papel === 'MESTRE' && fimAcao) { try { await fimAcao.send({ fim: true }); } catch (e) {} }
     const r = room; room = null; info = null; fimAcao = null; cmdAcao = null; pausaAcao = null; pausaAtual = null; if (pausaFn) pausaFn(null);
+    trilhaAcao = null; trilhaEspera.clear(); if (trilha) trilha.receber(null);
     for (const p of pessoas.values()) { if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }
     pessoas.clear();
     if (cam) { cam.getTracks().forEach((t) => t.stop()); cam = null; }
@@ -413,7 +433,7 @@ export const Voz = {
       room.removeStream(tela); tela.getTracks().forEach((t) => t.stop()); tela = null;
     } else {
       try {
-        tela = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60, max: 60 } }, audio: true, selfBrowserSurface: 'exclude' });
+        tela = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60, max: 60 } }, audio: { restrictOwnAudio: true }, selfBrowserSurface: 'exclude' });
       } catch (e) { tela = null; return; }
       const vt = tela.getVideoTracks()[0];
       if (vt) { vt.contentHint = 'motion'; vt.onended = () => { if (tela) Voz.tela(); }; }
