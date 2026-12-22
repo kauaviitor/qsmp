@@ -2868,7 +2868,7 @@ class Component extends DCLogic {
     const VP = window.QSMP_VOZ, atual = VP && VP.vozFxAtual ? VP.vozFxAtual() : null, pedida = this.state.vzPedida, ouvindo = !!(VP && VP.meOuvindo && VP.meOuvindo());
     const G = [['criaturas', [['monstro', 'Monstro', 'grave, pesado e rasgado'], ['possuido', 'Possuído', 'duas vozes de uma vez'], ['demonio', 'Demônio', 'bem grave, com rosnado'], ['pequena', 'Criatura pequena', 'aguda, tipo goblin'], ['enxame', 'Enxame', 'várias vozes juntas']]],
       ['sobrenatural', [['fantasma', 'Fantasma', 'distante, eco e tremor'], ['sussurro', 'Sussurro da Entidade', 'quase só ar'], ['invertida', 'Voz invertida', 'eco de trás pra frente'], ['glitch', 'Glitch', 'picota e trava']]],
-      ['objetos', [['radio', 'Rádio', 'abafado, com chiado'], ['telefone', 'Telefone', 'ligação antiga'], ['fita', 'Gravação antiga', 'fita velha oscilando'], ['altofalante', 'Alto-falante', 'caixa de som de escola']]]];
+      ['objetos', [['radio', 'Rádio', 'abafado, com chiado'], ['telefone', 'Telefone', 'ligação normal'], ['fita', 'Gravação antiga', 'fita velha oscilando']]]];
     const trocar = (id) => { if (!VP || !VP.vozFx) return; this.setState({ vzPedida: id }); VP.vozFx(id).then(() => this.setState({ vzPedida: undefined })); };
     const mostrada = pedida !== undefined ? pedida : atual;
     const itens = [];
