@@ -90,6 +90,32 @@ const SONS = {
   },
   coracao: { fundo: [['coracao', 0.5]], solto: [] },
 };
+// Efeitos que o mestre solta na hora. Cada efeito tem variações; cada variação tem camadas
+// que tocam juntas: [gravação, volume, começo, duração, velocidade]
+export const EFEITOS = [
+  { id: 'passos', nome: 'Passos', sons: [[['passos-madeira', 4, 0.2, 8]], [['passos-escada', 5, 10.4, 7.5]]] },
+  { id: 'batidas', nome: 'Batidas', sons: [[['batidas', 3.5, 0, 4.2]]] },
+  { id: 'porta', nome: 'Porta', sons: [[['portao', 1.6, 0, 2.4]], [['portao', 1.6, 12.3, 2.6]], [['portao', 1.6, 30.2, 4]]] },
+  { id: 'sussurro', nome: 'Sussurro', sons: [[['sussurro-1', 8, 7.9, 6.5]], [['sussurro-1', 8, 16, 6]], [['sussurro-2', 8, 0.6, 7]]] },
+  { id: 'respiracao', nome: 'Respiração', sons: [[['respiracao', 1.5, 0, 9]], [['respiracao', 1.5, 25, 9]]] },
+  { id: 'risada', nome: 'Risada', sons: [[['risada', 0.8, 0, 4.2]]] },
+  { id: 'criancas', nome: 'Crianças', sons: [[['criancas', 1, 0, 4.8]]] },
+  { id: 'rosnado', nome: 'Rosnado', sons: [[['rosnado-1', 1.3, 4.4, 6]], [['rosnado-2', 1.4, 0, 6]]] },
+  { id: 'grito', nome: 'Grito', sons: [[['grito', 0.7, 0, 2.7]]] },
+  { id: 'corrente', nome: 'Corrente', sons: [[['corrente', 2.5, 0.8, 3.3]]] },
+  { id: 'vidro', nome: 'Vidro', sons: [[['vidro', 2, 1.4, 1.5]], [['vidro', 2, 3.4, 1.5]], [['vidro', 2, 5.9, 2]]] },
+  { id: 'explosao', nome: 'Explosão', sons: [[['explosao', 1, 0, 0.38, 0.8], ['explosao-longe', 1.8, 0, 4.4, 0.75]]] },
+];
+export const DIRECOES = [
+  { id: 'normal', nome: 'Em volta' }, { id: 'esquerda', nome: 'Esquerda' }, { id: 'direita', nome: 'Direita' },
+  { id: 'tras', nome: 'Atrás' }, { id: 'chegando', nome: 'Chegando' },
+];
+const DADO = {
+  gira: [[['dado', 2.2, 3.95, 1]], [['dado', 2.2, 7.2, 1.1]], [['dado', 2.2, 22.45, 1]]],
+  20: [['sino', 1.3, 4.95, 2.6, 0.9]],
+  1: [['espelho', 2, 0, 1.4], ['explosao-longe', 1.6, 0, 4.4, 0.55]],
+};
+const SAN_BAIXA = 0.3;      // com 30% da sanidade ou menos, a pessoa começa a ouvir sussurros
 const cenaDe = (id) => CENAS.find((c) => c.id === id) || null;
 
 const TROCA = 5;            // segundos de sobreposição entre uma música e outra
@@ -99,7 +125,7 @@ const ler = (k, d) => { try { const v = parseFloat(localStorage.getItem(k)); ret
 const gravar = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
 const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 
-const vazio = () => ({ cena: null, faixa: 0, ambs: [], vol: lim(ler('qsmp.trilha.vol', 60), 0, 100), volAmb: lim(ler('qsmp.trilha.volAmb', 60), 0, 100), sil: false });
+const vazio = () => ({ cena: null, faixa: 0, ambs: [], vol: lim(ler('qsmp.trilha.vol', 60), 0, 100), volAmb: lim(ler('qsmp.trilha.volAmb', 60), 0, 100), volEf: lim(ler('qsmp.trilha.volEf', 70), 0, 100), sil: false, abaf: false, suss: true });
 let st = vazio();
 let ouvinte = null, erro = '';
 let geral = 1, surdo = false, emPausa = false, saida = 'default';
@@ -108,7 +134,7 @@ const avisar = () => { if (ouvinte) ouvinte(); };
 
 // ---------- mesa de som ----------
 let medidor = null;
-let ac = null, barr = null, bMus = null, bAmb = null, gDuck = null, gVol = null, gSil = null, fSil = null;
+let ac = null, barr = null, bMus = null, bAmb = null, gDuck = null, gVol = null, gSil = null, fSil = null, bEf = null, fAbaf = null, gAbaf = null, gHold = null, fHold = null;
 function mesa() {
   if (!ac) {
     ac = new AudioContext({ latencyHint: 'playback' });
@@ -116,9 +142,12 @@ function mesa() {
     barr.threshold.value = -6; barr.knee.value = 4; barr.ratio.value = 12; barr.attack.value = 0.003; barr.release.value = 0.2;
     const g = (v, dest) => { const n = ac.createGain(); n.gain.value = v; n.connect(dest); return n; };
     barr.connect(ac.destination);
-    gVol = g(0, barr); gSil = g(1, gVol);
-    fSil = ac.createBiquadFilter(); fSil.type = 'lowpass'; fSil.frequency.value = ABERTO; fSil.Q.value = 0.5; fSil.connect(gSil);
-    gDuck = g(1, fSil); bMus = g(curva(st.vol), gDuck); bAmb = g(curva(st.volAmb), gDuck);
+    const lp = (dest) => { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = ABERTO; f.Q.value = 0.5; f.connect(dest); return f; };
+    // música e ambiente -> voz -> dado -> silêncio -> abafado -> volume. Os efeitos entram direto no abafado.
+    gVol = g(0, barr); gAbaf = g(1, gVol); fAbaf = lp(gAbaf); gSil = g(1, fAbaf); fSil = lp(gSil);
+    gHold = g(1, fSil); fHold = lp(gHold); gDuck = g(1, fHold);
+    const seg = ac.createDynamicsCompressor(); seg.threshold.value = -16; seg.knee.value = 6; seg.ratio.value = 8; seg.attack.value = 0.002; seg.release.value = 0.15;
+    seg.connect(fAbaf); bEf = g(curva(st.volEf), seg); bMus = g(curva(st.vol), gDuck); bAmb = g(curva(st.volAmb), gDuck);
     aplicarSaida(); aplicarVol(0);
   }
   if (ac.state === 'suspended') ac.resume().catch(() => {});
@@ -134,7 +163,7 @@ function aplicarVol(s) {
   // só mexe quando muda de verdade, para não apressar uma saída suave no meio
   const alvo = surdo || emPausa ? 0 : geral * 0.95;
   if (alvo !== alvoVol) { alvoVol = alvo; rampa(gVol.gain, alvo, s == null ? 0.15 : s); }
-  rampa(bMus.gain, curva(st.vol), 0.15); rampa(bAmb.gain, curva(st.volAmb), 0.15);
+  rampa(bMus.gain, curva(st.vol), 0.15); rampa(bAmb.gain, curva(st.volAmb), 0.15); rampa(bEf.gain, curva(st.volEf), 0.15);
 }
 
 // ---------- gravações ----------
@@ -193,6 +222,117 @@ function peca(id, dest, entra) {
       setTimeout(() => { [...tocando].forEach((x) => x.fim()); out.disconnect(); }, s * 1700 + 100);
     },
   };
+}
+
+// ---------- efeitos ----------
+// só o pedaço usado fica guardado, em um canal, para não pesar na memória
+const pedacos = new Map();
+function pedaco([arq, , ini, dura]) {
+  const k = arq + '|' + ini;
+  if (!pedacos.has(k)) {
+    const p = fetch(pasta + 'sons/' + arq + '.m4a').then((r) => { if (!r.ok) throw new Error(arq + ' ' + r.status); return r.arrayBuffer(); }).then((b) => ac.decodeAudioData(b)).then((b) => {
+      const de = Math.floor(ini * b.sampleRate), n = Math.max(1, Math.min(Math.floor(dura * b.sampleRate), b.length - de)), c = ac.createBuffer(1, n, b.sampleRate), d = c.getChannelData(0);
+      for (let ch = 0; ch < b.numberOfChannels; ch++) { const o = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] += o[de + i] / b.numberOfChannels; }
+      return c;
+    });
+    p.catch(() => pedacos.delete(k)); pedacos.set(k, p);
+  }
+  return pedacos.get(k);
+}
+// deixa os efeitos prontos, um de cada vez, para saírem na hora
+let aquecido = false;
+async function aquecer() {
+  if (aquecido) return; aquecido = true; mesa(); aplicarVol();
+  const todos = [...DADO.gira, DADO[20], DADO[1], ...EFEITOS.flatMap((e) => e.sons)].flat();
+  for (const c of todos) { try { await pedaco(c); } catch (e) { aquecido = false; } }
+}
+const soando = new Set();
+async function soar(camadas, dir, forca) {
+  mesa(); aplicarVol();
+  let bufs; try { bufs = await Promise.all(camadas.map(pedaco)); } catch (e) { return false; }
+  const t = ac.currentTime + 0.02;
+  camadas.forEach(([, g, , , vel], i) => {
+    const s = ac.createBufferSource(), n = ac.createGain(), f = ac.createBiquadFilter();
+    s.buffer = bufs[i]; s.playbackRate.value = vel || 1;
+    const dura = bufs[i].duration / (vel || 1), v = g * (forca || 1), sai = Math.min(1, dura * 0.35);
+    n.gain.setValueAtTime(0, t); n.gain.linearRampToValueAtTime(v, t + 0.015);
+    n.gain.setValueAtTime(v, t + dura - sai); n.gain.linearRampToValueAtTime(0, t + dura);
+    f.type = 'lowpass'; f.Q.value = 0.5; f.frequency.value = ABERTO; s.connect(n); n.connect(f);
+    let fim = f;
+    if (dir && dir !== 'normal') {
+      // posição em volta da cabeça; com fone de ouvido dá para saber de onde vem
+      const p = ac.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1.2; p.rolloffFactor = 1;
+      const x = dir === 'esquerda' ? -1.2 : dir === 'direita' ? 1.2 : 0, z = dir === 'tras' ? 1.2 : 0;
+      p.positionX.value = x; p.positionY.value = 0; p.positionZ.value = z;
+      if (dir === 'tras') f.frequency.value = 4500;
+      if (dir === 'chegando') {
+        p.positionZ.setValueAtTime(16, t); p.positionZ.linearRampToValueAtTime(1.1, t + dura * 0.9);
+        f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(9000, t + dura * 0.9);
+      }
+      f.connect(p); fim = p;
+    }
+    fim.connect(bEf); soando.add(s);
+    s.onended = () => { fim.disconnect(); soando.delete(s); };
+    s.start(t);
+  });
+  return true;
+}
+const calarEfeitos = () => soando.forEach((s) => { try { s.stop(); } catch (e) {} });
+
+// ---------- abafado (desmaio, explosão): tudo como debaixo d'água ----------
+let abafEu = false, estaAbaf = false;
+const abafPeers = new Set();   // (mestre) quem está abafado sozinho
+function aplicarAbafado() {
+  const on = !!(st.abaf || abafEu); if (on === estaAbaf) return;
+  estaAbaf = on; mesa(); aplicarVol();
+  const t = ac.currentTime, f = fAbaf.frequency;
+  f.cancelScheduledValues(t); f.setValueAtTime(Math.max(FECHADO, f.value), t); f.exponentialRampToValueAtTime(on ? 380 : ABERTO, t + (on ? 0.9 : 3.5));
+  rampa(gAbaf.gain, on ? 0.8 : 1, on ? 0.9 : 2.5);
+  // o mestre continua ouvindo as vozes normalmente, para poder narrar
+  Voz.abafar(on && !Voz.souMestre);
+}
+
+// ---------- dado: a música segura enquanto ele gira ----------
+let tDado = 0, tSolta = 0, ultimoDado = 0;
+function girar(r) {
+  mesa(); aplicarVol(); clearTimeout(tDado); clearTimeout(tSolta);
+  const filtro = (v, s) => rampa(fHold.frequency, v, s);
+  rampa(gHold.gain, 0.12, 0.3); filtro(500, 0.3);
+  soar(DADO.gira[Math.floor(Math.random() * DADO.gira.length)], 'normal');
+  tDado = setTimeout(() => { if (r === 20 || r === 1) soar(DADO[r], 'normal'); }, 1050);
+  // depois do 1 a música demora mais para ter coragem de voltar
+  tSolta = setTimeout(() => { rampa(gHold.gain, 1, 1.6); filtro(ABERTO, 2.4); }, r === 1 ? 3000 : r === 20 ? 1700 : 1150);
+}
+
+// ---------- sussurros de quem está com a sanidade baixa (só no PC da pessoa) ----------
+let fracSan = null, tSus = 0;
+const ouveVozes = () => fracSan != null && fracSan <= SAN_BAIXA && st.suss && Voz.on && !Voz.souMestre;
+function agendarSus(s) {
+  clearTimeout(tSus);
+  tSus = setTimeout(() => {
+    tSus = 0; if (!ouveVozes()) return;
+    const k = fracSan / SAN_BAIXA, sorte = (l) => l[Math.floor(Math.random() * l.length)];
+    if (!emPausa) soar(sorte(EFEITOS.find((e) => e.id === (Math.random() < 0.2 ? 'respiracao' : 'sussurro')).sons), sorte(['esquerda', 'direita', 'tras', 'tras', 'chegando']), 0.9 - 0.45 * k);
+    // quanto menos sanidade, mais vezes
+    agendarSus(12 + 26 * k + Math.random() * (14 + 36 * k));
+  }, s * 1000);
+}
+function verSus() { if (!ouveVozes()) { clearTimeout(tSus); tSus = 0; } else if (!tSus) agendarSus(5 + Math.random() * 7); }
+
+// quem ouve o próximo efeito e de onde ele vem (só no PC do mestre)
+let alvo = 'todos', dir = 'normal', recado = '', tRec = 0;
+const jogadores = () => Voz.pessoas().filter((p) => !p.eu && p.papel !== 'MESTRE').map((p) => ({ id: p.id, nome: (p.extra && p.extra.como && p.extra.como.nome) || p.nome }));
+// quem saiu da call deixa de ser alvo, e o som nunca vai para todos por engano
+const alvoVale = () => alvo === 'todos' || alvo === 'eu' || jogadores().some((j) => j.id === alvo);
+const dizer = (s) => { recado = s; clearTimeout(tRec); tRec = setTimeout(() => { recado = ''; avisar(); }, 5000); avisar(); };
+const nomeAlvo = () => (alvo === 'todos' ? 'todos' : alvo === 'eu' ? 'só você' : 'só ' + ((jogadores().find((j) => j.id === alvo) || {}).nome || ''));
+function efeitoRecebido(d, doMestre) {
+  if (!d) return;
+  if (d.tipo === 'dado') { const n = performance.now(); if (n - ultimoDado < 700) return; ultimoDado = n; girar(d.r === 20 || d.r === 1 ? d.r : 0); return; }
+  if (!doMestre) return;
+  if (d.tipo === 'abafar') { abafEu = !!d.on; aplicarAbafado(); return; }
+  const e = EFEITOS.find((x) => x.id === d.id); if (!e) return;
+  soar(e.sons[Math.abs(Math.floor(+d.v || 0)) % e.sons.length], DIRECOES.some((x) => x.id === d.dir) ? d.dir : 'normal');
 }
 
 // ---------- música ----------
@@ -291,7 +431,7 @@ function ligarLaço() {
 // ---------- rede ----------
 const arqAtual = () => { const c = cenaDe(st.cena); return c ? c.faixas[st.faixa].arq : ''; };
 const posAtual = () => (atual ? atual.el.currentTime || 0 : paradas.get(arqAtual()) || 0);
-const pacote = (pos) => ({ cena: st.cena, faixa: st.faixa, ambs: st.ambs, vol: st.vol, volAmb: st.volAmb, sil: st.sil, pos: pos == null ? posAtual() : pos });
+const pacote = (pos) => ({ cena: st.cena, faixa: st.faixa, ambs: st.ambs, vol: st.vol, volAmb: st.volAmb, volEf: st.volEf, sil: st.sil, abaf: st.abaf, suss: st.suss, pos: pos == null ? posAtual() : pos });
 function mudou(pos) { aplicar(pos); Voz.mandarTrilha(pacote(pos)); avisar(); }
 let tVol = 0;
 function mudouLeve() { if (tVol) return; tVol = setTimeout(() => { tVol = 0; Voz.mandarTrilha(pacote()); }, 90); }
@@ -302,15 +442,17 @@ function receber(d) {
   st = {
     cena: c ? c.id : null, faixa: c ? Math.abs(Math.floor(num(d.faixa, 0))) % c.faixas.length : 0,
     ambs: Array.isArray(d.ambs) ? AMBIENTES.map((a) => a.id).filter((a) => d.ambs.includes(a)) : [],
-    vol: lim(num(d.vol, 60), 0, 100), volAmb: lim(num(d.volAmb, 60), 0, 100), sil: !!d.sil,
+    vol: lim(num(d.vol, 60), 0, 100), volAmb: lim(num(d.volAmb, 60), 0, 100), volEf: lim(num(d.volEf, 70), 0, 100), sil: !!d.sil, abaf: !!d.abaf, suss: d.suss !== false,
   };
-  aplicar(Math.max(0, num(d.pos, 0)));
+  aplicar(Math.max(0, num(d.pos, 0))); aplicarAbafado(); verSus(); setTimeout(aquecer, 4000);
   avisar();
 }
 function encerrar() {
   const tocava = st.cena || st.ambs.length;
   st = vazio(); paradas.clear(); erro = ''; emPausa = false;
   if (tocava && ac) aplicar(0);
+  abafEu = false; abafPeers.clear(); alvo = 'todos'; dir = 'normal'; recado = ''; clearTimeout(tSus); tSus = 0; calarEfeitos();
+  if (estaAbaf) aplicarAbafado();
   avisar();
 }
 const guardarPos = () => { if (atual) { const c = cenaDe(atual.cena); paradas.set(c.faixas[atual.faixa].arq, atual.el.currentTime || 0); } };
@@ -356,17 +498,48 @@ export const Trilha = {
   volume(v) { if (!Voz.souMestre) return; st.vol = lim(v, 0, 100); gravar('qsmp.trilha.vol', st.vol); aplicarVol(); mudouLeve(); avisar(); },
   volumeAmb(v) { if (!Voz.souMestre) return; st.volAmb = lim(v, 0, 100); gravar('qsmp.trilha.volAmb', st.volAmb); aplicarVol(); mudouLeve(); avisar(); },
 
+  // ----- efeitos -----
+  efeitos: EFEITOS, direcoes: DIRECOES,
+  get alvo() { return alvoVale() ? alvo : ''; }, get dir() { return dir; }, get recado() { return recado; },
+  get jogadores() { return jogadores(); },
+  mirar(id) { alvo = id; recado = ''; avisar(); }, apontar(id) { dir = id; avisar(); },
+  aquecer() { if (Voz.souMestre) aquecer(); },
+  efeito(id) {
+    const e = EFEITOS.find((x) => x.id === id); if (!Voz.souMestre || !e) return;
+    if (!alvoVale()) { dizer('essa pessoa saiu. escolha quem ouve'); return; }
+    const v = Math.floor(Math.random() * e.sons.length), d = { tipo: 'som', id, v, dir };
+    if (alvo !== 'eu') Voz.mandarEfeito(d, alvo === 'todos' ? null : alvo);
+    if (alvo === 'todos' || alvo === 'eu') efeitoRecebido(d, true);
+    dizer(e.nome.toLowerCase() + ': ' + nomeAlvo());
+  },
+  get abafado() { return st.abaf || (alvo === 'eu' ? abafEu : alvoVale() && abafPeers.has(alvo)); },
+  abafar() {
+    if (!Voz.souMestre) return;
+    if (!alvoVale()) { dizer('essa pessoa saiu. escolha quem ouve'); return; }
+    if (st.abaf || alvo === 'todos') { st.abaf = !st.abaf; Voz.mandarTrilha(pacote()); dizer(st.abaf ? 'som abafado: todos' : 'som normal: todos'); }
+    else if (alvo === 'eu') { abafEu = !abafEu; dizer(abafEu ? 'som abafado: só você' : 'som normal: só você'); }
+    else { const on = !abafPeers.has(alvo); if (on) abafPeers.add(alvo); else abafPeers.delete(alvo); Voz.mandarEfeito({ tipo: 'abafar', on }, alvo); dizer((on ? 'som abafado: ' : 'som normal: ') + nomeAlvo()); }
+    aplicarAbafado();
+  },
+  volumeEf(v) { if (!Voz.souMestre) return; st.volEf = lim(v, 0, 100); gravar('qsmp.trilha.volEf', st.volEf); if (ac) aplicarVol(); mudouLeve(); avisar(); },
+  sussurros() { if (!Voz.souMestre) return; st.suss = !st.suss; Voz.mandarTrilha(pacote()); avisar(); },
+  // fração da sanidade do meu personagem (0 a 1), ou null sem ficha
+  sanidade(f) { if (f === fracSan) return; fracSan = f; verSus(); },
+  // alguém rolou um d20; r = 20 ou 1 quando o dado que valeu foi esse
+  dado(r) { if (!Voz.on) return; const d = { tipo: 'dado', r: r === 20 || r === 1 ? r : 0 }; Voz.mandarEfeito(d); efeitoRecebido(d, false); },
+
   // durante uma tela de pausa a trilha some aos poucos e volta sozinha depois
   pausa(on) { emPausa = !!on; aplicarVol(TROCA); },
 
   // para testes: o que está soando de verdade neste PC
-  medir() { if (ac && !medidor) { medidor = ac.createAnalyser(); medidor.fftSize = 32768; barr.connect(medidor); } let db = null; if (medidor) { const b = new Float32Array(32768); medidor.getFloatTimeDomainData(b); let s = 0; for (const v of b) s += v * v; db = Math.round(10 * Math.log10(s / b.length + 1e-12)); } return { db, ctx: ac && ac.state, cena: atual && atual.cena, faixa: atual && atual.faixa, saindo: atual ? atual.antes.length : 0, tempo: posAtual(), ambs: [...ambs.keys()], mus: bMus && bMus.gain.value, amb: bAmb && bAmb.gain.value, vol: gVol && gVol.gain.value, duck: gDuck && gDuck.gain.value, sil: gSil && gSil.gain.value, corte: fSil && Math.round(fSil.frequency.value), ganho: atual && atual.g.gain.value }; },
+  medir() { if (ac && !medidor) { medidor = ac.createAnalyser(); medidor.fftSize = 32768; barr.connect(medidor); } let db = null; if (medidor) { const b = new Float32Array(32768); medidor.getFloatTimeDomainData(b); let s = 0; for (const v of b) s += v * v; db = Math.round(10 * Math.log10(s / b.length + 1e-12)); } return { db, ctx: ac && ac.state, cena: atual && atual.cena, faixa: atual && atual.faixa, saindo: atual ? atual.antes.length : 0, tempo: posAtual(), ambs: [...ambs.keys()], mus: bMus && bMus.gain.value, amb: bAmb && bAmb.gain.value, vol: gVol && gVol.gain.value, duck: gDuck && gDuck.gain.value, sil: gSil && gSil.gain.value, corte: fSil && Math.round(fSil.frequency.value), abaf: fAbaf && Math.round(fAbaf.frequency.value), hold: gHold && gHold.gain.value, efs: soando.size, prontos: pedacos.size, susLigado: !!tSus, ganho: atual && atual.g.gain.value }; },
 };
 const posDaVez = () => { const c = cenaDe(st.cena); return c ? paradas.get(arqAtual()) || c.faixas[st.faixa].ini || 0 : 0; };
 
 Voz.ligarTrilha({
   receber,
-  atual: () => (st.cena || st.ambs.length ? pacote() : null),
+  atual: pacote,
+  efeito: efeitoRecebido,
   audio(a) { surdo = a.surdo; geral = a.geral; if (saida !== a.saida) { saida = a.saida; aplicarSaida(); } aplicarVol(); },
 });
 

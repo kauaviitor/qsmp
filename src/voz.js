@@ -10,7 +10,7 @@ const base = new URL('../vendor/noise/', import.meta.url).href;
 
 let room = null, info = null, fimAcao = null, listener = null, fimFn = null, cmdAcao = null, cmdFn = null;
 let pausaAcao = null, pausaFn = null, pausaAtual = null;
-let trilhaAcao = null, trilha = null;   // trilha = ligação com src/trilha.js
+let trilhaAcao = null, efeitoAcao = null, trilha = null;   // trilha = ligação com src/trilha.js
 let cam = null, tela = null;
 const pessoas = new Map();   // peerId -> { nome, papel, mic, cam, tela, falando, audio, camStream, telaStream, an }
 let euInfo = { nome: '', papel: '' }, euExtra = null;
@@ -191,15 +191,42 @@ function volPessoa(p) {
   const v = cfg.vols[p.nome];
   return Math.min(1, (cfg.outVol / 100) * ((v == null ? 100 : v) / 100));
 }
+// voz abafada (desmaio, explosão): a fala passa por um filtro, como debaixo d'água,
+// e o som normal some por baixo enquanto isso
+let abafado = false, seco = 1, tSeco = 0;
+function molhar(p) {
+  if (!p.audio || !p.audio.srcObject) return;
+  try {
+    if (abafado && !p.ab) {
+      const a = ctx(), src = a.createMediaStreamSource(p.audio.srcObject), f = a.createBiquadFilter(), g = a.createGain();
+      f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 0.6; g.gain.value = 0;
+      src.connect(f); f.connect(g); g.connect(a.destination); p.ab = { src, g };
+    }
+    if (p.ab) p.ab.g.gain.setTargetAtTime(abafado && !deaf ? volPessoa(p) * 1.3 : 0, ctx().currentTime, abafado ? 0.3 : 0.8);
+  } catch (e) {}
+}
+function secar(p) { if (p.ab) { try { p.ab.src.disconnect(); p.ab.g.disconnect(); } catch (e) {} p.ab = null; } }
+function abafarVozes(on) {
+  if (on === abafado) return;
+  abafado = on;
+  if (on && ctx().setSinkId) ctx().setSinkId(cfg.output && cfg.output !== 'default' ? cfg.output : '').catch(() => {});
+  for (const p of pessoas.values()) molhar(p);
+  clearInterval(tSeco);
+  tSeco = setInterval(() => {
+    seco = Math.max(0, Math.min(1, seco + (abafado ? -0.06 : 0.02)));
+    for (const p of pessoas.values()) if (p.audio) p.audio.volume = volPessoa(p) * seco;
+    if (seco === 0 || seco === 1) { clearInterval(tSeco); if (seco === 1) setTimeout(() => { if (!abafado) for (const p of pessoas.values()) secar(p); }, 2500); }
+  }, 50);
+}
 function tocar(p) {
   if (!p.audio) { p.audio = new Audio(); p.audio.autoplay = true; aplicarSaida(p.audio); }
-  p.audio.muted = deaf; p.audio.volume = volPessoa(p);
+  p.audio.muted = deaf; p.audio.volume = volPessoa(p) * seco; molhar(p);
 }
 function avisarTrilha() { if (trilha) trilha.audio({ surdo: deaf, geral: Math.min(1, cfg.outVol / 100), saida: cfg.output }); }
 function atualizarSaidas() {
   avisarTrilha();
   for (const p of pessoas.values()) {
-    if (p.audio) { p.audio.muted = deaf; p.audio.volume = volPessoa(p); }
+    if (p.audio) { p.audio.muted = deaf; p.audio.volume = volPessoa(p) * seco; molhar(p); }
     if (p.telaAudio) { p.telaAudio.muted = deaf; p.telaAudio.volume = Math.min(1, cfg.outVol / 100); }
   }
 }
@@ -275,6 +302,9 @@ export const Voz = {
   // trilha sonora: o mestre manda o estado, cada PC toca o próprio som
   ligarTrilha(t) { trilha = t; avisarTrilha(); },
   mandarTrilha(d) { if (trilhaAcao && euInfo.papel === 'MESTRE') trilhaAcao.send(d); },
+  // efeitos: o mestre solta um som para todos ou para uma pessoa; o dado vale para qualquer um
+  mandarEfeito(d, peerId) { if (efeitoAcao && (euInfo.papel === 'MESTRE' || d.tipo === 'dado')) efeitoAcao.send(d, peerId ? { target: peerId } : {}); },
+  abafar(on) { abafarVozes(!!on); },
   get souMestre() { return !!room && euInfo.papel === 'MESTRE'; },
   get alguemFala() { if (!room) return false; if (gateAberto && micOn) return true; for (const p of pessoas.values()) if (p.falando) return true; return false; },
   // durante a pausa o som da tela compartilhada fica mudo
@@ -332,6 +362,8 @@ export const Voz = {
       if (!p || !p.papel) { trilhaEspera.set(peerId, d); return; }
       if (p.papel === 'MESTRE' && trilha) trilha.receber(d);
     });
+    efeitoAcao = room.makeAction('efeito');
+    efeitoAcao.onMessage((d, { peerId }) => { const p = pessoas.get(peerId); if (d && p && p.papel && trilha) trilha.efeito(d, p.papel === 'MESTRE' && euInfo.papel !== 'MESTRE'); });
     room.onPeerJoin(({ peerId }) => {
       pessoas.set(peerId, pessoas.get(peerId) || { nome: '...', papel: '', mic: true, cam: false, tela: false, falando: false });
       estado.send(meuEstado(), { target: peerId });
@@ -343,6 +375,7 @@ export const Voz = {
     room.onPeerLeave(({ peerId }) => {
       const p = pessoas.get(peerId);
       if (p && p.papel === 'MESTRE') setTimeout(acabou, 0);
+      if (p) secar(p);
       if (p && p.audio) { p.audio.pause(); p.audio.srcObject = null; }
       if (p && p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; }
       pessoas.delete(peerId);
@@ -354,7 +387,7 @@ export const Voz = {
       if (!d.cam) p.camStream = null;
       if (!d.tela) p.telaStream = null;
       pessoas.set(peerId, p);
-      if (p.audio) p.audio.volume = volPessoa(p);
+      if (p.audio) p.audio.volume = volPessoa(p) * seco;
       const te = trilhaEspera.get(peerId);
       if (te && p.papel) { trilhaEspera.delete(peerId); if (p.papel === 'MESTRE' && euInfo.papel !== 'MESTRE' && trilha) trilha.receber(te); }
       notify();
@@ -366,7 +399,7 @@ export const Voz = {
       else if (tipo === 'tela') {
         p.telaStream = stream;
         if (stream.getAudioTracks().length) { p.telaAudio = p.telaAudio || new Audio(); p.telaAudio.autoplay = true; aplicarSaida(p.telaAudio); p.telaAudio.srcObject = stream; p.telaAudio.muted = deaf; }
-      } else { tocar(p); p.audio.srcObject = stream; p.an = analisador(stream); }
+      } else { secar(p); tocar(p); p.audio.srcObject = stream; p.an = analisador(stream); molhar(p); }
       pessoas.set(peerId, p);
       notify();
     });
@@ -381,8 +414,9 @@ export const Voz = {
     clearTimeout(tickFala); clearInterval(tickQual);
     if (euInfo.papel === 'MESTRE' && fimAcao) { try { await fimAcao.send({ fim: true }); } catch (e) {} }
     const r = room; room = null; info = null; fimAcao = null; cmdAcao = null; pausaAcao = null; pausaAtual = null; if (pausaFn) pausaFn(null);
-    trilhaAcao = null; trilhaEspera.clear(); if (trilha) trilha.receber(null);
-    for (const p of pessoas.values()) { if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }
+    trilhaAcao = null; efeitoAcao = null; trilhaEspera.clear(); if (trilha) trilha.receber(null);
+    abafado = false; seco = 1; clearInterval(tSeco);
+    for (const p of pessoas.values()) { secar(p); if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }
     pessoas.clear();
     if (cam) { cam.getTracks().forEach((t) => t.stop()); cam = null; }
     if (tela) { tela.getTracks().forEach((t) => t.stop()); tela = null; }
