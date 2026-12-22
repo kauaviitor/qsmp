@@ -18,6 +18,33 @@
 <body>
   <div id="root"></div>
   <noscript>O QSMP precisa de JavaScript ligado.</noscript>
-  <script type="module" src="./src/main.js"></script>
+  <script type="module">
+    // O navegador guarda os arquivos por 10 minutos. Aqui ele confere se mudaram antes de abrir,
+    // e avisa quem está com a página aberta quando sai uma versão nova. Arquivo novo em src/ entra na lista.
+    const arqs = ['./', 'src/main.js', 'src/dc-lite.js', 'src/rede.js', 'src/voz.js', 'src/trilha.js', 'src/recorte.js', 'src/telas/Main.dc.html'];
+    const selo = (r) => (r.ok && (r.headers.get('etag') || r.headers.get('last-modified'))) || '';
+    const ver = (metodo) => Promise.all(arqs.map((a) => fetch(a, { method: metodo, cache: 'no-cache' }).then(async (r) => { if (metodo === 'GET') await r.arrayBuffer(); return selo(r); }).catch(() => '')));
+    const inicio = ver('GET');
+    await Promise.race([inicio, new Promise((r) => setTimeout(r, 5000))]);
+    await import('./src/main.js');
+
+    const base = await inicio;
+    let ultima = Date.now(), avisou = false;
+    const conferir = async () => {
+      if (avisou || Date.now() - ultima < 60000) return;
+      ultima = Date.now();
+      const agora = await ver('HEAD');
+      if (avisou || !agora.some((s, i) => s && base[i] && s !== base[i])) return;
+      avisou = true;
+      const b = document.createElement('button');
+      b.id = 'versao-nova'; b.type = 'button'; b.textContent = 'Saiu uma versão nova do site. Recarregar';
+      b.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:60;min-height:36px;padding:0 14px;border:1px solid #3A3A3A;border-radius:999px;background:#161616;color:#EDEDED;font:500 12.5px system-ui,sans-serif;cursor:pointer';
+      b.onclick = () => location.reload();
+      document.body.appendChild(b);
+    };
+    setInterval(conferir, 120000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
+    window.QSMP_CONFERIR = () => { ultima = 0; return conferir(); };
+  </script>
 </body>
 </html>
