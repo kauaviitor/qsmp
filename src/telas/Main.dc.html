@@ -1809,7 +1809,7 @@ Lembrar de mim por 30 dias
 <sc-if value="{{livroInicio}}" hint-placeholder-val="{{ true }}">
 <div class="lv-hud">
 <button onClick="{{abrirTrilha}}" class="lv-item" title="Trilha sonora: cenas, ambientes e volume para todos" style="animation-delay: .25s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 23V7l13-3v16"></path><circle cx="9" cy="23" r="3"></circle><circle cx="22" cy="20" r="3"></circle><path d="M12 11l13-3"></path></svg><span class="lv-rot">Trilha sonora</span></button>
-<button onClick="{{abrirSound}}" class="lv-item" title="Soundboard: efeitos, som abafado e sussurros" style="animation-delay: .35s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="22" height="20" rx="4"></rect><path d="M8 22.5h16"></path><rect x="9.5" y="10" width="13" height="9" rx="2"></rect></svg><span class="lv-rot">soundboard</span></button>
+<button onClick="{{abrirSound}}" class="lv-item" title="Soundboard: som abafado e sussurros" style="animation-delay: .35s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="22" height="20" rx="4"></rect><path d="M8 22.5h16"></path><rect x="9.5" y="10" width="13" height="9" rx="2"></rect></svg><span class="lv-rot">soundboard</span></button>
 <button onClick="{{abrirTela}}" class="lv-item" title="Tela: pausas que cobrem a tela de todos" style="animation-delay: .45s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="24" height="16" rx="3"></rect><path d="M12 4.5l4 4.5 4-4.5M11 28h10"></path></svg><span class="lv-rot">tela</span></button>
 </div>
 </sc-if>
@@ -1829,16 +1829,18 @@ Lembrar de mim por 30 dias
 <button onClick="{{livroVoltar}}" class="pz-volta">← o livro</button>
 <p class="pz-sec">quem ouve</p>
 <div class="tr-chips"><sc-for list="{{trAlvos}}" as="x" hint-placeholder-count="3"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" class="{{x.cls}}">{{x.nome}}</button></sc-for></div>
+<sc-if value="{{trTemEf}}" hint-placeholder-val="{{ false }}">
 <p class="pz-sec">de onde vem</p>
 <div class="tr-chips"><sc-for list="{{trDirs}}" as="x" hint-placeholder-count="5"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" class="{{x.cls}}">{{x.nome}}</button></sc-for></div>
 <p class="pz-sec">efeitos</p>
 <div class="tr-ambs" style="grid-template-columns: repeat(3, minmax(0, 1fr))"><sc-for list="{{trEfs}}" as="x" hint-placeholder-count="6"><button onClick="{{x.ativar}}" class="tr-amb tr-ef"><svg class="tr-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg>{{x.nome}}</button></sc-for></div>
+<p class="pz-dica">A direção funciona melhor com fone de ouvido.</p>
+</sc-if>
 <p class="tr-tocando" role="status">{{trRecado}}</p>
 <button onClick="{{trAbafar}}" aria-pressed="{{trAbafP}}" class="{{trAbafCls}}"><svg class="tr-ic" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path></svg>{{trAbafTxt}}</button>
-<div class="tr-linha"><label for="tr-volef">Volume dos efeitos, para todos</label><span>{{trVolEf}}%</span></div>
+<div class="tr-linha"><label for="tr-volef">Volume dos sussurros e do dado, para todos</label><span>{{trVolEf}}%</span></div>
 <input id="tr-volef" type="range" min="0" max="100" value="{{trVolEf}}" onChange="{{trSetVolEf}}" class="rng">
 <div class="tr-linha" style="align-items: center; gap: 12px"><span id="tr-sus-t">Sussurros para quem está com 30% da sanidade ou menos</span><button onClick="{{trSus}}" role="switch" aria-checked="{{trSusP}}" aria-labelledby="tr-sus-t" style="{{trSusTrack}}"><span style="{{trSusKnob}}"></span></button></div>
-<p class="pz-dica">A direção funciona melhor com fone de ouvido.</p>
 </div>
 </sc-if>
 <sc-if value="{{livroTrilha}}" hint-placeholder-val="{{ false }}">
@@ -2861,7 +2863,7 @@ class Component extends DCLogic {
     return {
       trAlvos: (T.alvo ? [] : [{ id: '', nome: 'escolha quem ouve' }]).concat([{ id: 'todos', nome: 'Todos' }], T.jogadores, [{ id: 'eu', nome: 'Só eu (testar)' }]).map((x) => chip(x, T.alvo, (v) => T.mirar(v))),
       trDirs: T.direcoes.map((x) => chip(x, T.dir, (v) => T.apontar(v))),
-      trEfs: T.efeitos.map((x) => ({ id: x.id, nome: x.nome, ic: IC[x.id], ativar: () => T.efeito(x.id) })),
+      trTemEf: T.efeitos.length > 0, trEfs: T.efeitos.map((x) => ({ id: x.id, nome: x.nome, ic: IC[x.id], ativar: () => T.efeito(x.id) })),
       trRecado: T.recado, trVolEf: Math.round(e.volEf), trSetVolEf: (ev) => T.volumeEf(+ev.target.value),
       trAbafar: () => T.abafar(), trAbafP: abaf ? 'true' : 'false', trAbafCls: 'tr-sil' + (abaf ? ' on' : ''),
       trAbafTxt: (abaf ? 'Voltar ao normal: ' : 'Abafar o som: ') + abafQuem,
