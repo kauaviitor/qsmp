@@ -56,10 +56,54 @@ function fechar() {
   if (!quadro) return;
   const q = quadro; quadro = null; ouvinte = null; P.ponte = null;
   q.style.opacity = 0; q.style.pointerEvents = 'none'; window.focus();
-  setTimeout(() => { q.remove(); if (espera.length && !quadro) mostrarAqui(espera.shift()); }, 460);
+  setTimeout(() => { q.remove(); if (espera.length && !quadro) mostrarAqui(espera.shift()); else conferirTodas(); }, 460);
   avisar();
 }
 const base = (modo, codigo) => ({ modo, codigo, fechar, aoMudar: (f) => { ouvinte = f; } });
+
+// ---------- lanternas ----------
+// O mestre guarda na campanha quem tem o quê: lanternas = { bat: { liga, min }, de: { email: { lan, uv, rc } } }.
+// lan e uv são a hora da entrega (0 = não tem) e rc a hora da última recarga; a carga que sobra fica com o jogador.
+const TIPOS = ['lan', 'uv'], NOME = { lan: 'lanterna', uv: 'lanterna ultravioleta' };
+const lerLocal = (k) => { try { return JSON.parse(localStorage.getItem(k + eu()) || '{}') || {}; } catch (e) { return {}; } };
+const gravarLocal = (k, v) => { try { localStorage.setItem(k + eu(), JSON.stringify(v)); } catch (e) {} };
+const MEU = 'qsmp.lanternas.', CARGAS = 'qsmp.lanternasCarga.';
+const bateriaDe = (c) => { const b = (c && c.lanternas && c.lanternas.bat) || {}, n = +b.min; return { liga: !!b.liga, min: n >= 1 && n <= 120 ? n : 5 }; };
+const linhaDe = (c, email) => { const l = c && c.lanternas && c.lanternas.de && c.lanternas.de[email]; return l && typeof l === 'object' ? l : {}; };
+const naFicha = (codigo, email) => !!(P.temLanterna && P.temLanterna(codigo, email));
+// (jogador) o que eu carrego nesta campanha
+function minhaPosse(codigo) {
+  const c = Rede.campanhaDeOutro(codigo), l = linhaDe(c, eu()), b = bateriaDe(c), m = lerLocal(MEU)[codigo] || {}, carga = {};
+  TIPOS.forEach((t) => { const v = m.carga && m.carga[t]; carga[t] = m.rc && m.rc[t] === ((l.rc && l.rc[t]) || 0) && typeof v === 'number' ? Math.min(1, Math.max(0, v)) : 1; });
+  return { lan: !!l.lan || naFicha(codigo, eu()), uv: !!l.uv, bateria: b.liga ? b.min : 0, carga };
+}
+function mudarMeu(codigo, fn) { const o = lerLocal(MEU), m = o[codigo] = Object.assign({ visto: {}, carga: {}, rc: {} }, o[codigo]); fn(m); gravarLocal(MEU, o); }
+const gastei = (codigo) => (t, v) => {
+  const l = linhaDe(Rede.campanhaDeOutro(codigo), eu());
+  mudarMeu(codigo, (m) => { m.carga[t] = v; m.rc[t] = (l.rc && l.rc[t]) || 0; });
+  if (Math.round(v * 100) % 5 === 0) contarCarga(codigo, t, v);
+};
+const contarCarga = (codigo, t, v) => Rede.pistaAoMestre(codigo, { t: 'carga', l: t, v });
+const verLanternas = (codigo) => TIPOS.forEach((t) => { const h = linhaDe(Rede.campanhaDeOutro(codigo), eu())[t] || 0; mudarMeu(codigo, (m) => { m.visto[t] = h; }); });
+// chegou lanterna nova? Mostra na tela. Com uma pista aberta, espera a pessoa guardar a pista
+function conferirLanternas(codigo) {
+  const c = eu() && Rede.campanhaDeOutro(codigo); if (!c || quadro) return;
+  const l = linhaDe(c, eu()), m = lerLocal(MEU)[codigo] || {}, visto = m.visto || {};
+  const novas = TIPOS.filter((t) => l[t] && visto[t] !== l[t]), foi = TIPOS.filter((t) => !l[t] && visto[t]);
+  if (!novas.length && !foi.length) return;
+  verLanternas(codigo);
+  foi.filter((t) => t !== 'lan' || !naFicha(codigo, eu())).forEach((t) => avisoMestre('O mestre pegou a ' + NOME[t] + ' de volta'));
+  if (novas.length) abrir(Object.assign(base('item', codigo), { itens: novas }));
+}
+const conferirTodas = () => { if (!quadro && !espera.length) Rede.codigosQueJogo().forEach(conferirLanternas); };
+// (mestre)
+const mudarLanternas = (codigo, fn) => { Rede.mudarCampanha(codigo, (c) => { const l = copia(c.lanternas || {}); l.bat = bateriaDe(c); l.de = l.de || {}; fn(l); return Object.assign(c, { lanternas: l }); }); mudou(); };
+const guardarCarga = (codigo, email, t, v) => { const o = lerLocal(CARGAS), k = codigo + '|' + email; o[k] = Object.assign({}, o[k], { [t]: v }); gravarLocal(CARGAS, o); };
+const recarregar = (l, codigo, email, t) => { const m = l.de[email] = Object.assign({}, l.de[email]); m.rc = Object.assign({}, m.rc, { [t]: Date.now() }); guardarCarga(codigo, email, t, 1); return m; };
+function temDe(codigo, email) {
+  const l = linhaDe(camp(codigo), email), g = lerLocal(CARGAS)[codigo + '|' + email] || {}, f = !l.lan && naFicha(codigo, email);
+  return { lan: !!l.lan || f, uv: !!l.uv, ficha: f, carga: { lan: g.lan == null ? 1 : g.lan, uv: g.uv == null ? 1 : g.uv } };
+}
 
 // ---------- mestre ----------
 const camp = (codigo) => (Rede.campanha ? Rede.campanha(codigo) : null);
@@ -132,7 +176,7 @@ async function fiz(codigo, id, oque, some) {
 const minhaSanidade = (codigo) => () => (P.sanidade ? P.sanidade(codigo, eu()) : null);
 function mostrarAqui({ codigo, p }) {
   if (quadro) { espera.push({ codigo, p }); return; }
-  abrir(Object.assign(base('jogador', codigo), { pista: p, sanidade: minhaSanidade(codigo), viu: () => emFila(() => fiz(codigo, p.id, 'viu')), fez: (id, o, some) => emFila(() => fiz(codigo, id, o, some)) }));
+  abrir(Object.assign(base('jogador', codigo), { pista: p, sanidade: minhaSanidade(codigo), lanternas: () => minhaPosse(codigo), gastou: gastei(codigo), viLanternas: () => verLanternas(codigo), viu: () => emFila(() => fiz(codigo, p.id, 'viu')), fez: (id, o, some) => emFila(() => fiz(codigo, id, o, some)) }));
 }
 function avisoGuardada(n, codigo) {
   let b = document.getElementById('pista-nova'); if (b) b.remove();
@@ -145,7 +189,10 @@ function avisoGuardada(n, codigo) {
 const P = {
   ponte: null,
   sanidade: null, // o site coloca aqui a conta da sanidade: (codigo, email) => de 0 a 1, ou null sem ficha
-  attach(f) { avisar = f; contar(); },
+  temLanterna: null, // e aqui se a ficha tem a Lanterna Tática: (codigo, email) => sim ou não
+  attach(f) { avisar = f; contar(); setTimeout(conferirTodas, 2500); },
+  // (jogador) a campanha mudou no computador do mestre
+  campanhaChegou(codigo) { mudou(); conferirLanternas(codigo); },
   quantas: (codigo) => contagem[codigo] || 0,
   contar,
 
@@ -155,7 +202,11 @@ const P = {
       listar: async () => (await todas('minhas')).filter((x) => x.chave.startsWith(eu() + '|' + codigo + '|')).map((x) => copia(Object.assign({}, x.p, { envio: x.envio || {}, feitos: x.feitos || {} }))),
       guardar: async (p) => { const q = copia(p); delete q.envio; delete q.feitos; const k = chave(codigo, q.id), r = await uma('minhas', k); await por('minhas', { chave: k, codigo, id: q.id, p: q, envio: (r && r.envio) || {}, feitos: (r && r.feitos) || {} }); },
       apagar: (id) => tirar('minhas', chave(codigo, id)),
-      quem: () => membros(codigo).map((m) => ({ email: m.email, nome: m.nome || m.jogador || 'Jogador', jogador: m.jogador || '', online: Rede.jogadorOnline(codigo, m.email), san: P.sanidade ? P.sanidade(codigo, m.email) : null })),
+      quem: () => membros(codigo).map((m) => ({ email: m.email, nome: m.nome || m.jogador || 'Jogador', jogador: m.jogador || '', online: Rede.jogadorOnline(codigo, m.email), san: P.sanidade ? P.sanidade(codigo, m.email) : null, tem: temDe(codigo, m.email) })),
+      bateria: () => bateriaDe(camp(codigo)),
+      mudarBateria: (o) => mudarLanternas(codigo, (l) => { Object.assign(l.bat, o); }),
+      lanterna: (email, t, tem) => mudarLanternas(codigo, (l) => { recarregar(l, codigo, email, t)[t] = tem ? Date.now() : 0; }),
+      recarregar: (email, t) => mudarLanternas(codigo, (l) => { recarregar(l, codigo, email, t); }),
       mostrar: (id, emails) => emFila(() => entregar(codigo, id, emails)),
       recolher: (id) => emFila(() => recolher(codigo, id)),
     }));
@@ -163,6 +214,7 @@ const P = {
   abrirEncontradas(codigo) {
     abrir(Object.assign(base('encontradas', codigo), {
       listar: async () => (await todas('encontradas')).filter((x) => x.chave.startsWith(eu() + '|' + codigo + '|') && !x.sumiu).map((x) => copia(Object.assign({}, x.p, { quando: x.em, feitos: x.feitos || {} }))),
+      lanternas: () => minhaPosse(codigo), gastou: gastei(codigo), viLanternas: () => verLanternas(codigo),
       sanidade: minhaSanidade(codigo), viu: (id) => emFila(() => fiz(codigo, id, 'viu')), fez: (id, o, some) => emFila(() => fiz(codigo, id, o, some)),
     }));
   },
@@ -172,6 +224,7 @@ const P = {
     if (!d || typeof d !== 'object') return;
     try {
       if (de.souMestre) {
+        if (d.t === 'carga') { if (TIPOS.includes(d.l) && d.v >= 0 && d.v <= 1 && membros(codigo).some((m) => m.email === de.email)) { guardarCarga(codigo, de.email, d.l, +d.v); mudou(); } return; }
         if (d.t !== 'estado' || typeof d.id !== 'string' || !de.email || !membros(codigo).some((m) => m.email === de.email)) return;
         if (d.e === 'recebeu' || d.e === 'viu') await emFila(() => marcar(codigo, d.id, de.email, d.e));
         else if (Object.hasOwn(FEZ, d.e)) await emFila(() => anotar(codigo, d.id, de.email, d.e));
@@ -194,6 +247,7 @@ const P = {
   },
   // (jogador) o mestre entrou no site: conto o que fiz enquanto ele estava fora
   async mestreVoltou(codigo) {
+    const q = minhaPosse(codigo); if (q.bateria) TIPOS.forEach((t) => q[t] && contarCarga(codigo, t, q.carga[t]));
     try { for (const x of await todas('encontradas')) if (x.chave.startsWith(eu() + '|' + codigo + '|')) for (const o of Object.keys(x.feitos || {})) Rede.pistaAoMestre(codigo, { t: 'estado', id: x.p.id, e: o }); } catch (e) { console.error(e); }
   },
   // (mestre) um jogador entrou no site: entrega o que ficou esperando por ele

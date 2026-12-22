@@ -94,7 +94,7 @@ function abrirSala(codigo, host, dono, campId) {
     const souMembro = (d.camp.membros || []).some((m) => m.email === eu());
     const tenhoPendente = pendentes().some((p) => p.codigo === codigo);
     const recente = Date.now() - (recentes.get(codigo) || 0) < 10000;
-    if (souMembro || b || tenhoPendente) guardarDeOutro(d.dono, d.camp);
+    if (souMembro || b || tenhoPendente) { guardarDeOutro(d.dono, d.camp); if (souMembro && window.QSMP_PISTAS) window.QSMP_PISTAS.campanhaChegou(codigo); }
     else if (!recente) { esquecerDeOutro(d.dono, d.camp.id); sincronizar(); }
   });
   op.onMessage((d) => {
@@ -276,6 +276,11 @@ export const Rede = {
 
   eu,
   campanha(codigo) { return minhasCamps().find((c) => c.codigo === codigo) || null; },
+  // (mestre) muda uma campanha minha: os jogadores recebem a versão nova
+  mudarCampanha(codigo, fn) { const c = minhasCamps().find((x) => x.codigo === codigo); if (c && app) app.updCamp(eu(), c.id, fn); },
+  // (jogador) a campanha de outro mestre em que eu estou
+  campanhaDeOutro(codigo) { const x = campsDeOutros().find((y) => y.c.codigo === codigo && (y.c.membros || []).some((m) => m.email === eu())); return x ? x.c : null; },
+  codigosQueJogo() { return campsDeOutros().filter((x) => (x.c.membros || []).some((m) => m.email === eu())).map((x) => x.c.codigo); },
   // (mestre) manda uma pista para um jogador; devolve false se ele não estiver com o site aberto
   pista(codigo, email, dados) {
     const s = salas.get(codigo); if (!s || !s.host) return false;
