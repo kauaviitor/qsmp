@@ -89,9 +89,8 @@ export const VOZES = [
   { id: 'invertida', nome: 'Voz invertida', desc: 'eco de trás pra frente', grupo: 'sobrenatural' },
   { id: 'glitch', nome: 'Glitch', desc: 'picota e trava', grupo: 'sobrenatural' },
   { id: 'radio', nome: 'Rádio', desc: 'abafado, com chiado', grupo: 'objetos' },
-  { id: 'telefone', nome: 'Telefone', desc: 'ligação antiga', grupo: 'objetos' },
+  { id: 'telefone', nome: 'Telefone', desc: 'ligação normal', grupo: 'objetos' },
   { id: 'fita', nome: 'Gravação antiga', desc: 'fita velha oscilando', grupo: 'objetos' },
-  { id: 'altofalante', nome: 'Alto-falante', desc: 'caixa de som de escola', grupo: 'objetos' },
 ];
 
 // monta a voz `id` entre `ent` e `sai`; devolve uma função que desmonta tudo
@@ -186,20 +185,15 @@ export async function montar(a, id, ent, sai) {
       break;
     }
     case 'telefone': {
-      corrente(ent, filtro('highpass', 520, 1), filtro('lowpass', 3300, 1), filtro('peaking', 1400, 1.2, 6), distorcer(2.5), ganho(0.9), sai);
+      // ligação de celular comum: só a faixa de voz do telefone, um pouco comprimida, sem chiado
+      const cp = n(a.createDynamicsCompressor()); cp.threshold.value = -30; cp.ratio.value = 6; cp.attack.value = 0.003; cp.release.value = 0.15;
+      corrente(ent, filtro('highpass', 320, 0.8), filtro('highpass', 320, 0.8), filtro('lowpass', 3400, 0.8), filtro('lowpass', 3400, 0.8), filtro('peaking', 1800, 0.9, 3), cp, ganho(1.1), sai);
       break;
     }
     case 'fita': {
       const d = n(a.createDelay(0.1)); d.delayTime.value = 0.012; lfo(0.9, 0.0035, d.delayTime); lfo(5.3, 0.0008, d.delayTime);
       corrente(ent, filtro('highpass', 160, 0.7), filtro('lowpass', 4200, 0.7), d, distorcer(1.5), ganho(0.9), sai);
       corrente(ruido(), filtro('highpass', 2500, 0.7), ganho(0.02), sai);
-      break;
-    }
-    case 'altofalante': {
-      const c = corrente(ent, filtro('highpass', 620, 0.9), filtro('lowpass', 4200, 0.9), distorcer(3.5), ganho(0.75));
-      c.connect(sai);
-      corrente(c, eco(0.14, 0.25), ganho(0.25), sai);
-      corrente(c, reverb(2.6, 1.8), ganho(0.45), sai);
       break;
     }
     default:
