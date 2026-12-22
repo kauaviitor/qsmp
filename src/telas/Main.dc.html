@@ -270,6 +270,13 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .tr-mb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:42px;padding:0;border:0;border-radius:9px;background:transparent;color:#B0B0B0;font:inherit;font-size:8.5px;letter-spacing:-.01em;cursor:pointer;transition:background .15s ease,color .15s ease}
 .tr-mb:hover{background:#242424;color:#FFFFFF}
 .tr-mb.on{background:#E6E6E6;color:#0A0A0A}.tr-mb.mudo{background:#333333;color:#EDEDED}
+.tr-niv{display:flex;align-items:flex-end;gap:6px;height:40px}
+.tr-niv button{flex:1;height:100%;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:flex-end}
+.tr-niv i{display:block;width:100%;height:14px;border-radius:5px;background:#242424;transition:background .3s ease}
+.tr-niv button:nth-child(2) i{height:25px}.tr-niv button:nth-child(3) i{height:36px}
+.tr-niv button:hover i{background:#4A4A4A}.tr-niv .on i{background:#E6E6E6}.tr-niv button.on:hover i{background:#FFFFFF}
+.tr-niv button:disabled{cursor:default;opacity:.5}.tr-niv button:disabled:hover i{background:#242424}
+.tr-niv.mini{height:26px;gap:4px;padding:0 2px}.tr-niv.mini i{height:8px;border-radius:3px}.tr-niv.mini button:nth-child(2) i{height:15px}.tr-niv.mini button:nth-child(3) i{height:22px}
 .tr-mp{display:flex;align-items:center;gap:6px}
 .tr-mp .tr-ib{width:28px;height:28px;flex:none}.tr-mp .tr-ib.on{background:#EDEDED;border-color:#EDEDED;color:#0A0A0A}
 .tr-mp .rng{flex:1;min-width:0;width:0}
@@ -1815,18 +1822,20 @@ Lembrar de mim por 30 dias
 <sc-if value="{{livroTrilha}}" hint-placeholder-val="{{ false }}">
 <div class="pz-menu" style="gap: 10px">
 <div class="tr-topo"><button onClick="{{livroVoltar}}" class="pz-volta">← o livro</button><button onClick="{{trPip}}" class="tr-ib" aria-label="Virar bolinha flutuante" title="Virar bolinha flutuante"><svg class="tr-ic" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12.5 12h6v4.5h-6z"></path></svg></button></div>
-<div class="tr-linha"><label for="tr-vol">Volume para todos</label><span>{{trVol}}%</span></div>
+<div class="tr-linha"><label for="tr-vol">Volume da música, para todos</label><span>{{trVol}}%</span></div>
 <input id="tr-vol" type="range" min="0" max="100" value="{{trVol}}" onChange="{{trSetVol}}" class="rng">
 <p class="pz-sec">cenas</p>
 <div class="tr-cenas"><sc-for list="{{trCenas}}" as="x" hint-placeholder-count="9"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" class="{{x.cls}}"><svg class="tr-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg><b>{{x.nome}}</b><small>{{x.desc}}</small></button></sc-for></div>
 <button onClick="{{trSilencio}}" disabled="{{trParado}}" aria-pressed="{{trSilOn}}" class="{{trSilCls}}"><svg class="tr-ic" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"></path></svg>{{trSilTxt}}</button>
 <p class="tr-tocando" role="status">{{trTocando}}</p>
 <sc-if value="{{trTemErro}}" hint-placeholder-val="{{ false }}"><p class="tr-erro" role="alert">{{trErro}}</p></sc-if>
-<div class="tr-linha"><label for="tr-int">Intensidade</label><span>{{trIntTxt}}</span></div>
-<input id="tr-int" type="range" min="0" max="100" value="{{trInt}}" onChange="{{trSetInt}}" class="rng">
+<div class="tr-linha"><span>Intensidade</span><span>{{trIntTxt}}</span></div>
+<div class="tr-niv" role="group" aria-label="Intensidade"><sc-for list="{{trNiveis}}" as="x" hint-placeholder-count="3"><button onClick="{{x.ativar}}" disabled="{{trSemCena}}" aria-pressed="{{x.press}}" aria-label="{{x.rot}}" title="{{x.rot}}" class="{{x.cls}}"><i></i></button></sc-for></div>
 <p class="pz-sec">ambiente por cima</p>
+<div class="tr-linha"><label for="tr-volamb">Volume do ambiente, para todos</label><span>{{trVolAmb}}%</span></div>
+<input id="tr-volamb" type="range" min="0" max="100" value="{{trVolAmb}}" onChange="{{trSetVolAmb}}" class="rng">
 <div class="tr-ambs"><sc-for list="{{trAmbs}}" as="x" hint-placeholder-count="4"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" class="{{x.cls}}"><svg class="tr-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg>{{x.nome}}</button></sc-for></div>
-<details class="tr-cred"><summary>créditos das músicas</summary><p>{{trCreditos}}</p><p>Todas de Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), convertidas para M4A. Licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons: By Attribution 4.0</a>.</p></details>
+<details class="tr-cred"><summary>créditos das músicas</summary><p>{{trCreditos}}</p><p>Músicas de Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), convertidas para M4A. Licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons: By Attribution 4.0</a>.</p><p>Gravações de chuva, floresta, passos e outros sons: Joseph Sardin, <a href="https://bigsoundbank.com" target="_blank" rel="noopener">BigSoundBank.com</a>.</p></details>
 </div>
 </sc-if>
 <button onClick="{{fecharLivro}}" style="align-self: flex-end; margin-top: 6px; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: #A1A1A1; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; font-weight: 700; cursor: pointer">fechar</button>
@@ -1838,7 +1847,8 @@ Lembrar de mim por 30 dias
 <div class="tr-fora" onPointerDown="{{trEncolhe}}"></div>
 <div class="tr-mini" role="dialog" aria-label="Trilha sonora" style="{{trMiniSt}}" onKeyDown="{{trMiniKey}}">
 <div class="tr-mg"><sc-for list="{{trCenas}}" as="x" hint-placeholder-count="9"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" title="{{x.dica}}" class="{{x.mcls}}"><svg class="tr-ic" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg>{{x.nome}}</button></sc-for></div>
-<div class="tr-mp"><button onClick="{{trSilencio}}" disabled="{{trParado}}" aria-pressed="{{trSilOn}}" aria-label="{{trSilTxt}}" title="{{trSilTxt}}" class="{{trSilMini}}"><svg class="tr-ic" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"></path></svg></button><input type="range" min="0" max="100" value="{{trVol}}" onChange="{{trSetVol}}" aria-label="Volume para todos" title="Volume para todos" class="rng"><button onClick="{{trVoltarLivro}}" class="tr-ib" aria-label="Voltar para o livro do mestre" title="Voltar para o livro do mestre"><svg class="tr-ic" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 5H4v15h15v-6"></path></svg></button></div>
+<div class="tr-niv mini" role="group" aria-label="Intensidade"><sc-for list="{{trNiveis}}" as="x" hint-placeholder-count="3"><button onClick="{{x.ativar}}" disabled="{{trSemCena}}" aria-pressed="{{x.press}}" aria-label="{{x.rot}}" title="{{x.rot}}" class="{{x.cls}}"><i></i></button></sc-for></div>
+<div class="tr-mp"><button onClick="{{trSilencio}}" disabled="{{trParado}}" aria-pressed="{{trSilOn}}" aria-label="{{trSilTxt}}" title="{{trSilTxt}}" class="{{trSilMini}}"><svg class="tr-ic" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"></path></svg></button><input type="range" min="0" max="100" value="{{trVol}}" onChange="{{trSetVol}}" aria-label="Volume da música, para todos" title="Volume da música, para todos" class="rng"><button onClick="{{trVoltarLivro}}" class="tr-ib" aria-label="Voltar para o livro do mestre" title="Voltar para o livro do mestre"><svg class="tr-ic" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 5H4v15h15v-6"></path></svg></button></div>
 </div>
 </sc-if>
 
@@ -1921,10 +1931,6 @@ Lembrar de mim por 30 dias
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; justify-content: space-between; font-size: 12px; color: #A1A1A1"><label for="vz-gout">Volume geral</label><span>{{vzOutVol}}%</span></div>
 <input id="vz-gout" type="range" min="0" max="100" value="{{vzOutVol}}" onChange="{{setVzOutVol}}" class="rng">
-</div>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; justify-content: space-between; font-size: 12px; color: #A1A1A1"><label for="vz-tri">Trilha sonora (só para você)</label><span>{{trMeuVol}}%</span></div>
-<input id="vz-tri" type="range" min="0" max="100" value="{{trMeuVol}}" onChange="{{trSetMeuVol}}" class="rng">
 </div>
 <sc-if value="{{hasPeerVols}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 10px">
@@ -2815,15 +2821,15 @@ class Component extends DCLogic {
     const toca = !!(e.cena || e.ambs.length), nomeCena = (T.cenas.find((c) => c.id === e.cena) || {}).nome;
     const vivo = souMestre && s.session === 'live', pip = vivo && !!this.trPipOn();
     // a bolinha fica sempre dentro da janela, mesmo depois de redimensionar
-    const W = window.innerWidth, H = window.innerHeight, L = 178, A = 190;
+    const W = window.innerWidth, H = window.innerHeight, L = 178, A = 224;
     const p0 = s.trPos || this.load('qsmp.trilha.bola', null) || { x: 0.985, y: 0.45 };
     const bx = Math.max(6, Math.min(W - 42, p0.x * (W - 36))), by = Math.max(6, Math.min(H - 42, p0.y * (H - 36)));
     const mx = Math.max(8, Math.min(W - L - 8, bx + 18 - L / 2)), my = Math.max(8, Math.min(H - A - 8, by + 18 - A / 2));
-    const n = e.inten;
+    const n = T.nivelAtual;
     return {
-      trVol: Math.round(e.vol), trInt: Math.round(n), trIntTxt: n < 5 ? 'calmo' : n < 30 ? 'inquieto' : n < 55 ? 'tenso' : n < 78 ? 'com medo' : 'desesperador',
-      trSetVol: (ev) => T.volume(+ev.target.value), trSetInt: (ev) => T.intensidade(+ev.target.value),
-      trMeuVol: Math.round(T.meuVol), trSetMeuVol: (ev) => T.meuVolume(+ev.target.value),
+      trVol: Math.round(e.vol), trVolAmb: Math.round(e.volAmb), trIntTxt: n ? T.niveis[n - 1] : 'escolha uma cena', trSemCena: !n,
+      trNiveis: T.niveis.map((nome, i) => ({ id: i + 1, rot: 'Intensidade: ' + nome, press: n === i + 1 ? 'true' : 'false', cls: n > i ? 'on' : '', ativar: () => T.nivel(i + 1) })),
+      trSetVol: (ev) => T.volume(+ev.target.value), trSetVolAmb: (ev) => T.volumeAmb(+ev.target.value),
       trCenas: T.cenas.map((c) => { const on = e.cena === c.id, k = on ? (e.sil ? ' mudo' : ' on') : ''; return { id: c.id, nome: c.nome, desc: c.desc, dica: c.nome + ': ' + c.desc, ic: IC[c.id], press: on ? 'true' : 'false', cls: 'tr-cena' + k, mcls: 'tr-mb' + k, ativar: () => T.cena(c.id) }; }),
       trAmbs: T.ambientes.map((a) => { const on = e.ambs.includes(a.id) && !e.sil; return { id: a.id, nome: a.nome, ic: IC[a.id], press: on ? 'true' : 'false', cls: 'tr-amb' + (on ? ' on' : ''), ativar: () => T.ambiente(a.id) }; }),
       trTocando: e.sil ? 'silêncio para todos' : T.titulo ? 'tocando: ' + T.titulo : toca ? 'só o ambiente' : 'nada tocando. escolha uma cena',
@@ -2911,9 +2917,9 @@ class Component extends DCLogic {
       cada(() => 6000 + R() * 5000, (t) => sopro(t, 280 + R() * 500, 4.5, 0.12));
     }
     api.parar = () => {
-      const t = ac.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(Math.max(0.0001, out.gain.value), t); out.gain.linearRampToValueAtTime(0.0001, t + 1.4);
+      const t = ac.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(Math.max(0.0001, out.gain.value), t); out.gain.linearRampToValueAtTime(0.0001, t + 4);
       timers.forEach(clearTimeout);
-      setTimeout(() => { nos.forEach((n) => { try { n.stop(); } catch (e) {} }); out.disconnect(); }, 1600);
+      setTimeout(() => { nos.forEach((n) => { try { n.stop(); } catch (e) {} }); out.disconnect(); }, 4200);
     };
     this.trilha = api;
   }
