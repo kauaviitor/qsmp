@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { loadScreen } from './dc-lite.js';
 import './rede.js';
+import './pistas.js';
 import './voz.js';
 import './trilha.js';
 import './atmosfera.js';

@@ -58,8 +58,8 @@ function esquecerDeOutro(dono, campId) {
 function abrirSala(codigo, host, dono, campId) {
   if (salas.has(codigo)) { const s = salas.get(codigo); s.host = host; s.dono = dono; s.campId = campId; return s; }
   const room = joinRoom({ appId: APP_ID, password: codigo }, 'camp-' + codigo);
-  const [ola, camp, op, ficha, fset] = ['ola', 'camp', 'op', 'ficha', 'fset'].map((n) => room.makeAction(n));
-  const s = { room, ola, camp, op, ficha, fset, host, dono, campId, hostPeers: new Set(), emails: new Map() };
+  const [ola, camp, op, ficha, fset, pista] = ['ola', 'camp', 'op', 'ficha', 'fset', 'pista'].map((n) => room.makeAction(n));
+  const s = { room, ola, camp, op, ficha, fset, pista, host, dono, campId, hostPeers: new Set(), emails: new Map() };
   salas.set(codigo, s);
 
   room.onPeerJoin(({ peerId }) => {
@@ -81,8 +81,11 @@ function abrirSala(codigo, host, dono, campId) {
     } else if (s.host) {
       const c = minhasCamps().find((x) => x.codigo === codigo);
       if (c) camp.send({ dono: eu(), camp: c }, { target: peerId });
+      if (d && d.email && window.QSMP_PISTAS) setTimeout(() => window.QSMP_PISTAS.entrou(codigo, d.email), 1500);
     }
   });
+  // pistas em 3D: do mestre para o jogador, e o "recebeu" ou "viu" de volta
+  pista.onMessage((d, { peerId }) => { if (window.QSMP_PISTAS) window.QSMP_PISTAS.chegou(codigo, d, { souMestre: s.host, doMestre: !s.host && s.hostPeers.has(peerId), email: s.emails.get(peerId) }); });
   camp.onMessage((d, { peerId }) => {
     if (s.host || !d || !d.camp || d.camp.codigo !== codigo) return;
     s.hostPeers.add(peerId); s.dono = d.dono; s.campId = d.camp.id;
@@ -270,6 +273,18 @@ export const Rede = {
     return false;
   },
   jogadorOnline(codigo, email) { const s = salas.get(codigo); return !!(s && [...s.emails.values()].includes(email)); },
+
+  eu,
+  campanha(codigo) { return minhasCamps().find((c) => c.codigo === codigo) || null; },
+  // (mestre) manda uma pista para um jogador; devolve false se ele não estiver com o site aberto
+  pista(codigo, email, dados) {
+    const s = salas.get(codigo); if (!s || !s.host) return false;
+    const alvos = [...s.emails].filter(([, e]) => e === email).map(([id]) => id);
+    alvos.forEach((id) => Promise.resolve(s.pista.send(dados, { target: id })).catch((e) => console.error(e)));
+    return alvos.length > 0;
+  },
+  // (jogador) avisa o mestre
+  pistaAoMestre(codigo, dados) { const s = salas.get(codigo); if (s && !s.host) [...s.hostPeers].forEach((id) => s.pista.send(dados, { target: id })); },
 
   sincronizar,
   parar() { [...salas.keys()].forEach(fecharSala); ultimoMeu = ''; },
