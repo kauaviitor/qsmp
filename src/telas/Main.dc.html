@@ -277,16 +277,11 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .tr-niv button:hover i{background:#4A4A4A}.tr-niv .on i{background:#E6E6E6}.tr-niv button.on:hover i{background:#FFFFFF}
 .tr-niv button:disabled{cursor:default;opacity:.5}.tr-niv button:disabled:hover i{background:#242424}
 .tr-niv.mini{height:26px;gap:4px;padding:0 2px}.tr-niv.mini i{height:8px;border-radius:3px}.tr-niv.mini button:nth-child(2) i{height:15px}.tr-niv.mini button:nth-child(3) i{height:22px}
-.tr-abas{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:11px;background:#0C0C0C;border:1px solid #232323}
-.tr-abas button{min-height:34px;padding:0;border:0;border-radius:8px;background:transparent;color:#9A9A9A;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:background .2s ease,color .2s ease}
-.tr-abas button:hover{color:#EDEDED}.tr-abas button.on{background:#2A2A2A;color:#FFFFFF}
-.tr-abas.mini{padding:2px;border-radius:9px}.tr-abas.mini button{min-height:22px;border-radius:7px;font-size:10px}
+.tr-cenas>:last-child:nth-child(3n+1),.tr-mg>:last-child:nth-child(3n+1){grid-column:1/-1}.tr-cenas>:last-child:nth-child(3n+1){min-height:0}
 .tr-chips{display:flex;flex-wrap:wrap;gap:6px}
 .tr-chip{min-height:32px;max-width:100%;padding:0 12px;border:1px solid #2A2A2A;border-radius:999px;background:transparent;color:#B0B0B0;font:inherit;font-size:12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:all .2s ease}
 .tr-chip:hover{border-color:#5A5A5A;color:#FFFFFF}.tr-chip.on{background:#E6E6E6;border-color:#E6E6E6;color:#0A0A0A}
 .tr-ef{min-height:58px;justify-content:center}.tr-ef:active{background:#E6E6E6;color:#0A0A0A}
-.tr-sel{width:100%;height:28px;padding:0 6px;border:1px solid #2A2A2A;border-radius:8px;background:#141414;color:#D4D4D4;font:inherit;font-size:10.5px}
-.tr-mrec{margin:0;height:12px;font-size:9.5px;line-height:12px;text-align:center;color:#9A9A9A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr-mp{display:flex;align-items:center;gap:6px}
 .tr-mp .tr-ib{width:28px;height:28px;flex:none}.tr-mp .tr-ib.on{background:#EDEDED;border-color:#EDEDED;color:#0A0A0A}
 .tr-mp .rng{flex:1;min-width:0;width:0}
@@ -1814,7 +1809,7 @@ Lembrar de mim por 30 dias
 <sc-if value="{{livroInicio}}" hint-placeholder-val="{{ true }}">
 <div class="lv-hud">
 <button onClick="{{abrirTrilha}}" class="lv-item" title="Trilha sonora: cenas, ambientes e volume para todos" style="animation-delay: .25s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 23V7l13-3v16"></path><circle cx="9" cy="23" r="3"></circle><circle cx="22" cy="20" r="3"></circle><path d="M12 11l13-3"></path></svg><span class="lv-rot">Trilha sonora</span></button>
-<button class="lv-item" title="Soundboard (em breve)" style="animation-delay: .35s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="22" height="20" rx="4"></rect><path d="M8 22.5h16"></path><rect x="9.5" y="10" width="13" height="9" rx="2"></rect></svg><span class="lv-rot">soundboard</span></button>
+<button onClick="{{abrirSound}}" class="lv-item" title="Soundboard: efeitos, som abafado e sussurros" style="animation-delay: .35s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="22" height="20" rx="4"></rect><path d="M8 22.5h16"></path><rect x="9.5" y="10" width="13" height="9" rx="2"></rect></svg><span class="lv-rot">soundboard</span></button>
 <button onClick="{{abrirTela}}" class="lv-item" title="Tela: pausas que cobrem a tela de todos" style="animation-delay: .45s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="24" height="16" rx="3"></rect><path d="M12 4.5l4 4.5 4-4.5M11 28h10"></path></svg><span class="lv-rot">tela</span></button>
 </div>
 </sc-if>
@@ -1829,25 +1824,26 @@ Lembrar de mim por 30 dias
 <p class="pz-dica">A pausa cobre a tela de todo mundo e congela o que está por trás até você tirar.</p>
 </div>
 </sc-if>
-<sc-if value="{{livroTrilha}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{livroSound}}" hint-placeholder-val="{{ false }}">
 <div class="pz-menu" style="gap: 10px">
-<div class="tr-topo"><button onClick="{{livroVoltar}}" class="pz-volta">← o livro</button><button onClick="{{trPip}}" class="tr-ib" aria-label="Virar bolinha flutuante" title="Virar bolinha flutuante"><svg class="tr-ic" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12.5 12h6v4.5h-6z"></path></svg></button></div>
-<div class="tr-abas" role="group" aria-label="Trilha sonora"><button onClick="{{trVerMus}}" aria-pressed="{{trMusP}}" class="{{trMusC}}">Música</button><button onClick="{{trVerEf}}" aria-pressed="{{trEfP}}" class="{{trEfC}}">Efeitos</button></div>
-<sc-if value="{{trAbaEf}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{livroVoltar}}" class="pz-volta">← o livro</button>
 <p class="pz-sec">quem ouve</p>
 <div class="tr-chips"><sc-for list="{{trAlvos}}" as="x" hint-placeholder-count="3"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" class="{{x.cls}}">{{x.nome}}</button></sc-for></div>
 <p class="pz-sec">de onde vem</p>
 <div class="tr-chips"><sc-for list="{{trDirs}}" as="x" hint-placeholder-count="5"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" class="{{x.cls}}">{{x.nome}}</button></sc-for></div>
 <p class="pz-sec">efeitos</p>
-<div class="tr-ambs"><sc-for list="{{trEfs}}" as="x" hint-placeholder-count="12"><button onClick="{{x.ativar}}" class="tr-amb tr-ef"><svg class="tr-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg>{{x.nome}}</button></sc-for></div>
+<div class="tr-ambs" style="grid-template-columns: repeat(3, minmax(0, 1fr))"><sc-for list="{{trEfs}}" as="x" hint-placeholder-count="6"><button onClick="{{x.ativar}}" class="tr-amb tr-ef"><svg class="tr-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg>{{x.nome}}</button></sc-for></div>
 <p class="tr-tocando" role="status">{{trRecado}}</p>
 <button onClick="{{trAbafar}}" aria-pressed="{{trAbafP}}" class="{{trAbafCls}}"><svg class="tr-ic" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path></svg>{{trAbafTxt}}</button>
 <div class="tr-linha"><label for="tr-volef">Volume dos efeitos, para todos</label><span>{{trVolEf}}%</span></div>
 <input id="tr-volef" type="range" min="0" max="100" value="{{trVolEf}}" onChange="{{trSetVolEf}}" class="rng">
 <div class="tr-linha" style="align-items: center; gap: 12px"><span id="tr-sus-t">Sussurros para quem está com 30% da sanidade ou menos</span><button onClick="{{trSus}}" role="switch" aria-checked="{{trSusP}}" aria-labelledby="tr-sus-t" style="{{trSusTrack}}"><span style="{{trSusKnob}}"></span></button></div>
 <p class="pz-dica">A direção funciona melhor com fone de ouvido.</p>
+</div>
 </sc-if>
-<sc-if value="{{trAbaMus}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{livroTrilha}}" hint-placeholder-val="{{ false }}">
+<div class="pz-menu" style="gap: 10px">
+<div class="tr-topo"><button onClick="{{livroVoltar}}" class="pz-volta">← o livro</button><button onClick="{{trPip}}" class="tr-ib" aria-label="Virar bolinha flutuante" title="Virar bolinha flutuante"><svg class="tr-ic" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12.5 12h6v4.5h-6z"></path></svg></button></div>
 <div class="tr-linha"><label for="tr-vol">Volume da música, para todos</label><span>{{trVol}}%</span></div>
 <input id="tr-vol" type="range" min="0" max="100" value="{{trVol}}" onChange="{{trSetVol}}" class="rng">
 <p class="pz-sec">cenas</p>
@@ -1862,7 +1858,6 @@ Lembrar de mim por 30 dias
 <input id="tr-volamb" type="range" min="0" max="100" value="{{trVolAmb}}" onChange="{{trSetVolAmb}}" class="rng">
 <div class="tr-ambs"><sc-for list="{{trAmbs}}" as="x" hint-placeholder-count="4"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" class="{{x.cls}}"><svg class="tr-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg>{{x.nome}}</button></sc-for></div>
 <details class="tr-cred"><summary>créditos das músicas</summary><p>{{trCreditos}}</p><p>Músicas de Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), convertidas para M4A. Licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons: By Attribution 4.0</a>.</p><p>Gravações de chuva, floresta, passos e outros sons: Joseph Sardin, <a href="https://bigsoundbank.com" target="_blank" rel="noopener">BigSoundBank.com</a>.</p></details>
-</sc-if>
 </div>
 </sc-if>
 <button onClick="{{fecharLivro}}" style="align-self: flex-end; margin-top: 6px; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: #A1A1A1; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; font-weight: 700; cursor: pointer">fechar</button>
@@ -1873,19 +1868,9 @@ Lembrar de mim por 30 dias
 <sc-if value="{{trMini}}" hint-placeholder-val="{{ false }}">
 <div class="tr-fora" onPointerDown="{{trEncolhe}}"></div>
 <div class="tr-mini" role="dialog" aria-label="Trilha sonora" style="{{trMiniSt}}" onKeyDown="{{trMiniKey}}">
-<div class="tr-abas mini" role="group" aria-label="Trilha sonora"><button onClick="{{trVerMus}}" aria-pressed="{{trMusP}}" class="{{trMusC}}">Música</button><button onClick="{{trVerEf}}" aria-pressed="{{trEfP}}" class="{{trEfC}}">Efeitos</button></div>
-<sc-if value="{{trAbaEf}}" hint-placeholder-val="{{ false }}">
-<select class="tr-sel" aria-label="Quem ouve" value="{{trAlvo}}" onChange="{{trSetAlvo}}"><sc-for list="{{trAlvos}}" as="x" hint-placeholder-count="3"><option value="{{x.id}}">{{x.nome}}</option></sc-for></select>
-<select class="tr-sel" aria-label="De onde vem" value="{{trDir}}" onChange="{{trSetDir}}"><sc-for list="{{trDirs}}" as="x" hint-placeholder-count="5"><option value="{{x.id}}">{{x.nome}}</option></sc-for></select>
-<div class="tr-mg"><sc-for list="{{trEfs}}" as="x" hint-placeholder-count="12"><button onClick="{{x.ativar}}" title="{{x.nome}}" class="tr-mb"><svg class="tr-ic" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg>{{x.nome}}</button></sc-for></div>
-<p class="tr-mrec" role="status">{{trRecado}}</p>
-<div class="tr-mp"><button onClick="{{trAbafar}}" aria-pressed="{{trAbafP}}" aria-label="{{trAbafTxt}}" title="{{trAbafTxt}}" class="{{trAbafMini}}"><svg class="tr-ic" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24"><path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path></svg></button><input type="range" min="0" max="100" value="{{trVolEf}}" onChange="{{trSetVolEf}}" aria-label="Volume dos efeitos, para todos" title="Volume dos efeitos, para todos" class="rng"><button onClick="{{trVoltarLivro}}" class="tr-ib" aria-label="Voltar para o livro do mestre" title="Voltar para o livro do mestre"><svg class="tr-ic" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 5H4v15h15v-6"></path></svg></button></div>
-</sc-if>
-<sc-if value="{{trAbaMus}}" hint-placeholder-val="{{ true }}">
 <div class="tr-mg"><sc-for list="{{trCenas}}" as="x" hint-placeholder-count="9"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" title="{{x.dica}}" class="{{x.mcls}}"><svg class="tr-ic" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg>{{x.nome}}</button></sc-for></div>
 <div class="tr-niv mini" role="group" aria-label="Intensidade"><sc-for list="{{trNiveis}}" as="x" hint-placeholder-count="3"><button onClick="{{x.ativar}}" disabled="{{trSemCena}}" aria-pressed="{{x.press}}" aria-label="{{x.rot}}" title="{{x.rot}}" class="{{x.cls}}"><i></i></button></sc-for></div>
 <div class="tr-mp"><button onClick="{{trSilencio}}" disabled="{{trParado}}" aria-pressed="{{trSilOn}}" aria-label="{{trSilTxt}}" title="{{trSilTxt}}" class="{{trSilMini}}"><svg class="tr-ic" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"></path></svg></button><input type="range" min="0" max="100" value="{{trVol}}" onChange="{{trSetVol}}" aria-label="Volume da música, para todos" title="Volume da música, para todos" class="rng"><button onClick="{{trVoltarLivro}}" class="tr-ib" aria-label="Voltar para o livro do mestre" title="Voltar para o livro do mestre"><svg class="tr-ic" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 5H4v15h15v-6"></path></svg></button></div>
-</sc-if>
 </div>
 </sc-if>
 
@@ -2839,7 +2824,7 @@ class Component extends DCLogic {
     const V = window.QSMP_VOZ; if (V && V.mutarTela) V.mutarTela(!!pz);
     if (window.QSMP_TRILHA) window.QSMP_TRILHA.pausa(!!pz);
   }
-  // ---------- trilha sonora (livro do mestre > Trilha sonora, e a bolinha) ----------
+  // ---------- trilha sonora (livro do mestre > Trilha sonora e Soundboard, e a bolinha) ----------
   trilhaVals(souMestre) {
     const T = window.QSMP_TRILHA, s = this.state; if (!T) return {};
     const e = T.estado, IC = {
@@ -2850,6 +2835,7 @@ class Component extends DCLogic {
       combate: 'M5 4l12 12M19 4L7 16M14 19l5-5M10 19l-5-5M16.5 16.5L20 20M7.5 16.5L4 20',
       ritual: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3l7.8 13.5H4.2z',
       perseguicao: 'M5 6l6 6-6 6M12 6l6 6-6 6',
+      perigo: 'M12 4l9 16H3zM12 10v5M12 17.500h.01',
       luto: 'M12 3v18M7 8.5h10',
       alivio: 'M4 11.5L12 5l8 6.5M6.5 10v9h11v-9M12 19v-4',
       chuva: 'M7 15a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.3 1.5A3.3 3.3 0 0 1 17 15M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5',
@@ -2857,37 +2843,27 @@ class Component extends DCLogic {
       hospital: 'M3 12h4l2.5-6 4 12 2.5-6h5',
       passos: 'M8 4c1.7 0 2.5 1.8 2.5 4S9.700 12 8.300 12 5.500 10.500 5.500 8 6.300 4 8 4zM6.500 14.500h3v1a1.500 1.500 0 0 1-3 0zM16 8c1.700 0 2.500 1.800 2.500 4s-.8 4-2.200 4-2.800-1.500-2.800-4S14.300 8 16 8zM14.500 18.500h3v.5a1.500 1.500 0 0 1-3 0z',
       batidas: 'M6 21V4h9v17M3 21h15M12 12.500h.01M18.500 8l2-1M18.500 12h2.500M18.500 16l2 1',
-      porta: 'M5 21V3h14v18M3 21h18M5 3l8 3v15M10.500 13h.01',
       sussurro: 'M4 6h11a4 4 0 0 1 0 8h-4l-4 4v-4H4zM19 17.500h.01M16 20h.01M21 13h.01',
-      respiracao: 'M3 8h10a2.500 2.500 0 1 0-2.500-2.500M3 12h15a2.500 2.500 0 1 1-2.500 2.500M3 16h7a2.200 2.200 0 1 1-2.200 2.200',
-      risada: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM7.500 13.500h9a4.500 4.500 0 0 1-9 0zM8 9.500l1.500-1L11 9.500M13 9.500l1.500-1 1.500 1',
       criancas: 'M8 9a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM16.500 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 9v6M4.500 12H11M8 15l-2.500 5M8 15l2.500 5M16.500 11v5M14 13.500h5M16.500 16l-2 4M16.500 16l2 4',
-      rosnado: 'M3 7c6 3 12 3 18 0-1 7-4 11-9 11S4 14 3 7zM7 8.700l1.500 3.300L10 9.300M14 9.300l1.500 2.700L17 8.700M10 17.800l2-3 2 3',
-      grito: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 18.500c1.700 0 2.500-1.500 2.500-3.500S13.700 12 12 12s-2.500 1-2.500 3 .8 3.500 2.500 3.500zM8 8.500h.01M16 8.500h.01',
       corrente: 'M9.500 14.500l5-5M8 11l-2.500 2.500a3.500 3.500 0 0 0 5 5L13 16M16 13l2.500-2.500a3.500 3.500 0 0 0-5-5L11 8',
       vidro: 'M4 3h16v18H4zM12 3l-1.500 7L4 12M10.500 10l4 3.500L20 11M14.500 13.500L13 21',
-      explosao: 'M12 2.500l2 5 5-2-2 5 4.500 2-4.500 2 2 5-5-2-2 4.500-2-4.500-5 2 2-5-4.500-2 4.500-2-2-5 5 2z',
       radio: 'M4 9h16v11H4zM7 9l9-5M8.5 16.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM14 13h3M14 16h3',
     };
     const toca = !!(e.cena || e.ambs.length), nomeCena = (T.cenas.find((c) => c.id === e.cena) || {}).nome;
     const vivo = souMestre && s.session === 'live', pip = vivo && !!this.trPipOn();
     // a bolinha fica sempre dentro da janela, mesmo depois de redimensionar
-    const W = window.innerWidth, H = window.innerHeight, L = 178, aba = s.trAba === 'ef' ? 'ef' : 'mus', A = aba === 'ef' ? 362 : 258;
+    const W = window.innerWidth, H = window.innerHeight, L = 178, A = 262;
     const p0 = s.trPos || this.load('qsmp.trilha.bola', null) || { x: 0.985, y: 0.45 };
     const bx = Math.max(6, Math.min(W - 42, p0.x * (W - 36))), by = Math.max(6, Math.min(H - 42, p0.y * (H - 36)));
     const mx = Math.max(8, Math.min(W - L - 8, bx + 18 - L / 2)), my = Math.max(8, Math.min(H - A - 8, by + 18 - A / 2));
     const n = T.nivelAtual, abaf = T.abafado, abafQuem = e.abaf || T.alvo === 'todos' ? 'todos' : T.alvo === 'eu' ? 'só você' : ((T.jogadores.find((j) => j.id === T.alvo) || {}).nome || 'escolha quem ouve');
     const chip = (x, atual, fn) => ({ id: x.id, nome: x.nome, press: x.id === atual ? 'true' : 'false', cls: 'tr-chip' + (x.id === atual ? ' on' : ''), ativar: () => fn(x.id) });
-    const verEf = () => { this.setState({ trAba: 'ef' }); T.aquecer(); };
     return {
-      trAbaMus: aba === 'mus', trAbaEf: aba === 'ef', trVerMus: () => this.setState({ trAba: 'mus' }), trVerEf: verEf,
-      trMusP: aba === 'mus' ? 'true' : 'false', trEfP: aba === 'ef' ? 'true' : 'false', trMusC: aba === 'mus' ? 'on' : '', trEfC: aba === 'ef' ? 'on' : '',
-      trAlvo: T.alvo, trDir: T.dir, trSetAlvo: (ev) => T.mirar(ev.target.value), trSetDir: (ev) => T.apontar(ev.target.value),
       trAlvos: (T.alvo ? [] : [{ id: '', nome: 'escolha quem ouve' }]).concat([{ id: 'todos', nome: 'Todos' }], T.jogadores, [{ id: 'eu', nome: 'Só eu (testar)' }]).map((x) => chip(x, T.alvo, (v) => T.mirar(v))),
       trDirs: T.direcoes.map((x) => chip(x, T.dir, (v) => T.apontar(v))),
       trEfs: T.efeitos.map((x) => ({ id: x.id, nome: x.nome, ic: IC[x.id], ativar: () => T.efeito(x.id) })),
       trRecado: T.recado, trVolEf: Math.round(e.volEf), trSetVolEf: (ev) => T.volumeEf(+ev.target.value),
-      trAbafar: () => T.abafar(), trAbafP: abaf ? 'true' : 'false', trAbafCls: 'tr-sil' + (abaf ? ' on' : ''), trAbafMini: 'tr-ib' + (abaf ? ' on' : ''),
+      trAbafar: () => T.abafar(), trAbafP: abaf ? 'true' : 'false', trAbafCls: 'tr-sil' + (abaf ? ' on' : ''),
       trAbafTxt: (abaf ? 'Voltar ao normal: ' : 'Abafar o som: ') + abafQuem,
       trSus: () => T.sussurros(), trSusP: e.suss ? 'true' : 'false', trSusTrack: this.swTrack(e.suss), trSusKnob: this.swKnob(e.suss),
       trVol: Math.round(e.vol), trVolAmb: Math.round(e.volAmb), trIntTxt: n ? T.niveis[n - 1] : 'escolha uma cena', trSemCena: !n,
@@ -3836,9 +3812,10 @@ class Component extends DCLogic {
             const nomes = ps.map((q) => q.eu ? (s.playAs && meuChar ? meuChar.info.nome : '') : (q.extra && q.extra.como && q.extra.como.nome) || '').filter(Boolean);
             const seg = pz ? Math.floor(pz.t / 1000) : 0;
             return {
-              livroInicio: !s.livroAba, livroTela: s.livroAba === 'tela', livroTrilha: s.livroAba === 'trilha',
-              livroLarg: s.livroAba === 'trilha' ? '430px' : '340px', livroTit: s.livroAba === 'trilha' ? 'trilha sonora' : 'a sala',
+              livroInicio: !s.livroAba, livroTela: s.livroAba === 'tela', livroTrilha: s.livroAba === 'trilha', livroSound: s.livroAba === 'sound',
+              livroLarg: s.livroAba === 'trilha' || s.livroAba === 'sound' ? '430px' : '340px', livroTit: s.livroAba === 'trilha' ? 'trilha sonora' : s.livroAba === 'sound' ? 'soundboard' : 'a sala',
               abrirTrilha: () => this.setState({ livroAba: 'trilha' }),
+              abrirSound: () => { this.setState({ livroAba: 'sound' }); if (window.QSMP_TRILHA) window.QSMP_TRILHA.aquecer(); },
               abrirTela: () => this.setState({ livroAba: 'tela' }), livroVoltar: () => this.setState({ livroAba: null }),
               pzIntervalos: PZ.filter((x) => !x.sit).map(item), pzSituacoes: PZ.filter((x) => x.sit).map(item),
               pzAtiva: !!pz, pzTirar: () => { if (VP) VP.pausa(null); },
