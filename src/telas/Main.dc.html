@@ -1626,6 +1626,7 @@ Lembrar de mim por 30 dias
 </section>
 </sc-if><sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; inset: 0; z-index: 60; background: #0A0A0A; display: flex; flex-direction: column; align-items: center; animation: fadeIn .9s ease both">
+<div ref="{{atmRef}}" aria-hidden="true"></div>
 <sc-if value="{{hasRecorteStatus}}" hint-placeholder-val="{{ false }}"><span role="status" style="position: fixed; z-index: 63; left: 50%; bottom: 96px; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20,20,20,.92); border: 1px solid #2A2A2A; color: #CFCFCF; font-size: 12px; white-space: nowrap; animation: dropIn .4s ease both">{{recorteStatus}}</span></sc-if>
 <sc-if value="{{euMorrendo}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="tela-eu-morte"></span></sc-if>
 <sc-if value="{{euLouco}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="tela-eu-louco"></span></sc-if>
@@ -1693,9 +1694,9 @@ Lembrar de mim por 30 dias
 <span style="position: absolute; left: 14px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(10,10,10,.7); font-size: 12px; color: #BDBDBD">tela de {{stageNome}}</span>
 </div>
 </sc-if>
-<div style="{{gridStyle}}">
+<div class="atm-grade" style="{{gridStyle}}">
 <sc-for list="{{peers}}" as="p" hint-placeholder-count="1">
-<div style="{{p.tile}}" onClick="{{p.abrirFicha}}" title="{{p.tileTitle}}">
+<div style="{{p.tile}}" data-mapa="{{p.mapa}}" onClick="{{p.abrirFicha}}" title="{{p.tileTitle}}">
 <sc-if value="{{p.cam}}" hint-placeholder-val="{{ false }}"><video ref="{{p.camRef}}" autoplay playsinline muted style="{{p.videoStyle}}"></video></sc-if>
 <sc-if value="{{p.noCam}}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{p.hasBg}}" hint-placeholder-val="{{ false }}"><img src="{{p.bg}}" alt="" style="position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) grayscale(1) brightness(.32)"></sc-if>
@@ -1860,6 +1861,7 @@ Lembrar de mim por 30 dias
 <sc-if value="{{trTemErro}}" hint-placeholder-val="{{ false }}"><p class="tr-erro" role="alert">{{trErro}}</p></sc-if>
 <div class="tr-linha"><span>Intensidade</span><span>{{trIntTxt}}</span></div>
 <div class="tr-niv" role="group" aria-label="Intensidade"><sc-for list="{{trNiveis}}" as="x" hint-placeholder-count="3"><button onClick="{{x.ativar}}" disabled="{{trSemCena}}" aria-pressed="{{x.press}}" aria-label="{{x.rot}}" title="{{x.rot}}" class="{{x.cls}}"><i></i></button></sc-for></div>
+<div class="tr-linha" style="align-items: center; gap: 12px"><span id="tr-atm-t">Atmosfera na tela, para todos</span><button onClick="{{trAtm}}" role="switch" aria-checked="{{trAtmP}}" aria-labelledby="tr-atm-t" style="{{trAtmTrack}}"><span style="{{trAtmKnob}}"></span></button></div>
 <p class="pz-sec">ambiente por cima</p>
 <div class="tr-linha"><label for="tr-volamb">Volume do ambiente, para todos</label><span>{{trVolAmb}}%</span></div>
 <input id="tr-volamb" type="range" min="0" max="100" value="{{trVolAmb}}" onChange="{{trSetVolAmb}}" class="rng">
@@ -2873,6 +2875,7 @@ class Component extends DCLogic {
       trRecado: T.recado, trVolEf: Math.round(e.volEf), trSetVolEf: (ev) => T.volumeEf(+ev.target.value),
       trAbafar: () => T.abafar(), trAbafP: abaf ? 'true' : 'false', trAbafCls: 'tr-sil' + (abaf ? ' on' : ''),
       trAbafTxt: (abaf ? 'Voltar ao normal: ' : 'Abafar o som: ') + abafQuem,
+      trAtm: () => T.atmosfera(), trAtmP: e.atm ? 'true' : 'false', trAtmTrack: this.swTrack(e.atm), trAtmKnob: this.swKnob(e.atm),
       trSus: () => T.sussurros(), trSusP: e.suss ? 'true' : 'false', trSusTrack: this.swTrack(e.suss), trSusKnob: this.swKnob(e.suss),
       trVol: Math.round(e.vol), trVolAmb: Math.round(e.volAmb), trIntTxt: n ? T.niveis[n - 1] : 'escolha uma cena', trSemCena: !n,
       trNiveis: T.niveis.map((nome, i) => ({ id: i + 1, rot: 'Intensidade: ' + nome, press: n === i + 1 ? 'true' : 'false', cls: n > i ? 'on' : '', ativar: () => T.nivel(i + 1) })),
@@ -3728,7 +3731,7 @@ class Component extends DCLogic {
           const ring = p.falando && p.mic ? 'box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 26px rgba(255,255,255,.18)' : 'box-shadow:0 0 0 1px #1F1F1F';
           const tileBase = 'position:relative;aspect-ratio:16/9;border-radius:12px;overflow:clip;background:#101010;transition:box-shadow .2s ease;animation:' + (i ? 'tileIn .7s cubic-bezier(.2,.7,.2,1) both' : 'fadeUp .7s ease .3s both') + ';';
           if (t.tela) {
-            return { tile: tileBase + 'grid-column:span 2;grid-row:span 2;box-shadow:0 0 0 1px #1F1F1F', cam: true, noCam: false, camRef: V ? V.ref(p.id, 'tela') : null, videoStyle: 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000', muted: false, asChar: false, notChar: true, nome: 'tela de ' + (p.eu ? 'você' : p.nome), sub: 'COMPARTILHANDO', hasBg: false, bg: '', hasFace: false, face: '', noFace: true, initial: '', avatar: 'display:none', portrait: '', hasCharFoto: false, charFoto: '', noCharFoto: true, charIni: '', hasNex: false, nex: '', charNome: '', hasPv: false, pvTxt: '', pvBar: '', canBump: false };
+            return { tile: tileBase + 'grid-column:span 2;grid-row:span 2;box-shadow:0 0 0 1px #1F1F1F', cam: true, noCam: false, camRef: V ? V.ref(p.id, 'tela') : null, videoStyle: 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000', muted: false, asChar: false, notChar: true, nome: 'tela de ' + (p.eu ? 'você' : p.nome), sub: 'COMPARTILHANDO', mapa: 'sim', hasBg: false, bg: '', hasFace: false, face: '', noFace: true, initial: '', avatar: 'display:none', portrait: '', hasCharFoto: false, charFoto: '', noCharFoto: true, charIni: '', hasNex: false, nex: '', charNome: '', hasPv: false, pvTxt: '', pvBar: '', canBump: false };
           }
           const ex = p.eu ? { foto: perfil.foto, como: meuChar && s.playAs ? meuChar.info : null } : (p.extra || {});
           let como = ex.como || null;
@@ -3778,7 +3781,7 @@ class Component extends DCLogic {
               : 'position:relative;flex:none;width:' + (palco ? '52px' : '72px') + ';height:' + (palco ? '62px' : '86px') + ';border-radius:10px;overflow:visible;background:#151515;border:2px solid ' + (morrendo ? '#B3261E' : '#EDEDED') + ';box-shadow:0 6px 20px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center')
               + (morrendo ? ';filter:grayscale(1) brightness(.85)' : louco ? ';animation:madSway 1.8s ease-in-out infinite' : ''),
             hasRecorte: !!(como && como.recorte), recorte: como ? como.recorte || '' : '',
-            recorteStyle: 'position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:128%;width:auto;max-width:125%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55));pointer-events:none',
+            recorteStyle: 'position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:128%;width:auto;max-width:125%;object-fit:contain;object-position:bottom;filter:saturate(var(--atm-sat,1)) drop-shadow(0 6px 14px rgba(0,0,0,.55));pointer-events:none',
             fotoNormal: !!(como && como.foto && !como.recorte), charFoto: como ? como.foto || '' : '',
             fotoStyle: 'width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;border-radius:8px',
             noCharFoto: !(como && (como.foto || como.recorte)), charIni: como ? (como.nome || '?').charAt(0).toUpperCase() : '',
@@ -4113,7 +4116,9 @@ class Component extends DCLogic {
           pfHasErr: !!s.perfilErr, pfErr: s.perfilErr || '',
         };
       })(),
-      vzToggles: [['echo', 'Cancelamento de eco', 'Evita que sua caixa de som volte no microfone'], ['agc', 'Ganho automático', 'Equilibra o volume quando você fala mais alto ou baixo']].map((t) => { const on = !!s.vz[t[0]]; return { id: 'vz-' + t[0], label: t[1], hint: t[2], on: on, flip: () => this.setVz({ [t[0]]: !on }), track: this.swTrack(on), knob: this.swKnob(on) }; }),      opening: s.session === 'opening',
+      vzToggles: [['echo', 'Cancelamento de eco', 'Evita que sua caixa de som volte no microfone'], ['agc', 'Ganho automático', 'Equilibra o volume quando você fala mais alto ou baixo']].map((t) => { const on = !!s.vz[t[0]]; return { id: 'vz-' + t[0], label: t[1], hint: t[2], on: on, flip: () => this.setVz({ [t[0]]: !on }), track: this.swTrack(on), knob: this.swKnob(on) }; }).concat(window.QSMP_ATM ? [{ id: 'vz-atm', label: 'Atmosfera na tela', hint: 'Luz de fundo que muda com a trilha. Vale só para você', on: window.QSMP_ATM.minha, flip: () => { window.QSMP_ATM.trocarMinha(); this.forceUpdate(); }, track: this.swTrack(window.QSMP_ATM.minha), knob: this.swKnob(window.QSMP_ATM.minha) }] : []),
+      atmRef: this.atmRef = this.atmRef || ((el) => { if (window.QSMP_ATM) window.QSMP_ATM.montar(el); }),
+      opening: s.session === 'opening',
       live: s.session === 'live' && (!!oc || !!s.liveKey),
       elapsed: (() => { const t = s.startedAt ? Math.floor((Date.now() - s.startedAt) / 1000) : 0; const h = Math.floor(t/3600), m = Math.floor(t/60) % 60, x = t % 60; const p = (n) => (n < 10 ? '0' : '') + n; return (h ? h + ':' : '') + p(m) + ':' + p(x); })(),
       channels: s.channels.map((c) => { const on = c.id === s.activeCh; return { name: c.name, here: on, member: s.name, initial: (s.name || '?').charAt(0).toUpperCase(), avatar: 'width:24px;height:24px;flex:none;border-radius:50%;background:#262626;color:#EDEDED;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;' + (s.mic && !s.deaf ? 'box-shadow:0 0 0 2px rgba(255,255,255,.6)' : ''), join: () => this.setState({ activeCh: c.id }), style: 'min-height:34px;padding:0 14px;border:0;border-radius:999px;font:inherit;font-size:13px;cursor:pointer;transition:background .25s ease,color .25s ease;' + (on ? 'background:#1C1C1C;color:#EDEDED' : 'background:transparent;color:#8F8F8F') }; }),
