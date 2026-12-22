@@ -96,14 +96,11 @@ const SONS = {
 };
 // Efeitos que o mestre solta na hora. Cada efeito tem variações; cada variação tem camadas
 // que tocam juntas: [gravação, volume, começo, duração, velocidade]
-export const EFEITOS = [
-  { id: 'passos', nome: 'Passos', sons: [[['passos-madeira', 4, 0.2, 8]], [['passos-escada', 5, 10.4, 7.5]]] },
-  { id: 'batidas', nome: 'Batidas', sons: [[['batidas', 3.5, 0, 4.2]]] },
-  { id: 'sussurro', nome: 'Sussurro', sons: [[['sussurro-1', 8, 7.9, 6.5]], [['sussurro-1', 8, 16, 6]], [['sussurro-2', 8, 0.6, 7]]] },
-  { id: 'criancas', nome: 'Crianças', sons: [[['criancas', 1, 0, 4.8]]] },
-  { id: 'corrente', nome: 'Corrente', sons: [[['corrente', 2.5, 0.8, 3.3]]] },
-  { id: 'vidro', nome: 'Vidro', sons: [[['vidro', 2, 1.4, 1.5]], [['vidro', 2, 3.4, 1.5]], [['vidro', 2, 5.9, 2]]] },
-];
+// A lista está vazia de propósito: o usuário vai escolher os sons novos ouvindo antes.
+// Formato: { id: 'vidro', nome: 'Vidro', sons: [[['vidro', 2, 1.4, 1.5]]] }
+export const EFEITOS = [];
+// o que ouve quem está com a sanidade baixa
+const SUSSURROS = [[['sussurro-1', 8, 7.9, 6.5]], [['sussurro-1', 8, 16, 6]], [['sussurro-2', 8, 0.6, 7]]];
 export const DIRECOES = [
   { id: 'normal', nome: 'Em volta' }, { id: 'esquerda', nome: 'Esquerda' }, { id: 'direita', nome: 'Direita' },
   { id: 'tras', nome: 'Atrás' }, { id: 'chegando', nome: 'Chegando' },
@@ -242,7 +239,7 @@ function pedaco([arq, , ini, dura]) {
 let aquecido = false;
 async function aquecer() {
   if (aquecido) return; aquecido = true; mesa(); aplicarVol();
-  const todos = [...DADO.gira, DADO[20], DADO[1], ...EFEITOS.flatMap((e) => e.sons)].flat();
+  const todos = [...DADO.gira, DADO[20], DADO[1], ...SUSSURROS, ...EFEITOS.flatMap((e) => e.sons)].flat();
   for (const c of todos) { try { await pedaco(c); } catch (e) { aquecido = false; } }
 }
 const soando = new Set();
@@ -328,7 +325,7 @@ function agendarSus(s) {
   tSus = setTimeout(() => {
     tSus = 0; if (!ouveVozes()) return;
     const k = fracSan / SAN_BAIXA, sorte = (l) => l[Math.floor(Math.random() * l.length)];
-    if (!emPausa) soar(sorte(EFEITOS.find((e) => e.id === 'sussurro').sons), sorte(['esquerda', 'direita', 'tras', 'tras', 'chegando']), 0.9 - 0.45 * k);
+    if (!emPausa) soar(sorte(SUSSURROS), sorte(['esquerda', 'direita', 'tras', 'tras', 'chegando']), 0.9 - 0.45 * k);
     // quanto menos sanidade, mais vezes
     agendarSus(12 + 26 * k + Math.random() * (14 + 36 * k));
   }, s * 1000);
