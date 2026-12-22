@@ -41,6 +41,10 @@ export const CENAS = [
     { arq: 'chase-pulse', titulo: 'Chase Pulse', n: 1, g: 1.23 },
     { arq: 'nightmare-machine', titulo: 'Nightmare Machine', n: 2, g: 1.14 },
     { arq: 'malicious', titulo: 'Malicious', n: 3, g: 0.98, ini: 22 }] },
+  { id: 'perigo', nome: 'Perigo', desc: 'desespero, sem saída', faixas: [
+    { arq: 'day-of-chaos', titulo: 'Day of Chaos', n: 1, g: 1.3, ini: 18 },
+    { arq: 'volatile-reaction', titulo: 'Volatile Reaction', n: 2, g: 0.54 },
+    { arq: 'unlight', titulo: 'Unlight', n: 3, g: 1.8, ini: 12 }] },
   { id: 'luto', nome: 'Luto', desc: 'a morte de um personagem', faixas: [
     { arq: 'plaint', titulo: 'Plaint', n: 1, g: 1.57 },
     { arq: 'lost-time', titulo: 'Lost Time', n: 2, g: 0.99 },
@@ -95,16 +99,10 @@ const SONS = {
 export const EFEITOS = [
   { id: 'passos', nome: 'Passos', sons: [[['passos-madeira', 4, 0.2, 8]], [['passos-escada', 5, 10.4, 7.5]]] },
   { id: 'batidas', nome: 'Batidas', sons: [[['batidas', 3.5, 0, 4.2]]] },
-  { id: 'porta', nome: 'Porta', sons: [[['portao', 1.6, 0, 2.4]], [['portao', 1.6, 12.3, 2.6]], [['portao', 1.6, 30.2, 4]]] },
   { id: 'sussurro', nome: 'Sussurro', sons: [[['sussurro-1', 8, 7.9, 6.5]], [['sussurro-1', 8, 16, 6]], [['sussurro-2', 8, 0.6, 7]]] },
-  { id: 'respiracao', nome: 'Respiração', sons: [[['respiracao', 1.5, 0, 9]], [['respiracao', 1.5, 25, 9]]] },
-  { id: 'risada', nome: 'Risada', sons: [[['risada', 0.8, 0, 4.2]]] },
   { id: 'criancas', nome: 'Crianças', sons: [[['criancas', 1, 0, 4.8]]] },
-  { id: 'rosnado', nome: 'Rosnado', sons: [[['rosnado-1', 1.3, 4.4, 6]], [['rosnado-2', 1.4, 0, 6]]] },
-  { id: 'grito', nome: 'Grito', sons: [[['grito', 0.7, 0, 2.7]]] },
   { id: 'corrente', nome: 'Corrente', sons: [[['corrente', 2.5, 0.8, 3.3]]] },
   { id: 'vidro', nome: 'Vidro', sons: [[['vidro', 2, 1.4, 1.5]], [['vidro', 2, 3.4, 1.5]], [['vidro', 2, 5.9, 2]]] },
-  { id: 'explosao', nome: 'Explosão', sons: [[['explosao', 1, 0, 0.38, 0.8], ['explosao-longe', 1.8, 0, 4.4, 0.75]]] },
 ];
 export const DIRECOES = [
   { id: 'normal', nome: 'Em volta' }, { id: 'esquerda', nome: 'Esquerda' }, { id: 'direita', nome: 'Direita' },
@@ -113,12 +111,12 @@ export const DIRECOES = [
 const DADO = {
   gira: [[['dado', 2.2, 3.95, 1]], [['dado', 2.2, 7.2, 1.1]], [['dado', 2.2, 22.45, 1]]],
   20: [['sino', 1.3, 4.95, 2.6, 0.9]],
-  1: [['espelho', 2, 0, 1.4], ['explosao-longe', 1.6, 0, 4.4, 0.55]],
+  1: [['espelho', 2, 0, 1.4]],
 };
 const SAN_BAIXA = 0.3;      // com 30% da sanidade ou menos, a pessoa começa a ouvir sussurros
 const cenaDe = (id) => CENAS.find((c) => c.id === id) || null;
 
-const TROCA = 5;            // segundos de sobreposição entre uma música e outra
+const TROCA = 3;            // segundos de sobreposição entre uma música e outra
 const ABAFA = 6;            // segundos que o silêncio leva para abafar e sumir
 const VOZ_BAIXA = 0.38;     // quanto sobra da música quando alguém fala
 const ler = (k, d) => { try { const v = parseFloat(localStorage.getItem(k)); return isFinite(v) ? v : d; } catch (e) { return d; } };
@@ -164,6 +162,7 @@ function aplicarVol(s) {
   const alvo = surdo || emPausa ? 0 : geral * 0.95;
   if (alvo !== alvoVol) { alvoVol = alvo; rampa(gVol.gain, alvo, s == null ? 0.15 : s); }
   rampa(bMus.gain, curva(st.vol), 0.15); rampa(bAmb.gain, curva(st.volAmb), 0.15); rampa(bEf.gain, curva(st.volEf), 0.15);
+  if (agudo && ac.currentTime > agudo.pronto) rampa(agudo.g.gain, forcaAgudo(), 0.15);
 }
 
 // ---------- gravações ----------
@@ -292,6 +291,23 @@ function aplicarAbafado() {
   Voz.abafar(on && !Voz.souMestre);
 }
 
+// ---------- o agudo do silêncio: o ouvido em um lugar quieto demais ----------
+const AGUDO = 0.008;        // bem baixinho, uns 25 dB abaixo da música
+let agudo = null;
+const forcaAgudo = () => AGUDO * Math.min(1.5, curva(st.vol) / curva(60));
+function ligarAgudo(on) {
+  if (!on) {
+    const a = agudo; if (!a) return; agudo = null; rampa(a.g.gain, 0, 1.5);
+    setTimeout(() => { a.osc.forEach((o) => o.stop()); a.g.disconnect(); }, 3000);
+    return;
+  }
+  if (agudo) return;
+  const g = ac.createGain(); g.gain.value = 0; g.connect(gVol);
+  // dois tons quase iguais: o encontro deles faz o som oscilar de leve, sem parecer um apito
+  const osc = [[4180, 0.75], [4180.13, 0.25]].map(([hz, v]) => { const o = ac.createOscillator(), n = ac.createGain(); o.frequency.value = hz; n.gain.value = v; o.connect(n); n.connect(g); o.start(); return o; });
+  agudo = { g, osc, pronto: ac.currentTime + ABAFA * 0.6 + 4 }; rampa(g.gain, forcaAgudo(), 4, ABAFA * 0.6);
+}
+
 // ---------- dado: a música segura enquanto ele gira ----------
 let tDado = 0, tSolta = 0, ultimoDado = 0;
 function girar(r) {
@@ -312,7 +328,7 @@ function agendarSus(s) {
   tSus = setTimeout(() => {
     tSus = 0; if (!ouveVozes()) return;
     const k = fracSan / SAN_BAIXA, sorte = (l) => l[Math.floor(Math.random() * l.length)];
-    if (!emPausa) soar(sorte(EFEITOS.find((e) => e.id === (Math.random() < 0.2 ? 'respiracao' : 'sussurro')).sons), sorte(['esquerda', 'direita', 'tras', 'tras', 'chegando']), 0.9 - 0.45 * k);
+    if (!emPausa) soar(sorte(EFEITOS.find((e) => e.id === 'sussurro').sons), sorte(['esquerda', 'direita', 'tras', 'tras', 'chegando']), 0.9 - 0.45 * k);
     // quanto menos sanidade, mais vezes
     agendarSus(12 + 26 * k + Math.random() * (14 + 36 * k));
   }, s * 1000);
@@ -341,7 +357,7 @@ function soltar(x, s) {
   if (!x || x.solta) return;
   x.solta = true; clearTimeout(x.desiste);
   // a que sai segura o volume um instante, para as duas soarem juntas
-  rampa(x.g.gain, 0, s, s * 0.2);
+  rampa(x.g.gain, 0, s * 0.8, s * 0.2);
   if (x.detalhe) x.detalhe.parar(s);
   x.antes.forEach((v) => soltar(v, s)); x.antes = [];
   setTimeout(() => { x.el.pause(); x.el.removeAttribute('src'); x.el.load(); x.src.disconnect(); x.g.disconnect(); }, s * 1900 + 100);
@@ -387,7 +403,7 @@ function aplicar(pos) {
     // silêncio: o som vai abafando, como atrás de uma parede, e some
     const t = ac.currentTime, f = fSil.frequency;
     f.cancelScheduledValues(t); f.setValueAtTime(Math.max(FECHADO, f.value), t); f.exponentialRampToValueAtTime(FECHADO, t + ABAFA * 0.75);
-    rampa(gSil.gain, 0, ABAFA * 0.5, ABAFA * 0.45);
+    rampa(gSil.gain, 0, ABAFA * 0.5, ABAFA * 0.45); ligarAgudo(true);
     clearTimeout(tSil); tSil = setTimeout(() => { guardarPos(); pararTudo(0.1); }, ABAFA * 1350);
     return;
   }
@@ -395,7 +411,7 @@ function aplicar(pos) {
     calado = false; clearTimeout(tSil);
     const t = ac.currentTime, f = fSil.frequency;
     f.cancelScheduledValues(t); f.setValueAtTime(Math.max(FECHADO, f.value), t); f.exponentialRampToValueAtTime(ABERTO, t + 3.5);
-    rampa(gSil.gain, 1, 2.5);
+    rampa(gSil.gain, 1, 2.5); ligarAgudo(false);
   }
   if (!st.cena) { soltar(atual, TROCA); atual = null; }
   else if (!atual || atual.cena !== st.cena || atual.faixa !== st.faixa) tocarFaixa(st.cena, st.faixa, pos || 0, TROCA);
@@ -532,7 +548,7 @@ export const Trilha = {
   pausa(on) { emPausa = !!on; aplicarVol(TROCA); },
 
   // para testes: o que está soando de verdade neste PC
-  medir() { if (ac && !medidor) { medidor = ac.createAnalyser(); medidor.fftSize = 32768; barr.connect(medidor); } let db = null; if (medidor) { const b = new Float32Array(32768); medidor.getFloatTimeDomainData(b); let s = 0; for (const v of b) s += v * v; db = Math.round(10 * Math.log10(s / b.length + 1e-12)); } return { db, ctx: ac && ac.state, cena: atual && atual.cena, faixa: atual && atual.faixa, saindo: atual ? atual.antes.length : 0, tempo: posAtual(), ambs: [...ambs.keys()], mus: bMus && bMus.gain.value, amb: bAmb && bAmb.gain.value, vol: gVol && gVol.gain.value, duck: gDuck && gDuck.gain.value, sil: gSil && gSil.gain.value, corte: fSil && Math.round(fSil.frequency.value), abaf: fAbaf && Math.round(fAbaf.frequency.value), hold: gHold && gHold.gain.value, efs: soando.size, prontos: pedacos.size, susLigado: !!tSus, ganho: atual && atual.g.gain.value }; },
+  medir() { if (ac && !medidor) { medidor = ac.createAnalyser(); medidor.fftSize = 32768; barr.connect(medidor); } let db = null; if (medidor) { const b = new Float32Array(32768); medidor.getFloatTimeDomainData(b); let s = 0; for (const v of b) s += v * v; db = Math.round(10 * Math.log10(s / b.length + 1e-12)); } return { db, ctx: ac && ac.state, cena: atual && atual.cena, faixa: atual && atual.faixa, saindo: atual ? atual.antes.length : 0, tempo: posAtual(), ambs: [...ambs.keys()], mus: bMus && bMus.gain.value, amb: bAmb && bAmb.gain.value, vol: gVol && gVol.gain.value, duck: gDuck && gDuck.gain.value, sil: gSil && gSil.gain.value, corte: fSil && Math.round(fSil.frequency.value), abaf: fAbaf && Math.round(fAbaf.frequency.value), hold: gHold && gHold.gain.value, agudo: agudo ? agudo.g.gain.value : 0, efs: soando.size, prontos: pedacos.size, susLigado: !!tSus, ganho: atual && atual.g.gain.value }; },
 };
 const posDaVez = () => { const c = cenaDe(st.cena); return c ? paradas.get(arqAtual()) || c.faixas[st.faixa].ini || 0 : 0; };
 
