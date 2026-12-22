@@ -17,6 +17,24 @@ let euInfo = { nome: '', papel: '' }, euExtra = null;
 const trilhaEspera = new Map();
 const videoEls = new Map(), refFns = new Map();
 let tickFala = 0, tickQual = 0;
+let vozFx = null, vozFxDesfaz = null, vozFxFila = Promise.resolve();
+
+// troca a voz do mestre (null = voz normal). Uma troca por vez, na ordem dos cliques.
+function trocarVozFx(id) {
+  vozFxFila = vozFxFila.then(async () => {
+    base_();
+    if (vozFxDesfaz) { vozFxDesfaz(); vozFxDesfaz = null; }
+    vozFx = null;
+    if (id) {
+      const fx = await import('./vozfx.js');
+      try { pipe.fxIn.disconnect(); } catch (e) {}
+      try { vozFxDesfaz = await fx.montar(ctx(), id, pipe.fxIn, pipe.fxOut); vozFx = id; }
+      catch (e) { console.warn('QSMP: voz indisponível', e); try { pipe.fxIn.disconnect(); } catch (er) {} pipe.fxIn.connect(pipe.fxOut); }
+    }
+    notify();
+  });
+  return vozFxFila;
+}
 
 // configurações atuais
 let cfg = { input: 'default', output: 'default', inVol: 100, outVol: 100, mode: 'voz', sens: 60, ns: 'ia', echo: true, agc: true, kbps: 128, retorno: false, vols: {} };
@@ -62,7 +80,9 @@ function base_() {
   pipe.delay = a.createDelay(0.2); pipe.delay.delayTime.value = 0.04;
   pipe.gain.connect(pipe.hp); pipe.hp.connect(pipe.comp);
   pipe.comp.connect(pipe.an);
-  pipe.comp.connect(pipe.delay); pipe.delay.connect(pipe.gate);
+  // vozes do mestre (src/vozfx.js) entram entre o atraso e o portão
+  pipe.fxIn = a.createGain(); pipe.fxOut = a.createGain();
+  pipe.comp.connect(pipe.delay); pipe.delay.connect(pipe.fxIn); pipe.fxIn.connect(pipe.fxOut); pipe.fxOut.connect(pipe.gate);
   pipe.gate.connect(pipe.dest);
   pipe.gate.connect(pipe.mon);
   pipe.mon.connect(pipe.monDest);
@@ -421,6 +441,7 @@ export const Voz = {
     if (cam) { cam.getTracks().forEach((t) => t.stop()); cam = null; }
     if (tela) { tela.getTracks().forEach((t) => t.stop()); tela = null; }
     fecharFrente(); gateAberto = false;
+    if (vozFx) trocarVozFx(null);
     await r.leave();
     notify();
   },
@@ -433,6 +454,10 @@ export const Voz = {
   },
 
   surdo(sim) { deaf = sim; atualizarSaidas(); notify(); },
+
+  // vozes do mestre: id de src/vozfx.js, ou null para a voz normal
+  vozFx(id) { return trocarVozFx(id || null); },
+  vozFxAtual() { return vozFx; },
 
   // perfil, personagem e layout que os outros veem (fotos já em miniatura)
   perfil(extra) { euExtra = extra; if (info) info.send(meuEstado()); notify(); },
