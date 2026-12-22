@@ -2202,7 +2202,7 @@ class Component extends DCLogic {
     this.onDbl = () => { if (this.state.phase === 'rolling' && Date.now() - (this.rollAt || 0) > 400) this.skip(); };
     window.addEventListener('dblclick', this.onDbl);
     if (window.QSMP_REDE) window.QSMP_REDE.attach(this);
-    if (window.QSMP_PISTAS) { window.QSMP_PISTAS.sanidade = (codigo, email) => this.sanidadeDe(codigo, email); window.QSMP_PISTAS.attach(() => this.forceUpdate()); }
+    if (window.QSMP_PISTAS) { window.QSMP_PISTAS.sanidade = (codigo, email) => this.sanidadeDe(codigo, email); window.QSMP_PISTAS.temLanterna = (codigo, email) => this.temLanternaTatica(codigo, email); window.QSMP_PISTAS.attach(() => this.forceUpdate()); }
     if (window.QSMP_VOZ) { window.QSMP_VOZ.ouvir(() => this.forceUpdate()); window.QSMP_VOZ.aoFim(() => { if (this.state.liveKey) { const lc = this.allCamps().find((x) => x.key === this.state.liveKey); this.leaveLive(); this.setState({ fimAviso: { mestre: lc ? (lc.c.mestre || 'O mestre') : 'O mestre', titulo: lc && lc.c.aoVivo ? lc.c.aoVivo.titulo : '', camp: lc ? lc.c.nome : '' } }); } }); window.QSMP_VOZ.aoComando((d) => { if (d && d.tipo === 'ajuste') this.ajusteSessao(d.k, d.d, d.v); }); if (window.QSMP_VOZ.aoPausa) window.QSMP_VOZ.aoPausa((pz) => this.aoPausa(pz)); }
     window.addEventListener('paste', (e) => { if (!this.state.recPrev || !e.clipboardData) return; const f = [...e.clipboardData.files].find((x) => /^image\//.test(x.type)); if (f) { e.preventDefault(); this.importarRecorte(f); } });
     if (window.QSMP_TRILHA) window.QSMP_TRILHA.ouvir(() => this.forceUpdate());
@@ -2892,13 +2892,22 @@ class Component extends DCLogic {
   // ---------- pistas em 3D (livro do mestre > pistas, e a página da campanha) ----------
   // sanidade de quem joga nesta campanha, de 0 a 1 (null quando não tem ficha): decide qual versão da pista a pessoa vê
   sanidadeDe(codigo, email) {
-    const s = this.state; let ficha = null;
+    const ficha = this.fichaNaMesa(codigo, email), st = ficha ? this.statusFicha(ficha) : null;
+    return st && st.sanMax ? st.san / st.sanMax : null;
+  }
+  // a ficha de quem joga nesta campanha: a minha, ou a última que o jogador mandou para o mestre
+  fichaNaMesa(codigo, email) {
+    const s = this.state;
     if (email === s.email) {
       const lc = this.allCamps().find((x) => x.c.codigo === codigo), me = lc && (lc.c.membros || []).find((m) => m.email === email), ch = me && s.chars.find((c) => c.id === me.charId);
-      ficha = ch && ch.ficha;
-    } else { const x = this.rede && this.rede.fichaDe(codigo, email); ficha = x && x.char && x.char.ficha; }
-    const st = ficha ? this.statusFicha(ficha) : null;
-    return st && st.sanMax ? st.san / st.sanMax : null;
+      return (ch && ch.ficha) || null;
+    }
+    const x = this.rede && this.rede.fichaDe(codigo, email); return (x && x.char && x.char.ficha) || null;
+  }
+  // a Lanterna Tática do inventário vale como lanterna nas pistas
+  temLanternaTatica(codigo, email) {
+    const f = this.fichaNaMesa(codigo, email);
+    return !!f && (f.inventario || []).some((i) => /^\s*lanterna t[aá]tica\s*$/i.test((i && i.nome) || ''));
   }
   abrirPistas(codigo) { const c = this.rede && this.rede.campanha(codigo); if (c && window.QSMP_PISTAS) window.QSMP_PISTAS.abrirMestre(codigo, c.nome); }
   valsPistas(codigo) {
