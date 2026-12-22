@@ -27,7 +27,7 @@ Sem build. Sirva a pasta com qualquer servidor estático (ex.: `npx serve .`) e 
 - `src/telas/Main.dc.html` — o app inteiro (template + lógica).
 - `src/rede.js` — sincroniza campanhas entre os PCs.
 - `src/voz.js` — voz, câmera, tela e supressão de ruído.
-- `src/trilha.js` — trilha sonora da sessão: cenas, ambientes, intensidade em 3 níveis e sincronização com os jogadores.
+- `src/trilha.js` — trilha sonora da sessão: cenas, ambientes, intensidade em 3 níveis, efeitos com direção, som abafado, sussurros, dado e sincronização com os jogadores.
 - `trilhas/` — músicas de Kevin MacLeod (CC BY 4.0) e, em `trilhas/sons/`, gravações do BigSoundBank (CC0). Ver `trilhas/CREDITOS.md`.
 - `vendor/` — cópias locais do React, do Trystero e do RNNoise (assim o site não depende de CDN).
 - `design/Estetica.dc.html` — referência da estética.
