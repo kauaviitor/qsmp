@@ -1892,7 +1892,7 @@ Lembrar de mim por 30 dias
 <sc-for list="{{vzItens}}" as="x" hint-placeholder-count="4"><sc-if value="{{x.tit}}" hint-placeholder-val="{{ false }}"><p class="pz-sec">{{x.nome}}</p></sc-if><sc-if value="{{x.bot}}" hint-placeholder-val="{{ true }}"><div class="vz-grade"><sc-for list="{{x.vozes}}" as="v" hint-placeholder-count="3"><button onClick="{{v.ativar}}" aria-pressed="{{v.press}}" class="{{v.cls}}" style="min-height: 64px"><b>{{v.nome}}</b><small>{{v.desc}}</small></button></sc-for></div></sc-if></sc-for>
 <p class="tr-tocando" role="status">{{vzRecado}}</p>
 <sc-if value="{{vzAtiva}}" hint-placeholder-val="{{ false }}"><button onClick="{{vzNormal}}" class="tr-sil">voltar à voz normal</button></sc-if>
-<p class="pz-dica">Para se ouvir com a voz mudada, ligue "ouvir minha voz" nas configurações de áudio, de preferência com fone.</p>
+<div class="tr-linha" style="align-items: center; gap: 12px"><span id="vz-ouvir-t">Me ouvir (use fone para não dar eco)</span><button onClick="{{vzOuvir}}" role="switch" aria-checked="{{vzOuvirP}}" aria-labelledby="vz-ouvir-t" style="{{vzOuvirTrack}}"><span style="{{vzOuvirKnob}}"></span></button></div>
 </div>
 </sc-if>
 <sc-if value="{{livroTrilha}}" hint-placeholder-val="{{ false }}">
@@ -2865,7 +2865,7 @@ class Component extends DCLogic {
   // ---------- telas de pausa: o mestre cobre a tela de todos (livro do mestre > tela) ----------
   esconderImg(e) { if (e && e.target) e.target.style.display = 'none'; }
   valsVoz() {
-    const VP = window.QSMP_VOZ, atual = VP && VP.vozFxAtual ? VP.vozFxAtual() : null, pedida = this.state.vzPedida;
+    const VP = window.QSMP_VOZ, atual = VP && VP.vozFxAtual ? VP.vozFxAtual() : null, pedida = this.state.vzPedida, ouvindo = !!(VP && VP.meOuvindo && VP.meOuvindo());
     const G = [['criaturas', [['monstro', 'Monstro', 'grave, pesado e rasgado'], ['possuido', 'Possuído', 'duas vozes de uma vez'], ['demonio', 'Demônio', 'bem grave, com rosnado'], ['pequena', 'Criatura pequena', 'aguda, tipo goblin'], ['enxame', 'Enxame', 'várias vozes juntas']]],
       ['sobrenatural', [['fantasma', 'Fantasma', 'distante, eco e tremor'], ['sussurro', 'Sussurro da Entidade', 'quase só ar'], ['invertida', 'Voz invertida', 'eco de trás pra frente'], ['glitch', 'Glitch', 'picota e trava']]],
       ['objetos', [['radio', 'Rádio', 'abafado, com chiado'], ['telefone', 'Telefone', 'ligação antiga'], ['fita', 'Gravação antiga', 'fita velha oscilando'], ['altofalante', 'Alto-falante', 'caixa de som de escola']]]];
@@ -2880,6 +2880,8 @@ class Component extends DCLogic {
     return {
       abrirVoz: () => this.setState({ livroAba: 'voz' }),
       vzItens: itens, vzAtiva: !!mostrada, vzNormal: () => trocar(null),
+      vzOuvir: () => { if (VP && VP.meOuvir) { VP.meOuvir(!VP.meOuvindo()); this.forceUpdate(); } },
+      vzOuvirP: ouvindo ? 'true' : 'false', vzOuvirTrack: this.swTrack(ouvindo), vzOuvirKnob: this.swKnob(ouvindo),
       vzRecado: !VP || !VP.vozFx ? 'entre na call para usar as vozes' : mostrada ? 'falando como: ' + nomeAtual : 'sua voz normal',
     };
   }
