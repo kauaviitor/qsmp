@@ -17,7 +17,7 @@ let euInfo = { nome: '', papel: '' }, euExtra = null;
 const trilhaEspera = new Map();
 const videoEls = new Map(), refFns = new Map();
 let tickFala = 0, tickQual = 0;
-let vozFx = null, vozFxDesfaz = null, vozFxFila = Promise.resolve();
+let vozFx = null, vozFxDesfaz = null, vozFxFila = Promise.resolve(), meOuvir = false;
 
 // troca a voz do mestre (null = voz normal). Uma troca por vez, na ordem dos cliques.
 function trocarVozFx(id) {
@@ -140,7 +140,7 @@ function aplicarAjustes() {
   if (!pipe.gain) return;
   const t = ctx().currentTime;
   pipe.gain.gain.setTargetAtTime(Math.max(0, cfg.inVol) / 100, t, 0.02);
-  pipe.mon.gain.setTargetAtTime(cfg.retorno ? 1 : 0, t, 0.02);
+  pipe.mon.gain.setTargetAtTime(cfg.retorno || meOuvir ? 1 : 0, t, 0.02);
   if (pipe.monAudio) pipe.monAudio.volume = Math.min(1, cfg.outVol / 100);
 }
 
@@ -442,6 +442,7 @@ export const Voz = {
     if (tela) { tela.getTracks().forEach((t) => t.stop()); tela = null; }
     fecharFrente(); gateAberto = false;
     if (vozFx) trocarVozFx(null);
+    if (meOuvir) { meOuvir = false; aplicarAjustes(); }
     await r.leave();
     notify();
   },
@@ -458,6 +459,9 @@ export const Voz = {
   // vozes do mestre: id de src/vozfx.js, ou null para a voz normal
   vozFx(id) { return trocarVozFx(id || null); },
   vozFxAtual() { return vozFx; },
+  // botão "me ouvir" da aba de voz (não mexe nas configurações salvas)
+  meOuvir(sim) { meOuvir = !!sim; base_(); aplicarAjustes(); notify(); },
+  meOuvindo() { return meOuvir; },
 
   // perfil, personagem e layout que os outros veem (fotos já em miniatura)
   perfil(extra) { euExtra = extra; if (info) info.send(meuEstado()); notify(); },
