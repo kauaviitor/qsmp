@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=Cinzel:wght@500&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#0A0A0A}
 a{color:#EDEDED}a:hover{color:#FFFFFF}
@@ -179,9 +179,16 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .pz-tc{position:absolute;left:36px;top:30px;margin:0;font-family:'Courier New',ui-monospace,monospace;font-size:14px;letter-spacing:.2em;color:#CFCFCF;text-shadow:0 0 6px rgba(255,255,255,.4)}
 .pz-ritual{background:radial-gradient(ellipse at 50% 50%,rgba(80,0,0,.5),rgba(6,0,0,.84) 70%);animation:pzIn 1.4s ease both,pzSangue 1.6s ease-in-out infinite}
 @keyframes pzSangue{0%,100%{box-shadow:inset 0 0 120px rgba(120,0,0,.4)}12%{box-shadow:inset 0 0 220px rgba(170,0,0,.65)}36%{box-shadow:inset 0 0 180px rgba(150,0,0,.55)}}
-.pz-sigilo{width:min(420px,58vh);height:auto;overflow:visible;animation:pzPulso 1.6s ease-in-out infinite}
+.pz-sigilo{width:min(500px,62vh);height:auto;overflow:visible;animation:pzPulso 1.6s ease-in-out infinite}
 @keyframes pzPulso{0%,100%{filter:drop-shadow(0 0 8px rgba(255,40,30,.35))}12%{filter:drop-shadow(0 0 28px rgba(255,40,30,.95))}26%{filter:drop-shadow(0 0 12px rgba(255,40,30,.5))}36%{filter:drop-shadow(0 0 24px rgba(255,40,30,.8))}}
-.pz-sigilo circle,.pz-sigilo polygon{fill:none;stroke:#E5463A;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pz-r{fill:none;stroke:#E5463A;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;animation:pzRisco 2.4s cubic-bezier(.5,0,.3,1) both}
+@keyframes pzRisco{from{stroke-dashoffset:1}}
+.pz-surge{animation:pzSurge 1.6s ease both}@keyframes pzSurge{from{opacity:0;transform:scale(.6)}}
+.pz-g1,.pz-g2,.pz-g3,.pz-olho,.pz-flash{transform-origin:200px 200px}.pz-g1{animation:pzGira 80s linear infinite}.pz-g2{animation:pzGira 45s linear infinite reverse}.pz-g3{animation:pzGira 30s linear infinite}
+.pz-olho{animation:pzBate 1.6s ease-in-out infinite}@keyframes pzBate{0%,100%{transform:scale(.9)}12%{transform:scale(1.25)}36%{transform:scale(1.1)}}
+.pz-flash{animation:pzFlash 1.8s ease-out 4.6s both}@keyframes pzFlash{from{opacity:0;transform:scale(.3)}25%{opacity:.85}to{opacity:0;transform:scale(1.15)}}
+.pz-brasa{fill:#FF6A4A;transform-box:fill-box;animation:pzBrasa 5s linear infinite}@keyframes pzBrasa{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(6px,-150px)}}
+.pz-runa{font-family:Cinzel,"Times New Roman",serif;fill:#E5463A;animation:pzLetra 2.2s ease both}
 .pz-traco{stroke-dasharray:1;stroke-dashoffset:1;animation:pzTraco 2.6s ease forwards}
 .pz-traco.d2{animation-delay:.9s;animation-duration:3.4s}
 .pz-traco.d3{animation-delay:2s}
@@ -194,8 +201,8 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 @keyframes pzGira{to{transform:rotate(360deg)}}
 .pz-sigilo .pz-nucleo{fill:#E5463A;stroke:none;transform-origin:200px 200px;animation:pzNucleo 1.6s ease-in-out infinite}
 @keyframes pzNucleo{0%,100%{transform:scale(.8)}12%{transform:scale(1.35)}36%{transform:scale(1.15)}}
-.pz-rit-tit{margin:0;font-family:Caveat,'Segoe Print',cursive;font-size:48px;font-weight:700;line-height:1;color:#F4DAD6;text-shadow:0 0 18px rgba(255,40,30,.6);animation:pzLetra 2s ease 1s both}
-.pz-rit-sub{margin:0;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:#C98E88;animation:pzLetra 2s ease 1.6s both}
+.pz-rit-tit{margin:0;font-family:Caveat,'Segoe Print',cursive;font-size:48px;font-weight:700;line-height:1;color:#F4DAD6;text-shadow:0 0 18px rgba(255,40,30,.6);animation:pzLetra 2s ease 4.8s both}
+.pz-rit-sub{margin:0;font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:#C98E88;animation:pzLetra 2s ease 5.4s both}
 .pz-membrana{background:radial-gradient(ellipse at 50% 50%,rgba(14,14,24,.5),rgba(0,0,2,.92) 75%);animation:pzIn 2.2s ease both,pzRespira 6s ease-in-out infinite}
 @keyframes pzRespira{0%,100%{box-shadow:inset 0 0 200px 60px #000}50%{box-shadow:inset 0 0 340px 160px #000}}
 .pz-rachas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -1661,17 +1668,46 @@ Lembrar de mim por 30 dias
 <sc-if value="{{pzRitual}}" hint-placeholder-val="{{ false }}">
 <div class="pz-centro">
 <svg class="pz-sigilo" viewBox="0 0 400 400" aria-hidden="true">
-<g class="pz-gira"><circle cx="200" cy="200" r="186" class="pz-ticks"></circle></g>
-<g class="pz-gira2"><circle cx="200" cy="200" r="172" class="pz-arco"></circle></g>
-<circle cx="200" cy="200" r="158" pathLength="1" class="pz-traco"></circle>
-<polygon points="200,50 288.2,321.4 57.3,153.6 342.7,153.6 111.8,321.4" pathLength="1" class="pz-traco d2"></polygon>
-<circle cx="200" cy="200" r="62" pathLength="1" class="pz-traco d3"></circle>
-<circle cx="200" cy="50" r="9" pathLength="1" class="pz-traco d4"></circle>
-<circle cx="342.7" cy="153.6" r="9" pathLength="1" class="pz-traco d4"></circle>
-<circle cx="288.2" cy="321.4" r="9" pathLength="1" class="pz-traco d4"></circle>
-<circle cx="111.8" cy="321.4" r="9" pathLength="1" class="pz-traco d4"></circle>
-<circle cx="57.3" cy="153.6" r="9" pathLength="1" class="pz-traco d4"></circle>
-<circle cx="200" cy="200" r="10" class="pz-nucleo"></circle>
+<defs>
+<path id="pzTxtFora" d="M200,200 m-171,0 a171,171 0 1,1 342,0 a171,171 0 1,1 -342,0"></path>
+<path id="pzTxtDentro" d="M200,200 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"></path>
+<radialGradient id="pzLuz"><stop offset="0" stop-color="#FFD2C8"></stop><stop offset=".35" stop-color="#FF4A35"></stop><stop offset="1" stop-color="#FF4A35" stop-opacity="0"></stop></radialGradient>
+</defs>
+<circle cx="200" cy="200" r="194" pathLength="1" class="pz-r" stroke-width="1.8"></circle>
+<circle cx="200" cy="200" r="188" pathLength="1" class="pz-r" stroke-width=".7" style="animation-delay: .2s"></circle>
+<g class="pz-g1 pz-surge" style="animation-delay: .5s"><circle cx="200" cy="200" r="191" fill="none" stroke="#E5463A" stroke-width="3" stroke-dasharray="1 7" opacity=".7"></circle></g>
+<g class="pz-g2"><text font-size="12.5" letter-spacing="2.6" class="pz-runa" style="animation-delay: .6s"><textPath href="#pzTxtFora">NON FRANGETIS CIRCULUM · NE RESPICIATIS · SANGUIS APERIT VELUM · OCULUS VIDET OMNIA · </textPath></text></g>
+<circle cx="200" cy="200" r="160" pathLength="1" class="pz-r" stroke-width="1.4" style="animation-delay: .8s"></circle>
+<g class="pz-g3 pz-surge" style="animation-delay: 1.1s"><circle cx="200" cy="200" r="151" fill="none" stroke="#E5463A" stroke-width="9" stroke-dasharray="2 3 6 3 1 9 4 5" opacity=".55"></circle></g>
+<circle cx="200" cy="200" r="142" pathLength="1" class="pz-r" stroke-width=".8" style="animation-delay: 1s"></circle>
+<polygon points="200,60 309.5,113.4 333.1,231.8 260.8,326.1 139.2,326.1 66.9,231.8 90.5,113.4" pathLength="1" class="pz-r" stroke-width=".9" style="animation-delay: 1.4s; opacity: .7"></polygon>
+<polygon points="200,60 260.8,326.1 90.5,113.4 333.1,231.8 66.9,231.8 309.5,113.4 139.2,326.1" pathLength="1" class="pz-r" stroke-width="1.6" style="animation-delay: 1.6s; animation-duration: 3.2s"></polygon>
+<g class="pz-surge" style="animation-delay: 3.2s">
+<circle cx="200" cy="60" r="11" fill="#140202" stroke="#E5463A" stroke-width="1.3"></circle><circle cx="200" cy="60" r="3" fill="#E5463A"></circle>
+<circle cx="309.5" cy="113.4" r="11" fill="#140202" stroke="#E5463A" stroke-width="1.3"></circle><circle cx="309.5" cy="113.4" r="3" fill="#E5463A"></circle>
+<circle cx="333.1" cy="231.8" r="11" fill="#140202" stroke="#E5463A" stroke-width="1.3"></circle><circle cx="333.1" cy="231.8" r="3" fill="#E5463A"></circle>
+<circle cx="260.8" cy="326.1" r="11" fill="#140202" stroke="#E5463A" stroke-width="1.3"></circle><circle cx="260.8" cy="326.1" r="3" fill="#E5463A"></circle>
+<circle cx="139.2" cy="326.1" r="11" fill="#140202" stroke="#E5463A" stroke-width="1.3"></circle><circle cx="139.2" cy="326.1" r="3" fill="#E5463A"></circle>
+<circle cx="66.9" cy="231.8" r="11" fill="#140202" stroke="#E5463A" stroke-width="1.3"></circle><circle cx="66.9" cy="231.8" r="3" fill="#E5463A"></circle>
+<circle cx="90.5" cy="113.4" r="11" fill="#140202" stroke="#E5463A" stroke-width="1.3"></circle><circle cx="90.5" cy="113.4" r="3" fill="#E5463A"></circle>
+</g>
+<circle cx="200" cy="200" r="92" pathLength="1" class="pz-r" stroke-width="1.3" style="animation-delay: 2.4s"></circle>
+<g class="pz-g1"><text font-size="10" letter-spacing="2.2" class="pz-runa" style="animation-delay: 2.8s"><textPath href="#pzTxtDentro">SANGUIS · MORS · SCIENTIA · VIS · TIMOR · SANGUIS · MORS · SCIENTIA · </textPath></text></g>
+<circle cx="200" cy="200" r="68" pathLength="1" class="pz-r" stroke-width="1" style="animation-delay: 2.9s"></circle>
+<polygon points="200,134 257.2,233 142.8,233" pathLength="1" class="pz-r" stroke-width="1.2" style="animation-delay: 3.3s; animation-duration: 1.6s"></polygon>
+<polygon points="200,266 257.2,167 142.8,167" pathLength="1" class="pz-r" stroke-width="1.2" style="animation-delay: 3.5s; animation-duration: 1.6s"></polygon>
+<g class="pz-olho">
+<path d="M158,200 Q200,166 242,200 Q200,234 158,200 Z" pathLength="1" class="pz-r" fill="#140202" stroke-width="1.6" style="animation-delay: 3.9s; animation-duration: 1.2s"></path>
+<g class="pz-surge" style="animation-delay: 4.4s"><circle cx="200" cy="200" r="14" fill="none" stroke="#E5463A" stroke-width="1.4"></circle><ellipse cx="200" cy="200" rx="3.2" ry="11" fill="#FF5A44"></ellipse></g>
+</g>
+<circle cx="200" cy="200" r="190" fill="url(#pzLuz)" class="pz-flash"></circle>
+<circle cx="170" cy="320" r="1.6" class="pz-brasa" style="animation-delay: 4.8s"></circle>
+<circle cx="232" cy="300" r="1.2" class="pz-brasa" style="animation-delay: 5.6s"></circle>
+<circle cx="140" cy="280" r="1.4" class="pz-brasa" style="animation-delay: 6.3s"></circle>
+<circle cx="262" cy="330" r="1.8" class="pz-brasa" style="animation-delay: 7.1s"></circle>
+<circle cx="205" cy="340" r="1.3" class="pz-brasa" style="animation-delay: 7.9s"></circle>
+<circle cx="118" cy="250" r="1.1" class="pz-brasa" style="animation-delay: 8.6s"></circle>
+<circle cx="285" cy="262" r="1.5" class="pz-brasa" style="animation-delay: 9.2s"></circle>
 </svg>
 <h2 class="pz-rit-tit">ritual em andamento</h2>
 <p class="pz-rit-sub">não quebrem o círculo · não olhem para trás</p>
