@@ -42,3 +42,22 @@ Mudança feita: conversão de MP3 para M4A (AAC, 128 kbps).
 
 Joseph Sardin, BigSoundBank (https://bigsoundbank.com), em domínio público (CC0).
 O crédito não é exigido, mas fica aqui de agradecimento.
+
+### Efeitos do soundboard (arquivos ef-*)
+
+Todos em domínio público (CC0). Mudanças feitas: corte, ajuste de volume, eco em alguns e conversão para M4A.
+O número é o da página do som no site de origem.
+
+BigSoundBank, Joseph Sardin: porta-1 (1703), porta-3 (0539), batidas-4 (0401), passos-3 (0181),
+caindo-2 (1647), caindo-4 (0247), tiro-5 (0438).
+
+Freesound (https://freesound.org/s/NUMERO/):
+
+- impacto-2: Poligonstudio (441593); impacto-3: Osvoldon (653294); impacto-4: rickeyc (165109)
+- grito-2: stuxer (401211); grito-4: AderuMoro (320740)
+- vidro-4: spookymodem (202093); vidro-5: m1a2t3z4 (112213)
+- tiro-2: michorvath (427595); tiro-4: Resaural (541164)
+- arrombada-2: kyles (452609)
+- criatura-2: iut_Paris8 (567723); criatura-4: Khrinx (565024); criatura-5: Resaural (466871)
+- luz-1: mmaruska (232447)
+- telefone-1: knufds (345805); telefone-2: CHallSmith (870608); telefone-5: jpkweli (154770)
