@@ -1858,7 +1858,7 @@ Lembrar de mim por 30 dias
 <p class="pz-sec">ambiente por cima</p>
 <div class="tr-linha"><label for="tr-volamb">Volume do ambiente, para todos</label><span>{{trVolAmb}}%</span></div>
 <input id="tr-volamb" type="range" min="0" max="100" value="{{trVolAmb}}" onChange="{{trSetVolAmb}}" class="rng">
-<div class="tr-ambs"><sc-for list="{{trAmbs}}" as="x" hint-placeholder-count="4"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" class="{{x.cls}}"><svg class="tr-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg>{{x.nome}}</button></sc-for></div>
+<div class="tr-ambs" style="grid-template-columns: repeat(3, minmax(0, 1fr))"><sc-for list="{{trAmbs}}" as="x" hint-placeholder-count="3"><button onClick="{{x.ativar}}" aria-pressed="{{x.press}}" class="{{x.cls}}"><svg class="tr-ic" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="{{x.ic}}"></path></svg>{{x.nome}}</button></sc-for></div>
 <details class="tr-cred"><summary>créditos das músicas</summary><p>{{trCreditos}}</p><p>Músicas de Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), convertidas para M4A. Licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons: By Attribution 4.0</a>.</p><p>Gravações de chuva, floresta, passos e outros sons: Joseph Sardin, <a href="https://bigsoundbank.com" target="_blank" rel="noopener">BigSoundBank.com</a>.</p></details>
 </div>
 </sc-if>
@@ -2842,7 +2842,6 @@ class Component extends DCLogic {
       alivio: 'M4 11.5L12 5l8 6.5M6.5 10v9h11v-9M12 19v-4',
       chuva: 'M7 15a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.3 1.5A3.3 3.3 0 0 1 17 15M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5',
       floresta: 'M12 3l5.5 7h-3l4 6h-13l4-6h-3zM12 16v5',
-      hospital: 'M3 12h4l2.5-6 4 12 2.5-6h5',
       passos: 'M8 4c1.7 0 2.5 1.8 2.5 4S9.700 12 8.300 12 5.500 10.500 5.500 8 6.300 4 8 4zM6.500 14.500h3v1a1.500 1.500 0 0 1-3 0zM16 8c1.700 0 2.500 1.800 2.500 4s-.8 4-2.200 4-2.800-1.500-2.800-4S14.300 8 16 8zM14.500 18.500h3v.5a1.500 1.500 0 0 1-3 0z',
       batidas: 'M6 21V4h9v17M3 21h15M12 12.500h.01M18.500 8l2-1M18.500 12h2.500M18.500 16l2 1',
       sussurro: 'M4 6h11a4 4 0 0 1 0 8h-4l-4 4v-4H4zM19 17.500h.01M16 20h.01M21 13h.01',
