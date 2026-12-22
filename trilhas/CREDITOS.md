@@ -34,6 +34,9 @@ Mudança feita: conversão de MP3 para M4A (AAC, 128 kbps).
 - "Chase Pulse" Kevin MacLeod (incompetech.com)
 - "Plaint" Kevin MacLeod (incompetech.com)
 - "Decline" Kevin MacLeod (incompetech.com)
+- "Day of Chaos" Kevin MacLeod (incompetech.com)
+- "Volatile Reaction" Kevin MacLeod (incompetech.com)
+- "Unlight" Kevin MacLeod (incompetech.com)
 
 ## Gravações (pasta sons)
 
