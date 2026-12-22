@@ -56,7 +56,7 @@ export const CENAS = [
 ];
 export const AMBIENTES = [
   { id: 'chuva', nome: 'Chuva' }, { id: 'floresta', nome: 'Floresta' },
-  { id: 'hospital', nome: 'Hospital' }, { id: 'radio', nome: 'Rádio' },
+  { id: 'radio', nome: 'Rádio' },
 ];
 export const NIVEIS = ['calmo', 'tenso', 'desesperador'];
 
@@ -74,10 +74,6 @@ const SONS = {
       { arqs: [['coruja-1', 0.18], ['coruja-2', 0.16]], cada: [22, 60], ini: 8, lado: 0.9 },
       { arqs: [['galho', 0.5]], cada: [35, 90], ini: 20, lado: 1 },
       { arqs: [['passos-folhas', 1]], cada: [80, 170], ini: 55, lado: 0.9, dura: 9 }],
-  },
-  hospital: {
-    fundo: [['corredor', 0.75], ['ventilacao', 0.18]],
-    solto: [{ arqs: [['monitor', 0.07]], cada: [16, 34], ini: 4, lado: 0.5 }],
   },
   radio: {
     fundo: [['walkie', 1.4]],
