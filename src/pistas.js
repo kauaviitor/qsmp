@@ -23,13 +23,13 @@ const ARQ = /^data:(image\/(jpeg|png|webp)|audio\/[\w.+-]+)(;[\w=.+-]+)*;base64,
 function limpar(p) {
   if (!p || typeof p !== 'object' || !/^[a-z]{2,12}$/.test(p.modelo) || typeof p.id !== 'string' || p.id.length > 60) return null;
   const c = {}, imgs = {}; let peso = 0;
-  Object.entries(p.c || {}).slice(0, 80).forEach(([k, v]) => {
+  Object.entries(p.c || {}).slice(0, 160).forEach(([k, v]) => {
     if (typeof v === 'string') c[k] = v.slice(0, 8000);
     else if (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))) c[k] = v;
     else if (Array.isArray(v)) c[k] = v.filter((x) => typeof x === 'string').slice(0, 20).map((x) => x.slice(0, 3000));
   });
   const n = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
-  Object.entries(p.imgs || {}).slice(0, 14).forEach(([k, g]) => {
+  Object.entries(p.imgs || {}).slice(0, 26).forEach(([k, g]) => {
     if (!g || typeof g.u !== 'string' || !ARQ.test(g.u)) return;
     peso += g.u.length; if (peso > 32e6) return;
     imgs[k] = { u: g.u, x: Math.min(1, Math.max(0, n(g.x, .5))), y: Math.min(1, Math.max(0, n(g.y, .5))), z: Math.min(4, Math.max(1, n(g.z, 1))) };
@@ -64,6 +64,9 @@ const base = (modo, codigo) => ({ modo, codigo, fechar, aoMudar: (f) => { ouvint
 // ---------- mestre ----------
 const camp = (codigo) => (Rede.campanha ? Rede.campanha(codigo) : null);
 const membros = (codigo) => ((camp(codigo) || {}).membros || []).filter((m) => m.email && m.email !== eu());
+// uma mudança de cada vez, para uma não apagar a outra
+let fila = Promise.resolve();
+const emFila = (f) => (fila = fila.then(f).catch((e) => console.error(e)));
 async function marcar(codigo, id, email, estado) {
   const r = await uma('minhas', chave(codigo, id)); if (!r) return;
   r.envio = r.envio || {};
@@ -71,11 +74,29 @@ async function marcar(codigo, id, email, estado) {
   else if (!(estado === 'recebeu' && r.envio[email] === 'viu')) r.envio[email] = estado;
   await por('minhas', r); mudou();
 }
+// o que o jogador fez com a pista: o mestre fica sabendo na hora
+const FEZ = { achou: 'achou o detalhe escondido em', montou: 'juntou os pedaços de', queimou: 'queimou' };
+async function anotar(codigo, id, email, oque) {
+  const r = await uma('minhas', chave(codigo, id)); if (!r) return;
+  r.feitos = r.feitos || {}; const f = r.feitos[email] = r.feitos[email] || {};
+  if (f[oque]) return;
+  f[oque] = Date.now(); await por('minhas', r); mudou();
+  const m = membros(codigo).find((x) => x.email === email) || {};
+  avisoMestre((m.nome || m.jogador || 'Um jogador') + ' ' + FEZ[oque] + ' “' + (r.p.nome || 'uma pista') + '”');
+}
+function avisoMestre(t) {
+  let c = document.getElementById('pista-fez');
+  if (!c) { c = document.createElement('div'); c.id = 'pista-fez'; c.setAttribute('role', 'status'); c.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:95;display:grid;gap:8px;justify-items:center;width:max-content;max-width:calc(100% - 32px);pointer-events:none'; document.body.appendChild(c); }
+  const b = document.createElement('div'); b.textContent = t;
+  b.style.cssText = 'padding:11px 20px;border-radius:999px;background:#EDEDED;color:#0A0A0A;font:500 15px/1.35 system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.6);transition:opacity .4s';
+  c.appendChild(b); setTimeout(() => { b.style.opacity = 0; }, 8000); setTimeout(() => b.remove(), 8500);
+}
 const pacote = (p, quieta) => ({ t: 'mostrar', quieta: !!quieta, p: { id: p.id, modelo: p.modelo, nome: p.nome, c: p.c, imgs: p.imgs, mini: p.mini } });
 async function entregar(codigo, id, emails) {
   const r = await uma('minhas', chave(codigo, id)); if (!r) return;
-  r.envio = r.envio || {};
+  r.envio = r.envio || {}; r.feitos = r.feitos || {};
   for (const email of emails) {
+    delete r.feitos[email];
     const foi = Rede.pista(codigo, email, pacote(r.p));
     r.envio[email] = foi ? 'enviada' : 'fila';
     const k = chave(codigo, id) + '|' + email;
@@ -91,16 +112,27 @@ async function recolher(codigo, id) {
     else if (r.envio[email] === 'fila') await tirar('fila', k);
     else await por('fila', { chave: k, codigo, email, id, recolher: true });
   }
-  r.envio = {}; await por('minhas', r); mudou();
+  r.envio = {}; r.feitos = {}; await por('minhas', r); mudou();
 }
 
 // ---------- jogador ----------
 async function contar() {
-  try { const c = {}, m = eu() + '|'; (await todas('encontradas')).forEach((x) => { if (x.chave.startsWith(m)) c[x.codigo] = (c[x.codigo] || 0) + 1; }); contagem = c; avisar(); } catch (e) {}
+  try { const c = {}, m = eu() + '|'; (await todas('encontradas')).forEach((x) => { if (x.chave.startsWith(m) && !x.sumiu) c[x.codigo] = (c[x.codigo] || 0) + 1; }); contagem = c; avisar(); } catch (e) {}
 }
+// guarda o que eu fiz com a pista e conta ao mestre; se ele estiver fora, conto quando ele voltar
+async function fiz(codigo, id, oque, some) {
+  const r = await uma('encontradas', chave(codigo, id));
+  if (r) {
+    r.feitos = Object.assign({}, r.feitos, { [oque]: Date.now() });
+    if (oque === 'queimou' && some) { r.sumiu = true; r.p = { id, modelo: r.p.modelo, nome: r.p.nome, c: {}, imgs: {}, mini: '' }; }
+    await por('encontradas', r); if (r.sumiu) { contar(); mudou(); }
+  }
+  Rede.pistaAoMestre(codigo, { t: 'estado', id, e: oque });
+}
+const minhaSanidade = (codigo) => () => (P.sanidade ? P.sanidade(codigo, eu()) : null);
 function mostrarAqui({ codigo, p }) {
   if (quadro) { espera.push({ codigo, p }); return; }
-  abrir(Object.assign(base('jogador', codigo), { pista: p, viu: () => Rede.pistaAoMestre(codigo, { t: 'estado', id: p.id, e: 'viu' }) }));
+  abrir(Object.assign(base('jogador', codigo), { pista: p, sanidade: minhaSanidade(codigo), viu: () => emFila(() => fiz(codigo, p.id, 'viu')), fez: (id, o, some) => emFila(() => fiz(codigo, id, o, some)) }));
 }
 function avisoGuardada(n, codigo) {
   let b = document.getElementById('pista-nova'); if (b) b.remove();
@@ -112,6 +144,7 @@ function avisoGuardada(n, codigo) {
 
 const P = {
   ponte: null,
+  sanidade: null, // o site coloca aqui a conta da sanidade: (codigo, email) => de 0 a 1, ou null sem ficha
   attach(f) { avisar = f; contar(); },
   quantas: (codigo) => contagem[codigo] || 0,
   contar,
@@ -119,18 +152,18 @@ const P = {
   abrirMestre(codigo, nome) {
     abrir(Object.assign(base('mestre', codigo), {
       campanha: nome || '',
-      listar: async () => (await todas('minhas')).filter((x) => x.chave.startsWith(eu() + '|' + codigo + '|')).map((x) => copia(Object.assign({}, x.p, { envio: x.envio || {} }))),
-      guardar: async (p) => { const q = copia(p); delete q.envio; const k = chave(codigo, q.id), r = await uma('minhas', k); await por('minhas', { chave: k, codigo, id: q.id, p: q, envio: (r && r.envio) || {} }); },
+      listar: async () => (await todas('minhas')).filter((x) => x.chave.startsWith(eu() + '|' + codigo + '|')).map((x) => copia(Object.assign({}, x.p, { envio: x.envio || {}, feitos: x.feitos || {} }))),
+      guardar: async (p) => { const q = copia(p); delete q.envio; delete q.feitos; const k = chave(codigo, q.id), r = await uma('minhas', k); await por('minhas', { chave: k, codigo, id: q.id, p: q, envio: (r && r.envio) || {}, feitos: (r && r.feitos) || {} }); },
       apagar: (id) => tirar('minhas', chave(codigo, id)),
-      quem: () => membros(codigo).map((m) => ({ email: m.email, nome: m.nome || m.jogador || 'Jogador', jogador: m.jogador || '', online: Rede.jogadorOnline(codigo, m.email) })),
-      mostrar: (id, emails) => entregar(codigo, id, emails),
-      recolher: (id) => recolher(codigo, id),
+      quem: () => membros(codigo).map((m) => ({ email: m.email, nome: m.nome || m.jogador || 'Jogador', jogador: m.jogador || '', online: Rede.jogadorOnline(codigo, m.email), san: P.sanidade ? P.sanidade(codigo, m.email) : null })),
+      mostrar: (id, emails) => emFila(() => entregar(codigo, id, emails)),
+      recolher: (id) => emFila(() => recolher(codigo, id)),
     }));
   },
   abrirEncontradas(codigo) {
     abrir(Object.assign(base('encontradas', codigo), {
-      listar: async () => (await todas('encontradas')).filter((x) => x.chave.startsWith(eu() + '|' + codigo + '|')).map((x) => copia(Object.assign({}, x.p, { quando: x.em }))),
-      viu: (id) => Rede.pistaAoMestre(codigo, { t: 'estado', id, e: 'viu' }),
+      listar: async () => (await todas('encontradas')).filter((x) => x.chave.startsWith(eu() + '|' + codigo + '|') && !x.sumiu).map((x) => copia(Object.assign({}, x.p, { quando: x.em, feitos: x.feitos || {} }))),
+      sanidade: minhaSanidade(codigo), viu: (id) => emFila(() => fiz(codigo, id, 'viu')), fez: (id, o, some) => emFila(() => fiz(codigo, id, o, some)),
     }));
   },
 
@@ -139,7 +172,9 @@ const P = {
     if (!d || typeof d !== 'object') return;
     try {
       if (de.souMestre) {
-        if (d.t === 'estado' && typeof d.id === 'string' && ['recebeu', 'viu'].includes(d.e) && de.email && membros(codigo).some((m) => m.email === de.email)) await marcar(codigo, d.id, de.email, d.e);
+        if (d.t !== 'estado' || typeof d.id !== 'string' || !de.email || !membros(codigo).some((m) => m.email === de.email)) return;
+        if (d.e === 'recebeu' || d.e === 'viu') await emFila(() => marcar(codigo, d.id, de.email, d.e));
+        else if (Object.hasOwn(FEZ, d.e)) await emFila(() => anotar(codigo, d.id, de.email, d.e));
         return;
       }
       if (!de.doMestre) return;
@@ -157,6 +192,10 @@ const P = {
       if (d.quieta) avisoGuardada(p.nome || 'sem nome', codigo); else mostrarAqui({ codigo, p });
     } catch (e) { console.error(e); }
   },
+  // (jogador) o mestre entrou no site: conto o que fiz enquanto ele estava fora
+  async mestreVoltou(codigo) {
+    try { for (const x of await todas('encontradas')) if (x.chave.startsWith(eu() + '|' + codigo + '|')) for (const o of Object.keys(x.feitos || {})) Rede.pistaAoMestre(codigo, { t: 'estado', id: x.p.id, e: o }); } catch (e) { console.error(e); }
+  },
   // (mestre) um jogador entrou no site: entrega o que ficou esperando por ele
   async entrou(codigo, email) {
     try {
@@ -165,7 +204,7 @@ const P = {
       for (const f of minhas) {
         const r = await uma('minhas', chave(codigo, f.id));
         const foi = f.recolher ? Rede.pista(codigo, email, { t: 'recolher', id: f.id }) : !r || Rede.pista(codigo, email, pacote(r.p, true));
-        if (foi) { await tirar('fila', f.chave); if (r && !f.recolher) await marcar(codigo, f.id, email, 'enviada'); }
+        if (foi) { await tirar('fila', f.chave); if (r && !f.recolher) await emFila(() => marcar(codigo, f.id, email, 'enviada')); }
       }
     } catch (e) { console.error(e); }
   },

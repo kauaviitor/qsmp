@@ -77,7 +77,7 @@ function abrirSala(codigo, host, dono, campId) {
     if (d && d.email) s.emails.set(peerId, d.email);
     if (d && d.host) {
       s.hostPeers.add(peerId);
-      if (!s.host) { enviarPendentes(codigo, peerId); enviarFicha(codigo, peerId); }
+      if (!s.host) { enviarPendentes(codigo, peerId); enviarFicha(codigo, peerId); if (window.QSMP_PISTAS) setTimeout(() => window.QSMP_PISTAS.mestreVoltou(codigo), 1800); }
     } else if (s.host) {
       const c = minhasCamps().find((x) => x.codigo === codigo);
       if (c) camp.send({ dono: eu(), camp: c }, { target: peerId });
