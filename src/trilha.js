@@ -92,9 +92,21 @@ const SONS = {
 };
 // Efeitos que o mestre solta na hora. Cada efeito tem variações; cada variação tem camadas
 // que tocam juntas: [gravação, volume, começo, duração, velocidade]
-// A lista está vazia de propósito: o usuário vai escolher os sons novos ouvindo antes.
-// Formato: { id: 'vidro', nome: 'Vidro', sons: [[['vidro', 2, 1.4, 1.5]]] }
-export const EFEITOS = [];
+// Os sons foram escolhidos um a um pelo mestre. ic: qual desenho o botão usa.
+const ef = (arq, nome, grupo, ic, g) => ({ id: arq, nome, grupo, ic, sons: [[['ef-' + arq, g || 1.3, 0, 60]]] });
+export const EFEITOS = [
+  ef('porta-1', 'Porta', 'suspense', 'porta'), ef('porta-3', 'Porta pesada', 'suspense', 'porta'),
+  ef('batidas-4', 'Batidas', 'suspense', 'batidas'), ef('passos-3', 'Passos na escada', 'suspense', 'passos'),
+  ef('caindo-4', 'Lata caindo', 'suspense', 'caindo'), ef('caindo-2', 'Prato quebrando', 'suspense', 'caindo'),
+  ef('impacto-2', 'Impacto fundo', 'susto', 'impacto'), ef('impacto-3', 'Impacto enorme', 'susto', 'impacto'), ef('impacto-4', 'Impacto de filme', 'susto', 'impacto'),
+  ef('grito-2', 'Grito de homem', 'susto', 'grito'), ef('grito-4', 'Grito de mulher', 'susto', 'grito'),
+  ef('vidro-4', 'Garrafa quebrando', 'susto', 'vidro'), ef('vidro-5', 'Janela quebrando', 'susto', 'vidro'),
+  ef('tiro-2', 'Espingarda', 'ação', 'tiro'), ef('tiro-5', 'Magnum', 'ação', 'tiro'), ef('tiro-4', 'Tiro longe', 'ação', 'tiro'),
+  ef('arrombada-2', 'Porta arrombada', 'ação', 'arrombada'),
+  ef('criatura-2', 'Respiração', 'paranormal', 'criatura'), ef('criatura-4', 'Guincho', 'paranormal', 'criatura'), ef('criatura-5', 'Chamado', 'paranormal', 'criatura'),
+  ef('luz-1', 'Luz falhando', 'paranormal', 'luz'),
+  ef('telefone-1', 'Telefone antigo', 'investigação', 'telefone'), ef('telefone-2', 'Telefone ecoando', 'investigação', 'telefone'), ef('telefone-5', 'Celular vibrando', 'investigação', 'celular'),
+];
 // o que ouve quem está com a sanidade baixa
 const SUSSURROS = [[['sussurro-1', 8, 7.9, 6.5]], [['sussurro-1', 8, 16, 6]], [['sussurro-2', 8, 0.6, 7]]];
 export const DIRECOES = [
@@ -239,9 +251,18 @@ async function aquecer() {
   for (const c of todos) { try { await pedaco(c); } catch (e) { aquecido = false; } }
 }
 const soando = new Set();
-async function soar(camadas, dir, forca) {
+// só um efeito do soundboard por vez: o novo faz o anterior sumir rápido, sem corte seco
+let vezEf = 0;
+const efAtuais = new Set();
+function soltarEfeitos() {
+  efAtuais.forEach(({ s, corta }) => { rampa(corta.gain, 0, 0.12); try { s.stop(ac.currentTime + 0.35); } catch (e) {} });
+  efAtuais.clear();
+}
+async function soar(camadas, dir, forca, unico) {
   mesa(); aplicarVol();
+  const vez = unico ? ++vezEf : 0; if (unico) soltarEfeitos();
   let bufs; try { bufs = await Promise.all(camadas.map(pedaco)); } catch (e) { return false; }
+  if (unico && vez !== vezEf) return false;   // outro efeito foi pedido enquanto este carregava
   const t = ac.currentTime + 0.02;
   camadas.forEach(([, g, , , vel], i) => {
     const s = ac.createBufferSource(), n = ac.createGain(), f = ac.createBiquadFilter();
@@ -263,13 +284,13 @@ async function soar(camadas, dir, forca) {
       }
       f.connect(p); fim = p;
     }
-    fim.connect(bEf); soando.add(s);
-    s.onended = () => { fim.disconnect(); soando.delete(s); };
+    const corta = ac.createGain(), item = { s, corta }; fim.connect(corta); corta.connect(bEf); soando.add(s); if (unico) efAtuais.add(item);
+    s.onended = () => { fim.disconnect(); corta.disconnect(); soando.delete(s); efAtuais.delete(item); };
     s.start(t);
   });
   return true;
 }
-const calarEfeitos = () => soando.forEach((s) => { try { s.stop(); } catch (e) {} });
+const calarEfeitos = () => { vezEf++; soando.forEach((s) => { try { s.stop(); } catch (e) {} }); };
 
 // ---------- abafado (desmaio, explosão): tudo como debaixo d'água ----------
 let abafEu = false, estaAbaf = false;
@@ -341,7 +362,7 @@ function efeitoRecebido(d, doMestre) {
   if (!doMestre) return;
   if (d.tipo === 'abafar') { abafEu = !!d.on; aplicarAbafado(); return; }
   const e = EFEITOS.find((x) => x.id === d.id); if (!e) return;
-  soar(e.sons[Math.abs(Math.floor(+d.v || 0)) % e.sons.length], DIRECOES.some((x) => x.id === d.dir) ? d.dir : 'normal');
+  soar(e.sons[Math.abs(Math.floor(+d.v || 0)) % e.sons.length], DIRECOES.some((x) => x.id === d.dir) ? d.dir : 'normal', 1, true);
 }
 
 // ---------- música ----------
