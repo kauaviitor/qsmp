@@ -81,3 +81,12 @@ export function tocarFita(buf, velho, tras, fim) {
   return true;
 }
 export function pararFita() { if (!fita) return; const f = fita; fita = null; for (const s of f.l) { s.onended = null; try { s.stop(); } catch { } } f.g.disconnect(); }
+
+// ---------- segredos ----------
+export const encaixe = () => { if (!ctx) return; sopro(0, .16, 3100, .9, .2, 'bandpass', .15); sopro(.05, .3, 5200, .7, .09, 'highpass', .1); batida(.14, 170, .07); };
+export const zumbido = () => { if (ctx) { clique(); sopro(.05, .5, 5400, 14, .1, 'bandpass', .3); sopro(.2, .3, 7200, 18, .07, 'bandpass', .3); } };
+export function achado() { if (!ctx) return; const t = ctx.currentTime; for (const [f, d, v] of [[523, 0, .07], [622, .14, .06], [784, .3, .05], [1175, .3, .02]]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(v, t + d + .03); g.gain.exponentialRampToValueAtTime(.0001, t + d + 2.2); o.connect(g); g.connect(saida); g.connect(eco); o.start(t + d); o.stop(t + d + 2.3); } batida(.4, 58, .9); }
+export const fosforo = () => { if (ctx) { sopro(0, .12, 3800, .8, .5, 'highpass', .2); sopro(.1, .7, 1500, .6, .35, 'bandpass', .2); } };
+export function fogo(d) { if (!ctx) return; for (const [f, q, v, tipo] of [[420, .5, .3, 'lowpass'], [1300, .7, .1, 'bandpass']]) { const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime; s.buffer = chiado; s.loop = true; b.type = tipo; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 1.2); g.gain.setValueAtTime(v, t + d * .75); g.gain.linearRampToValueAtTime(0, t + d); s.connect(b).connect(g).connect(saida); s.start(t); s.stop(t + d + .1); } }
+// voz sem palavra nenhuma, perto do ouvido
+export function sussurro(d = 2, forca = 1) { if (!ctx) return; let t = 0; while (t < d) { const s = .08 + Math.random() * .2; for (const [f, v] of [[1500 + Math.random() * 900, .1], [3400 + Math.random() * 1500, .07], [6200, .03]]) sopro(t, s, f, 3.5, v * forca, 'bandpass', .5); t += s * (.75 + Math.random() * .7); } }
