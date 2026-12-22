@@ -8,6 +8,7 @@ import dePessoa from './modelos-pessoa.js';
 import deObjeto from './modelos-objeto.js';
 import deNovos from './modelos-novos.js';
 import segredos from './segredos.js';
+import deLanterna, { NOMES, TECLA, icone } from './lanternas.js';
 import { editor } from './editor.js';
 const $ = (i) => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, PI = Math.PI;
@@ -96,6 +97,9 @@ function passoAnims(dt) { for (const a of anims) { if (a.r !== rodada) { anims.d
 
 // ---------- estado ----------
 let atual = null, fase = 'mesa', noEditor = false, lanternaLigada = false, uvLigada = false, fez = () => {}, marcando = null;
+// o que o jogador carrega: { lan, uv, bateria: minutos ou 0, carga: { lan, uv } }. Sem isso (mestre), vale tudo
+let posse = null, criarLanterna = null, gastou = () => {}; const VULTO = .011, tem = (t) => !posse || !!posse[t], carga = (t) => (posse?.bateria ? posse.carga?.[t] ?? 1 : 1);
+const salaApagada = () => (atual?.v('lanterna') && !noEditor ? VULTO : 1), noEscuro = () => salaApagada() < 1 && !lanternaLigada && !uvLigada;
 const giro = { x: 0, y: 0, vx: 0, vy: 0, alvoY: null, solto: 0 }, zoom = { v: 1, alvo: 1 }, mouse = { x: 0, y: 0, sx: 0, sy: 0 }, quadro = { w: 8.4, h: 4.1 }, luz = { sala: 1, lan: 0, geral: 0, uv: 0 }, pan = { x: 0, y: 0 };
 const enquadrar = (w, h, ms = 1200) => { const a = quadro.w, b = quadro.h; return anda(ms, (t) => { quadro.w = mix(a, w, t); quadro.h = mix(b, h, t); }); };
 const luzes = (sala, lan, ms = 900, uv = 0) => { const a = luz.sala, b = luz.lan, c = luz.uv; return anda(ms, (t) => { luz.sala = mix(a, sala, t); luz.lan = mix(b, lan, t); luz.uv = mix(c, uv, t); }); };
@@ -225,21 +229,50 @@ async function montar(d) { // cria a pista a partir dos dados que o mestre preen
 }
 function descartar(p) { if (!p) return; SG.limpar(p); if (p === atual || !atual) p.limpar?.(); else P.usar(atual.estilo); cena.remove(p.raiz); p.raiz.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m && !p.mats.includes(m)) { m.map?.dispose(); m.dispose(); } }); for (const m of p.mats) { for (const k of ['map', 'bumpMap', 'emissiveMap', 'alphaMap']) m[k]?.dispose(); m.dispose(); } }
 function dica(t, ms) { clearTimeout(relogioDica); $('dica').textContent = t || $('dica').textContent; $('dica').style.opacity = t ? 1 : 0; if (ms) relogioDica = setTimeout(() => { $('dica').style.opacity = 0; }, ms); }
-function botoes() { const l = fase === 'livre'; $('b-lacre').hidden = fase !== 'lacre'; $('b-juntar').hidden = fase !== 'pedacos'; $('b-queimar').hidden = !l || noEditor || !atual?.v('queimavel'); for (const i of ['b-virar', 'b-menos', 'b-mais']) $(i).hidden = !l && fase !== 'lacre'; for (const i of ['b-ler', 'b-luz', 'b-uv', 'b-novo']) $(i).hidden = !l; $('b-luz').setAttribute('aria-pressed', lanternaLigada); $('b-uv').setAttribute('aria-pressed', uvLigada); const ac = $('b-acoes'), foco = [...ac.children].indexOf(document.activeElement); ac.replaceChildren(...((l && atual?.acoes?.()) || []).map(([t, f, no, rot]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.disabled = !!no; if (rot) { b.setAttribute('aria-label', rot); b.className = 'num'; } b.onclick = () => f(); return b; })); if (foco >= 0) ac.children[foco]?.focus({ preventScroll: true }); document.body.style.setProperty('--bh', ($('barra').offsetHeight || 44) + 'px'); }
-function limparTela() { rodada++; troca = null; ritmo = 1; reto(); anims.clear(); legenda(''); $('faixa').classList.remove('vai'); }
+function botoes() { const l = fase === 'livre'; $('b-lacre').hidden = fase !== 'lacre'; $('b-juntar').hidden = fase !== 'pedacos'; $('b-queimar').hidden = !l || noEditor || !atual?.v('queimavel'); for (const i of ['b-virar', 'b-menos', 'b-mais']) $(i).hidden = !l && fase !== 'lacre'; $('b-ler').hidden = !l || noEscuro(); $('b-novo').hidden = !l; cinto(); const ac = $('b-acoes'), foco = [...ac.children].indexOf(document.activeElement); ac.replaceChildren(...((l && atual?.acoes?.()) || []).map(([t, f, no, rot]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.disabled = !!no; if (rot) { b.setAttribute('aria-label', rot); b.className = 'num'; } b.onclick = () => f(); return b; })); if (foco >= 0) ac.children[foco]?.focus({ preventScroll: true }); document.body.style.setProperty('--bh', ($('barra').offsetHeight || 44) + 'px'); }
+// os ícones no canto: o que o jogador carrega, a tecla de cada um e a carga
+function cinto() { const l = fase === 'livre'; for (const [t, i, on] of [['lan', 'b-luz', lanternaLigada], ['uv', 'b-uv', uvLigada]]) { const b = $(i), c = carga(t); b.hidden = !l || !tem(t); b.setAttribute('aria-pressed', on); b.classList.toggle('vazia', c <= 0); b.lastElementChild.hidden = !posse?.bateria; b.lastElementChild.firstElementChild.style.width = Math.ceil(c * 100) + '%'; b.title = `${NOMES[t]}: tecla ${TECLA[t]}`; } }
+function ligar(t) {
+  if (fase !== 'livre' || !tem(t)) return; const uv = t === 'uv', ja = uv ? uvLigada : lanternaLigada;
+  if (!ja && carga(t) <= 0) { S.clique(); dica('Sem bateria. Só o mestre pode recarregar.', 4000); return; }
+  lanternaLigada = !uv && !ja; uvLigada = uv && !ja; if (uv) S.zumbido(); else S.clique();
+  if (ja) { luzes(salaApagada(), 0, 500); dica(''); } else if (uv) { luzes(0, 0, 420, 1); dica('Passe a luz pela frente e pelo verso.', 4500); } else luzes(0, 1, 160); botoes();
+}
+function gastar(dt) { const t = lanternaLigada ? 'lan' : uvLigada ? 'uv' : ''; if (!t || !posse?.bateria || noEditor) return; const a = carga(t), n = Math.max(0, a - dt / 60000 / posse.bateria); posse.carga[t] = n; if (Math.ceil(a * 100) !== Math.ceil(n * 100)) { cinto(); gastou(t, n); } if (!n && fase === 'livre') { ligar(t); dica('A bateria acabou.', 5000); } }
+// o mestre entregou, tirou ou recarregou com uma pista aberta
+function mochila(n) { const a = posse; if (fase === 'mesa' || fase === 'item' || !a || !n) return false; posse = n; if (fase !== 'livre') return false; let nova = false; if (lanternaLigada && !n.lan) { lanternaLigada = false; luzes(salaApagada(), 0, 300); } if (uvLigada && !n.uv) { uvLigada = false; luzes(salaApagada(), 0, 300); }
+  for (const t of ['lan', 'uv']) if (n[t] && !a[t]) { nova = true; S.metal(.3); S.achado(); dica(`Você recebeu: ${NOMES[t]}. Tecla ${TECLA[t]}.`, 7000); const b = $(t === 'uv' ? 'b-uv' : 'b-luz'); b.classList.remove('nova'); void b.offsetWidth; b.classList.add('nova'); } else if (!n[t] && a[t]) { nova = true; dica(`O mestre pegou a ${NOMES[t].toLowerCase()} de volta.`, 5000); } botoes(); return nova; }
+// ---------- item recebido: a lanterna vem do escuro, acende na mão e passa a luz pelo rosto do jogador ----------
+async function receber(t, fim = () => {}) {
+  S.acordar(); limparTela(); fase = 'anima'; const r = rodada, uv = t === 'uv'; noEditor = false; $('mesa').hidden = true; $('exame').hidden = true; $('ganhou').hidden = true; descartar(atual); atual = null;
+  const antesM = mats.splice(0), p = criarLanterna(t); p.mats = mats.splice(0); mats.push(...antesM); p.passo = () => { const f = p.frente(cam); p.acende(p.k, f); $('clarao').style.opacity = p.k * f ** 9 * .95; }; p.k = 0; p.uvItem = uv; p.raiz.visible = false; cena.add(p.raiz); atual = p;
+  $('clarao').className = uv ? 'uv' : ''; Object.assign(giro, { x: .5, y: -PI * 1.95, vx: 0, vy: 0, alvoY: null }); zoom.alvo = zoom.v = 1; Object.assign(luz, { sala: 1, lan: 0, geral: 0, uv: 0 }); quadro.w = 4.7; quadro.h = 3.5; A.clima('sala'); A.tocarClima(false); S.ambiente(.12); await R.compileAsync?.(cena, cam); if (r !== rodada) return;
+  p.raiz.visible = true; S.batida(.4, 55, .9); const y0 = .55; Object.assign(desvio, { x: 1.4, y: -3.6, z: -2, rz: 2.4 }); clarear(1.25, 1300); if (!calmo) setTimeout(() => r === rodada && S.arrasto(.35), 250);
+  await mexe(1500, (k) => { desvio.x = mix(1.4, 0, k); desvio.y = mix(-3.6, y0, k) + Math.sin(k * PI) * .5; desvio.z = mix(-2, 0, k); desvio.rz = mix(2.4, .12, k); giro.y = mix(-PI * 1.95, -PI * 1.12, k); giro.x = mix(.5, .1, k); p.corpo.rotation.x = mix(-7, 0, k); }, saida); if (r !== rodada) return;
+  S.metal(.35, 1500); tremer(.25); await pausa(420); if (r !== rodada) return; uv ? S.zumbido() : S.clique(); luzes(uv ? .42 : .5, 0, 200);
+  if (!calmo) for (const k of [1, .15, .8, .3]) { p.k = k; await pausa(55); } p.k = 1; await pausa(260); if (r !== rodada) return;
+  setTimeout(() => r === rodada && S.anuncio(), 500); await mexe(1900, (k) => { giro.y = mix(-PI * 1.12, -.5, k); desvio.rz = mix(.12, .16, k); }); if (r !== rodada) return; luzes(1, 0, 900); fase = 'item'; giro.alvoY = null;
+  $('ganhou-n').textContent = NOMES[t]; $('ganhou-d').replaceChildren(...(uv ? ['Mostra o que foi escrito com tinta invisível. Com uma pista na mão, aperte ', tecla('U'), '.'] : ['Com uma pista na mão, aperte ', tecla('F'), ' para ligar e desligar.'])); $('ganhou').hidden = false; $('ganhou-ok').focus({ preventScroll: true }); S.achado();
+  $('ganhou-ok').onclick = async () => { if (fase !== 'item') return; fase = 'anima'; $('ganhou').hidden = true; S.papel(.4, .3); const x = giro.x, y = giro.y, k0 = p.k; S.clique();
+    await mexe(700, (k) => { p.k = k0 * Math.max(0, 1 - k * 4); giro.x = mix(x, .3, k); giro.y = mix(y, -.2, k); desvio.x = mix(0, quadro.h * cam.aspect * .52, k); desvio.y = mix(y0, -2.1, k); desvio.z = mix(0, -1.2, k); p.raiz.scale.setScalar(1); p.corpo.scale.setScalar(mix(1, .18, k)); luz.geral = mix(1.25, .2, k); }, queda); if (r !== rodada) return; S.encaixe(); $('clarao').style.opacity = 0; reto(); fim(); };
+}
+const tecla = (l) => { const k = document.createElement('kbd'); k.textContent = l; return k; };
+function limparTela() { rodada++; $('ganhou').hidden = true; $('clarao').style.opacity = 0; troca = null; ritmo = 1; reto(); anims.clear(); legenda(''); $('faixa').classList.remove('vai'); }
 function mesa() {
-  limparTela(); fase = 'mesa'; noEditor = false; descartar(atual); atual = null; $('mesa').hidden = false; $('exame').hidden = true; lanternaLigada = uvLigada = false; Object.assign(luz, { sala: 1, lan: 0, geral: 0, uv: 0 }); zoom.alvo = zoom.v = 1; S.ambiente(.05); A.tocarClima(false);
+  limparTela(); $('ganhou').hidden = true; $('clarao').style.opacity = 0; fase = 'mesa'; noEditor = false; descartar(atual); atual = null; $('mesa').hidden = false; $('exame').hidden = true; lanternaLigada = uvLigada = false; Object.assign(luz, { sala: 1, lan: 0, geral: 0, uv: 0 }); zoom.alvo = zoom.v = 1; S.ambiente(.05); A.tocarClima(false);
 }
 const legenda = (t) => { const e = $('legenda'); e.classList.remove('vem'); if (t) { void e.offsetWidth; e.textContent = t; e.classList.add('vem'); } };
 // mostra uma pista do jeito que o jogador vê. É por aqui que o site vai chamar.
 async function mostrar(d, op = {}) {
-  S.acordar(); limparTela(); fase = 'anima'; const r = rodada; noEditor = !!op.editor; fez = op.fez || (() => {}); marcando = null; $('mesa').hidden = true; if (!op.quieto) S.batida(.35, 60, .8); $('monta').hidden = false; luz.geral = 0; descartar(atual); atual = null;
+  S.acordar(); limparTela(); fase = 'anima'; const r = rodada; noEditor = !!op.editor; posse = op.posse || null; gastou = op.gastou || (() => {}); fez = op.fez || (() => {}); marcando = null; $('mesa').hidden = true; if (!op.quieto) S.batida(.35, 60, .8); $('monta').hidden = false; luz.geral = 0; descartar(atual); atual = null;
   let p; try { await new Promise((ok) => setTimeout(ok, 40)); p = await montar(d); p.raiz.visible = true; await R.compileAsync?.(cena, cam); } catch (e) { console.error(e); $('monta').hidden = true; if (r === rodada) voltar(); return; }
   $('monta').hidden = true; if (r !== rodada) { descartar(p); return; } atual = p; await comecar(op);
 }
 async function terminar() { // o modelo acabou de se abrir: a pista fica na mão do jogador
   if (instante) { fase = 'livre'; return; } SG.abriu(atual); if (atual.d.louco && atual.v('sanSussurro')) sussurrar(atual); A.revelar(0); if (A.temFim()) mexe(2600, A.revelar);
-  if (atual.v('lanterna') && !noEditor) { lanternaLigada = true; S.batida(.3, 90, .4); await luzes(0, 0, 260); await espera(550); S.clique(); luz.lan = 1; fase = 'livre'; botoes(); dica('A luz caiu. Mova a lanterna e arraste para girar.', 6500); }
+  if (atual.v('lanterna') && !noEditor) { const r = rodada, acende = tem('lan') && carga('lan') > 0; S.batida(.3, 90, .4); await luzes(0, 0, 260); await pausa(550); if (r !== rodada) return;
+    if (acende) { lanternaLigada = true; S.clique(); luz.lan = 1; fase = 'livre'; botoes(); dica('A luz caiu. Mova a lanterna e arraste para girar.', 6500); }
+    else { fase = 'livre'; botoes(); dica(tem('lan') ? 'A luz caiu, e a sua lanterna está sem bateria.' : 'A luz caiu. Sem uma lanterna, não dá para ler.', 9000); luzes(VULTO, 0, 2600); } }
   else { fase = 'livre'; botoes(); dica(atual.dica || 'Arraste para girar e ver o verso. ' + (matchMedia('(pointer:coarse)').matches ? 'Use dois dedos para aproximar.' : 'Use a roda do mouse para aproximar.'), 7000); }
 }
 // quem está com a sanidade baixa ouve vozes enquanto olha
@@ -271,8 +304,8 @@ $('volta').onclick = async () => { limparTela(); $('exame').hidden = true; fase 
 $('b-lacre').onclick = () => { if (fase === 'lacre') atual.quebrar(); };
 const virar = () => { if (fase !== 'livre' && fase !== 'lacre') return; giro.alvoY = (Math.round((giro.alvoY ?? giro.y) / PI) + 1) * PI; giro.vx = giro.vy = 0; S.papel(.35, .35); };
 $('b-virar').onclick = virar;
-$('b-luz').onclick = () => { lanternaLigada = !lanternaLigada; uvLigada = false; S.clique(); lanternaLigada ? luzes(0, 1, 160) : luzes(1, 0, 500); botoes(); };
-$('b-uv').onclick = () => { uvLigada = !uvLigada; lanternaLigada = false; S.zumbido(); uvLigada ? luzes(0, 0, 420, 1) : luzes(1, 0, 500); if (uvLigada) dica('Passe a luz pela frente e pelo verso.', 4500); botoes(); };
+$('b-luz').onclick = () => ligar('lan'); $('b-uv').onclick = () => ligar('uv');
+addEventListener('keydown', (e) => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.querySelector('dialog[open]')) return; const t = { f: 'lan', u: 'uv' }[e.key.toLowerCase()]; if (!t) return; if (fase === 'item') { if (t === (atual.uvItem ? 'uv' : 'lan')) { atual.k = atual.k ? 0 : 1; S.clique(); } } else ligar(t); });
 $('b-juntar').onclick = () => SG.encaixar();
 { const b = $('b-queimar'); let certeza = 0; b.onclick = () => { if (!certeza) { b.textContent = 'Queimar mesmo?'; certeza = setTimeout(() => { certeza = 0; b.textContent = 'Queimar'; }, 3500); return; } clearTimeout(certeza); certeza = 0; b.textContent = 'Queimar'; if (fase !== 'livre') return; fase = 'fogo'; giro.alvoY = Math.round(giro.y / (2 * PI)) * 2 * PI; zoom.alvo = 1; lanternaLigada = uvLigada = false; botoes(); dica(''); atual.limpar?.(); luzes(.3, 0, 900); fez('queimou'); const r = rodada; SG.queimar(() => { if (r === rodada) $('volta').click(); }); }; }
 $('b-mais').onclick = () => { zoom.alvo = lim(zoom.alvo * 1.35, 1, 4); }; $('b-menos').onclick = () => { zoom.alvo = lim(zoom.alvo / 1.35, 1, 4); };
@@ -293,7 +326,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (fase === 'pedacos') { SG.dedo.move(mouse); return; }
   const dx = e.clientX - a[0], dy = e.clientY - a[1]; a[0] = e.clientX; a[1] = e.clientY; andou += Math.abs(dx) + Math.abs(dy);
   if (dedos.size === 2) { const [p, q] = [...dedos.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (pinca) zoom.alvo = lim(zoom.alvo * d / pinca, 1, 4); pinca = d; return; }
-  if (fase !== 'livre' && fase !== 'lacre') return; if (andou > 4) giro.alvoY = null; const k = .0085 / Math.sqrt(zoom.v); giro.vy = dx * k; giro.vx = dy * k * .8; const e1 = giro.vy, e2 = giro.vx; giro.vy = lim(e1, -.05, .05); giro.vx = lim(e2, -.03, .03); giro.y += e1; giro.x = lim(giro.x + e2, -1.15, 1.15); giro.solto = 0;
+  if (fase !== 'livre' && fase !== 'lacre' && fase !== 'item') return; if (andou > 4) giro.alvoY = null; const k = .0085 / Math.sqrt(zoom.v); giro.vy = dx * k; giro.vx = dy * k * .8; const e1 = giro.vy, e2 = giro.vx; giro.vy = lim(e1, -.05, .05); giro.vx = lim(e2, -.03, .03); giro.y += e1; giro.x = lim(giro.x + e2, -1.15, 1.15); giro.solto = 0;
 });
 const solta = (e) => { if (!dedos.delete(e.pointerId)) return; pinca = 0; SG.dedo.solta(); canvas.classList.remove('pega'); if (e.type === 'pointerup' && andou < 8) { if (fase === 'livre' && marcando) { const l = SG.lugar(mouse); if (l) { const f = marcando; marcando = null; f(l.t); } } else if (fase === 'livre' && !noEditor && SG.clique(mouse, uvLigada)) fez('achou'); else if (fase === 'livre' && atual.toque) tocar(); else if (fase === 'lacre' && acerta(atual.selo)) atual.quebrar(); } };
 canvas.addEventListener('pointerup', solta); canvas.addEventListener('pointercancel', solta);
@@ -304,10 +337,10 @@ canvas.addEventListener('keydown', (e) => { if (fase !== 'livre' && fase !== 'la
 // ---------- quadro a quadro ----------
 const v3 = new T.Vector3(), nz = new T.Vector3(); let antes = 0, tempo = 0, lentos = 0, contados = 0;
 export function passo(dt) {
-  tempo += dt / 1000; passoAnims(dt); const s = Math.min(1, dt / 1000 * 7); mouse.sx += (mouse.x - mouse.sx) * s * 1.6; mouse.sy += (mouse.y - mouse.sy) * s * 1.6; zoom.v += (zoom.alvo - zoom.v) * s;
+  tempo += dt / 1000; passoAnims(dt); gastar(dt); const s = Math.min(1, dt / 1000 * 7); mouse.sx += (mouse.x - mouse.sx) * s * 1.6; mouse.sy += (mouse.y - mouse.sy) * s * 1.6; zoom.v += (zoom.alvo - zoom.v) * s;
   if (atual) {
     if (!dedos.size) { giro.solto += dt; if (giro.alvoY !== null) { giro.y += (giro.alvoY - giro.y) * s * .75; giro.x += -giro.x * s * .7; if (Math.abs(giro.alvoY - giro.y) < .002) giro.alvoY = null; }
-      else { giro.y += giro.vy; giro.x = lim(giro.x + giro.vx, -1.15, 1.15); const a = Math.pow(.9, dt / 16.7); giro.vx *= a; giro.vy *= a; if (giro.solto > 700) { const n = Math.round(giro.y / PI) * PI; if (Math.abs(n - giro.y) < .7) giro.y += (n - giro.y) * s * .22; giro.x += -giro.x * s * .22; } } }
+      else { giro.y += giro.vy; giro.x = lim(giro.x + giro.vx, -1.15, 1.15); const a = Math.pow(.9, dt / 16.7); giro.vx *= a; giro.vy *= a; if (fase === 'item' && giro.solto > 900) giro.y += dt * .00022; else if (giro.solto > 700) { const n = Math.round(giro.y / PI) * PI; if (Math.abs(n - giro.y) < .7) giro.y += (n - giro.y) * s * .22; giro.x += -giro.x * s * .22; } } }
     const r = atual.raiz, boia = calmo ? 0 : 1; r.position.set((r.userData.x || 0) + desvio.x, Math.sin(tempo * .9) * .018 * boia + desvio.y, desvio.z); r.rotation.set(giro.x + Math.sin(tempo * .7) * .012 * boia + desvio.rx, giro.y + Math.sin(tempo * .53) * .02 * boia + desvio.ry, desvio.rz); r.scale.setScalar(1);
     r.updateMatrixWorld(); nz.set(0, 0, 1).applyQuaternion(r.quaternion); v3.copy(cam.position).sub(r.position).normalize(); atual.passo?.(nz.dot(v3));
     atual.quadro?.(dt);
@@ -320,7 +353,7 @@ export function passo(dt) {
   cam.position.set(pan.x + tb, pan.y + tc + desce, d + .15); cam.lookAt(pan.x + tb * .5, pan.y + tc * .5 + desce, 0);
   // luz
   const g = luz.geral * (tremor > .35 && Math.random() > .55 ? .25 : 1), sa = luz.sala * g, q = A.quadro(dt, g, mix(.35, 1, luz.sala)); luzEnv = sa + luz.lan * g * .05; hemi.color.copy(q.hemi); chave.color.copy(q.chave); hemi.intensity = mix(.018, .55, luz.sala) * g * q.kh + q.clarao * .5; contra.intensity = .35 * sa * q.kc + q.clarao; chave.intensity = 3.1 * sa * q.kc + q.clarao * 3.2; luzEnv = Math.max(luzEnv * Math.min(1.1, q.kc), q.clarao * .8); chave.castShadow = luz.sala > .02 || q.clarao > .02; chave.position.set(-3 + mouse.sx * 1.6 + q.fx, 4.4 + mouse.sy + q.fy, 6.5); for (const m of atual?.mats || []) m.envMapIntensity = m.userData.env * luzEnv;
-  const pisca = calmo ? 1 : .96 + .04 * Math.sin(tempo * 31) * Math.sin(tempo * 7.3); lanterna.intensity = (4.2 * luz.lan + 2.6 * luz.uv) * g * pisca; lanterna.color.lerpColors(AMARELA, VIOLETA, luz.uv); if (luz.uv) { hemi.color.lerp(VIOLETA, luz.uv); hemi.intensity += .1 * luz.uv * g; } const mx = pan.x + (mouse.sx - cx) * d * tg * an, my = pan.y + desce + (mouse.sy - cy) * d * tg; lanterna.position.set(mx * .45 + 1.5, my * .45 - 1.2, 6.2); lanterna.target.position.set(mx, my, 0); lanterna.angle = mix(.2, .1, folga); lanterna.castShadow = parede.receiveShadow = luz.lan + luz.uv > .01; const nu = noEditor && uvLigada && !dedos.size; if (nu) { lanterna.target.position.set(0, 0, 0); lanterna.angle = .34; } SG.quadro(dt, luz.uv * g, lanterna.target.position, nu ? 9 : mix(1.55, .8, folga), noEditor, noEditor && (marcando || /^det/.test(atual?.campo || '')));
+  const fraca = !calmo && (lanternaLigada || uvLigada) && carga(uvLigada ? 'uv' : 'lan') < .12 ? (Math.sin(tempo * 13) * Math.sin(tempo * 5.1) > .35 ? .25 : .7) : 1, pisca = fraca * (calmo ? 1 : .96 + .04 * Math.sin(tempo * 31) * Math.sin(tempo * 7.3)); lanterna.intensity = (4.2 * luz.lan + 2.6 * luz.uv) * g * pisca; lanterna.color.lerpColors(AMARELA, VIOLETA, luz.uv); if (luz.uv) { hemi.color.lerp(VIOLETA, luz.uv); hemi.intensity += .1 * luz.uv * g; } const mx = pan.x + (mouse.sx - cx) * d * tg * an, my = pan.y + desce + (mouse.sy - cy) * d * tg; lanterna.position.set(mx * .45 + 1.5, my * .45 - 1.2, 6.2); lanterna.target.position.set(mx, my, 0); lanterna.angle = mix(.2, .1, folga); lanterna.castShadow = parede.receiveShadow = luz.lan + luz.uv > .01; const nu = noEditor && uvLigada && !dedos.size; if (nu) { lanterna.target.position.set(0, 0, 0); lanterna.angle = .34; } SG.quadro(dt, luz.uv * g, lanterna.target.position, nu ? 9 : mix(1.55, .8, folga), noEditor, noEditor && (marcando || /^det/.test(atual?.campo || '')));
 }
 export function desenhar() { R.render(cena, cam); }
 function laco(t) { requestAnimationFrame(laco); if (document.hidden || (fase === 'mesa' && !anims.size)) { antes = t; return; } const dt = Math.min(50, t - antes || 16); const real = t - antes; antes = t; passo(dt); desenhar();
@@ -334,10 +367,10 @@ async function comeco() {
   try { const barra = document.querySelector('#espera i span');
     await Promise.all([P.carregar(comum, (v) => { barra.style.width = v * 100 + '%'; }),
       Promise.race([Promise.all(["40px 'Homemade Apple'", "40px 'Special Elite'", "40px 'Nothing You Could Do'", "700 40px Caveat", '600 40px Inter', '400 40px Inter'].map((f) => document.fonts.load(f, 'Tomás não às ª'))), new Promise((r) => setTimeout(r, 6000))]).catch(() => {})]);
-    palco(); SG = segredos({ cena, cam, tex, papelMat, mats, anda: (...a) => mexe(...a), pausa, luz, legenda, lim, calmo, botoes, instante: () => instante }); const K = { leitor: D.leitor, legenda, sopro: (...a) => instante || A.sopro(...a), T, Folha, papelMat, tex, mats, anda, espera, acender, enquadrar, luzes, luz, tremer, giro, zoom, dica, botoes, mix, lim, repetir, caixaR, metalMat, saida }; Object.assign(fabrica, dePapel(K), dePessoa(K), deObjeto(K), deNovos(K));
-    addEventListener('resize', tamanho); tamanho(); await editor({ $, D, S, P, mostrar, refazer, lado, mesa, retrato, recorte, abrirImagem, area, giro, zoom, botoes, LETRAS, aoVoltar: (f) => { voltar = f; }, get atual() { return atual; }, get fase() { return fase; }, marcar: (f) => { marcando = f; }, parte: () => SG.parte() }); $('espera').style.opacity = 0; setTimeout(() => $('espera').remove(), 850);
+    palco(); SG = segredos({ cena, cam, tex, papelMat, mats, anda: (...a) => mexe(...a), pausa, luz, legenda, lim, calmo, botoes, instante: () => instante }); const K = { leitor: D.leitor, legenda, sopro: (...a) => instante || A.sopro(...a), T, Folha, papelMat, tex, mats, anda, espera, acender, enquadrar, luzes, luz, tremer, giro, zoom, dica, botoes, mix, lim, repetir, caixaR, metalMat, saida }; criarLanterna = deLanterna(K); Object.assign(fabrica, dePapel(K), dePessoa(K), deObjeto(K), deNovos(K));
+    addEventListener('resize', tamanho); tamanho(); await editor({ $, D, S, P, receber, mochila, mostrar, refazer, lado, mesa, retrato, recorte, abrirImagem, area, giro, zoom, botoes, LETRAS, aoVoltar: (f) => { voltar = f; }, get atual() { return atual; }, get fase() { return fase; }, marcar: (f) => { marcando = f; }, parte: () => SG.parte() }); $('espera').style.opacity = 0; setTimeout(() => $('espera').remove(), 850);
     if (!window.TESTE) requestAnimationFrame(laco); window.pronto = 1;
   } catch (e) { console.error(e); falha('Não consegui carregar a prévia. Recarregue a página.'); }
 }
-window.pistas3d = { get atual() { return atual; }, get anims() { return anims.size; }, passo, desenhar, mostrar, giro, zoom, mouse, luz, area, refazer, D, get SG() { return SG; }, get fase() { return fase; } };
+window.pistas3d = { get atual() { return atual; }, get anims() { return anims.size; }, passo, desenhar, mostrar, receber, mochila, mesa, aoVoltar: (f) => { voltar = f; }, giro, zoom, mouse, luz, area, refazer, D, get SG() { return SG; }, get fase() { return fase; } };
 comeco();

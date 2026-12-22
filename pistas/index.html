@@ -131,7 +131,23 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:#EDEDED;cursor:po
 @media(max-width:859px) and (orientation:portrait){#painel{left:0;width:auto;top:auto;height:56%;border-left:0;border-top:1px solid #242424;border-radius:16px 16px 0 0}#painel header{padding:12px 16px 8px}#abas{padding:0 16px 10px;overflow-x:auto}#campos{padding:16px}#painel footer{padding:10px 16px 12px}#nome{font-size:27px}.editando #borda,.editando #monta{right:0;bottom:56%}.editando #recado{left:50%}.editando #som{right:16px}.editando #barra{right:16px;bottom:calc(56% + 10px)}.editando #dica,.editando #legenda{right:16px;bottom:calc(56% + 62px)}.editando #b-menos,.editando #b-mais,.editando #b-luz{display:none}}
 @media(max-width:560px){#recado{top:70px}}
 @media(prefers-reduced-motion:reduce){#faixa.vai b,#legenda.vem{animation:none}}
+kbd{display:inline-grid;place-content:center;min-width:24px;height:24px;padding:0 6px;border:1px solid #6E6E6E;border-radius:6px;background:#1B1B1B;color:#EDEDED;font:600 13px/1 Inter,system-ui,sans-serif}
+#cinto{position:fixed;right:16px;bottom:18px;display:flex;flex-direction:column;gap:8px}
+#cinto button{position:relative;display:grid;place-content:center;width:60px;height:60px;padding:0;border-radius:14px}
+#cinto kbd{position:absolute;left:-9px;top:-7px}#cinto .vazia svg{opacity:.35}
+#cinto .nova{animation:nova 1.6s}@keyframes nova{0%{transform:scale(2.4);opacity:0;box-shadow:0 0 60px #fff}35%{transform:scale(1);opacity:1}100%{box-shadow:0 0 0 transparent}}
+.carga{display:block;height:4px;border-radius:9px;background:#3A3A3A;overflow:hidden}.carga i{display:block;height:100%;background:#EDEDED}#cinto .carga{position:absolute;left:12px;right:12px;bottom:6px}#cinto [aria-pressed=true] .carga{background:rgba(0,0,0,.3)}#b-luz[aria-pressed=true] .carga i{background:#0A0A0A}
+#clarao{position:fixed;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle at 50% 42%,#fff 0,#ffedcb 22%,#c9945a 48%,#2a1a0c 100%)}#clarao.uv{background:radial-gradient(circle at 50% 42%,#fff 0,#c3abff 18%,#6a3dff 45%,#180a4a 100%)}
+#ganhou{position:fixed;left:16px;right:16px;bottom:clamp(24px,8vh,84px);text-align:center;pointer-events:none}#ganhou>*{animation:sobe .9s both cubic-bezier(.2,.7,.2,1)}#ganhou span{display:block;color:#C9C9C9;font-size:17px}#ganhou h2{font-size:clamp(46px,7vw,82px);animation-delay:.12s;text-shadow:0 2px 30px #000}#ganhou p{margin:8px auto 20px;max-width:46ch;color:#D4D4D4;animation-delay:.4s;text-wrap:balance}#ganhou button{pointer-events:auto;background:#EDEDED;color:#0A0A0A;border-color:#EDEDED;animation-delay:.7s}
+@keyframes sobe{from{opacity:0;transform:translateY(18px);filter:blur(8px)}}
+#b-uv:not([aria-pressed=true]) svg,.dar .uv:not([aria-pressed=true]) svg{color:#B7A0FF}#lanternas .carga,#lanternas .carga i{width:auto;height:5px;border-radius:9px}.no-escuro img,.peca.no-escuro:hover img{filter:brightness(.1) blur(2px)}.dar button:disabled{opacity:.75}.item #espera div,.item #monta{visibility:hidden}#lanternas{max-width:720px;margin:26px auto 0}#lanternas .jog{flex-wrap:wrap;padding:14px 0}#lanternas .jog>div:not(.dar){flex:1 1 170px}.dar{display:flex;flex-wrap:wrap;gap:8px;flex:none!important}.dar button{display:inline-flex;align-items:center;gap:8px;min-height:44px}.dar svg{width:20px;height:20px}.dar [aria-pressed=true]{background:#EDEDED;color:#0A0A0A;border-color:#EDEDED}.dar .uv[aria-pressed=true]{background:#7A4DFF;color:#fff;border-color:#B7A0FF}
+.bateria{display:flex;align-items:center;gap:10px;flex:1 0 100%!important;color:var(--fraco);font-size:13px}.bateria .carga{flex:1;max-width:170px}.bateria button{min-height:36px}#lanternas .campo{margin-top:26px}
+@media(max-width:560px){#cinto{bottom:calc(var(--bh,44px) + 74px)}#cinto button{width:54px;height:54px}}
+.editando #cinto{right:calc(var(--pw) + 16px)}
+@media(max-width:859px) and (orientation:portrait){.editando #cinto{display:none}}
+@media(prefers-reduced-motion:reduce){#ganhou>*,#cinto .nova{animation:none}}
 </style>
+<script>try { if (parent !== window && parent.QSMP_PISTAS.ponte.modo === 'item') document.documentElement.className = 'item'; } catch { }</script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 </head>
 <body>
@@ -139,7 +155,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:#EDEDED;cursor:po
 <div id="borda"></div><div id="vulto"></div>
 <section id="mesa" hidden>
   <button id="fechar" type="button" hidden>Fechar</button><header><h1 id="mesa-t">Pistas</h1><p id="mesa-p">Escolha um modelo, mude o que quiser e guarde para usar no jogo.</p></header>
-  <div id="abas-mesa" role="tablist" aria-label="Pistas"><button id="a-modelos" type="button" role="tab" aria-controls="lista">Modelos</button><button id="a-minhas" type="button" role="tab" aria-controls="lista">Minhas pistas</button></div>
+  <div id="abas-mesa" role="tablist" aria-label="Pistas"><button id="a-modelos" type="button" role="tab" aria-controls="lista">Modelos</button><button id="a-minhas" type="button" role="tab" aria-controls="lista">Minhas pistas</button><button id="a-lanternas" type="button" role="tab" aria-controls="lista" hidden>Lanternas</button></div>
   <div id="lista"></div>
 </section>
 <div id="monta" hidden>Trazendo a pista</div>
@@ -151,13 +167,18 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:#EDEDED;cursor:po
     <span id="b-acoes"></span>
     <button id="b-virar" type="button">Virar</button>
     <button id="b-ler" type="button">Ler</button>
-    <button id="b-luz" type="button" aria-pressed="false">Lanterna</button>
-    <button id="b-uv" type="button" aria-pressed="false">Ultravioleta</button><button id="b-queimar" type="button" hidden>Queimar</button>
+    <button id="b-queimar" type="button" hidden>Queimar</button>
     <button id="b-menos" class="z" type="button" aria-label="Afastar">−</button>
     <button id="b-mais" class="z" type="button" aria-label="Aproximar">+</button>
     <button id="b-novo" type="button">Ver a entrada de novo</button>
   </div>
+  <div id="cinto">
+    <button id="b-luz" type="button" aria-pressed="false" aria-label="Lanterna"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-45 16 16)"><path d="M3 13h13l4-3.5h3v13h-3L16 19H3z"/><path d="M8.5 16h3"/><path d="M27 10.5l3-1.6M27.5 16H31M27 21.5l3 1.6"/></g></svg><kbd>F</kbd><i class="carga" hidden><i></i></i></button>
+    <button id="b-uv" type="button" aria-pressed="false" aria-label="Lanterna ultravioleta"><svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-45 16 16)"><path d="M3 13h13l4-3.5h3v13h-3L16 19H3z"/><path d="M8.5 16h3"/><path d="M27 11.5h.01M27 16h.01M27 20.5h.01M30.5 13.7h.01M30.5 18.3h.01" stroke-width="2.6"/></g></svg><kbd>U</kbd><i class="carga" hidden><i></i></i></button>
+  </div>
 </section>
+<div id="clarao"></div>
+<section id="ganhou" aria-labelledby="ganhou-n" hidden><span>Você recebeu</span><h2 id="ganhou-n"></h2><p id="ganhou-d"></p><button id="ganhou-ok" type="button">Guardar comigo</button></section>
 <div id="faixa" aria-live="polite"><span>Pista encontrada</span><b id="faixa-t"></b></div><div id="legenda" role="status"></div>
 <aside id="painel" aria-label="Editar a pista" hidden>
   <header><div><span id="tipo"></span><input id="nome" type="text" maxlength="60" aria-label="Nome da pista"></div><button id="desfazer" type="button">Desfazer</button></header>
@@ -173,7 +194,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:#EDEDED;cursor:po
 <div id="espera"><div><b>Pistas</b><br><span id="espera-t">Preparando o papel e a luz</span><i><span></span></i></div></div>
 <script type="module">
 // o navegador guarda os arquivos por alguns minutos: confere se mudaram antes de abrir
-await Promise.race([Promise.all(['clima', 'dados', 'editor', 'guarda', 'modelos-novos', 'modelos-objeto', 'modelos-papel', 'modelos-pessoa', 'pintura', 'pistas', 'segredos', 'som'].map((a) => fetch(a + '.js', { cache: 'no-cache' }).then((r) => r.arrayBuffer()).catch(() => 0))), new Promise((ok) => setTimeout(ok, 5000))]);
+await Promise.race([Promise.all(['clima', 'dados', 'editor', 'guarda', 'lanternas', 'modelos-novos', 'modelos-objeto', 'modelos-papel', 'modelos-pessoa', 'pintura', 'pistas', 'segredos', 'som'].map((a) => fetch(a + '.js', { cache: 'no-cache' }).then((r) => r.arrayBuffer()).catch(() => 0))), new Promise((ok) => setTimeout(ok, 5000))]);
 import('./pistas.js').catch((e) => { console.error(e); document.getElementById('espera-t').textContent = 'Não consegui carregar as pistas. Recarregue a página.'; });
 </script>
 </body>
