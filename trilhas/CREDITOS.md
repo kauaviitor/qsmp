@@ -1,6 +1,6 @@
-# Créditos das músicas
+# Créditos das músicas e dos sons
 
-Todas as músicas desta pasta são de Kevin MacLeod (https://incompetech.com), licenciadas sob
+As músicas desta pasta são de Kevin MacLeod (https://incompetech.com), licenciadas sob
 Creative Commons: By Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Mudança feita: conversão de MP3 para M4A (AAC, 128 kbps).
 
@@ -25,3 +25,17 @@ Mudança feita: conversão de MP3 para M4A (AAC, 128 kbps).
 - "Wounded" Kevin MacLeod (incompetech.com)
 - "Fresh Air" Kevin MacLeod (incompetech.com)
 - "Immersed" Kevin MacLeod (incompetech.com)
+- "Ossuary 6 - Air" Kevin MacLeod (incompetech.com)
+- "SCP-x7x (6th Floor)" Kevin MacLeod (incompetech.com)
+- "Ossuary 2 - Turn" Kevin MacLeod (incompetech.com)
+- "Redletter" Kevin MacLeod (incompetech.com)
+- "The Descent" Kevin MacLeod (incompetech.com)
+- "Ritual" Kevin MacLeod (incompetech.com)
+- "Chase Pulse" Kevin MacLeod (incompetech.com)
+- "Plaint" Kevin MacLeod (incompetech.com)
+- "Decline" Kevin MacLeod (incompetech.com)
+
+## Gravações (pasta sons)
+
+Joseph Sardin, BigSoundBank (https://bigsoundbank.com), em domínio público (CC0).
+O crédito não é exigido, mas fica aqui de agradecimento.
