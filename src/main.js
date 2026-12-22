@@ -4,6 +4,7 @@ import { loadScreen } from './dc-lite.js';
 import './rede.js';
 import './voz.js';
 import './trilha.js';
+import './atmosfera.js';
 import './recorte.js';
 
 // Link de convite: .../qsmp/#c=QSMP-XXXX guarda o código para depois do login.
