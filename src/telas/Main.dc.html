@@ -1854,7 +1854,7 @@ Lembrar de mim por 30 dias
 <button onClick="{{abrirSound}}" class="lv-item" title="Soundboard: efeitos, som abafado e sussurros" style="animation-delay: .35s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6" width="22" height="20" rx="4"></rect><path d="M8 22.5h16"></path><rect x="9.5" y="10" width="13" height="9" rx="2"></rect></svg><span class="lv-rot">soundboard</span></button>
 <button onClick="{{abrirTela}}" class="lv-item" title="Tela: pausas que cobrem a tela de todos" style="animation-delay: .45s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="24" height="16" rx="3"></rect><path d="M12 4.5l4 4.5 4-4.5M11 28h10"></path></svg><span class="lv-rot">tela</span></button>
 <button onClick="{{abrirVoz}}" class="lv-item" title="Voz: mude sua voz para interpretar monstros e NPCs" style="animation-delay: .55s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="4" width="8" height="14" rx="4"></rect><path d="M8 14.5a8 8 0 0 0 16 0M16 22.5V27M12 27h8"></path></svg><span class="lv-rot">voz</span></button>
-<button onClick="{{breveCine}}" class="lv-item" title="Cinematic (em breve)" style="animation-delay: .65s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h22v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"></path><path d="M5.2 13L4.3 9.4a1.5 1.5 0 0 1 1.1-1.8L24.6 3a1.5 1.5 0 0 1 1.8 1.1l.9 3.6z"></path><path d="M10.5 6.3l3.4 4.1M17 4.7l3.4 4.1"></path></svg><span class="lv-rot">cinematic</span></button>
+<button onClick="{{abrirCine}}" class="lv-item" title="Cinematic: abertura e fim de episódio na tela de todos" style="animation-delay: .65s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h22v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"></path><path d="M5.2 13L4.3 9.4a1.5 1.5 0 0 1 1.1-1.8L24.6 3a1.5 1.5 0 0 1 1.8 1.1l.9 3.6z"></path><path d="M10.5 6.3l3.4 4.1M17 4.7l3.4 4.1"></path></svg><span class="lv-rot">cinematic</span></button>
 <button onClick="{{abrirPistas}}" class="lv-item" title="Pistas: crie cartas, fotos e objetos em 3D e mostre aos jogadores" style="animation-delay: .75s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="13.5" r="7.5"></circle><path d="M19 19l8 8M10.5 11.5a3.5 3.5 0 0 1 3-2"></path></svg><span class="lv-rot">pistas</span></button>
 </div>
 <sc-if value="{{temBreve}}" hint-placeholder-val="{{ false }}"><p role="status" class="lv-breve">{{breveTxt}}</p></sc-if>
@@ -1886,6 +1886,12 @@ Lembrar de mim por 30 dias
 <div class="tr-linha"><label for="tr-volef">Volume dos efeitos, sussurros e dado, para todos</label><span>{{trVolEf}}%</span></div>
 <input id="tr-volef" type="range" min="0" max="100" value="{{trVolEf}}" onChange="{{trSetVolEf}}" class="rng">
 <div class="tr-linha" style="align-items: center; gap: 12px"><span id="tr-sus-t">Sussurros para quem está com 30% da sanidade ou menos</span><button onClick="{{trSus}}" role="switch" aria-checked="{{trSusP}}" aria-labelledby="tr-sus-t" style="{{trSusTrack}}"><span style="{{trSusKnob}}"></span></button></div>
+</div>
+</sc-if>
+<sc-if value="{{livroCine}}" hint-placeholder-val="{{ false }}">
+<div class="pz-menu" style="gap: 10px">
+<button onClick="{{livroVoltar}}" class="pz-volta">← o livro</button>
+<div ref="{{cineRef}}"></div>
 </div>
 </sc-if>
 <sc-if value="{{livroVoz}}" hint-placeholder-val="{{ false }}">
@@ -3930,12 +3936,12 @@ class Component extends DCLogic {
             const nomes = ps.map((q) => q.eu ? (s.playAs && meuChar ? meuChar.info.nome : '') : (q.extra && q.extra.como && q.extra.como.nome) || '').filter(Boolean);
             const seg = pz ? Math.floor(pz.t / 1000) : 0;
             return {
-              livroInicio: !s.livroAba, livroTela: s.livroAba === 'tela', livroTrilha: s.livroAba === 'trilha', livroSound: s.livroAba === 'sound', livroVoz: s.livroAba === 'voz',
-              livroLarg: s.livroAba === 'trilha' || s.livroAba === 'sound' || s.livroAba === 'voz' ? '430px' : '340px', livroTit: s.livroAba === 'trilha' ? 'trilha sonora' : s.livroAba === 'sound' ? 'soundboard' : s.livroAba === 'voz' ? 'voz' : 'a sala',
+              livroInicio: !s.livroAba, livroTela: s.livroAba === 'tela', livroTrilha: s.livroAba === 'trilha', livroSound: s.livroAba === 'sound', livroVoz: s.livroAba === 'voz', livroCine: s.livroAba === 'cine',
+              livroLarg: s.livroAba === 'trilha' || s.livroAba === 'sound' || s.livroAba === 'voz' || s.livroAba === 'cine' ? '430px' : '340px', livroTit: s.livroAba === 'trilha' ? 'trilha sonora' : s.livroAba === 'sound' ? 'soundboard' : s.livroAba === 'voz' ? 'voz' : s.livroAba === 'cine' ? 'cinematic' : 'a sala',
               ...this.valsVoz(),
               abrirTrilha: () => this.setState({ livroAba: 'trilha' }),
               temBreve: !!s.lvBreve, breveTxt: (s.lvBreve || '') + ': em breve',
-              breveCine: () => this.mostrarBreve('Cinematic'), abrirPistas: () => { this.setState({ livroOpen: false }); this.abrirPistas(this.vozCodigo); },
+              abrirCine: () => this.setState({ livroAba: 'cine' }), cineRef: this.cineRef || (this.cineRef = (el) => { if (window.QSMP_CINE) window.QSMP_CINE.painel(el, this.vozCodigo, () => this.setState({ livroOpen: false })); }), abrirPistas: () => { this.setState({ livroOpen: false }); this.abrirPistas(this.vozCodigo); },
               abrirSound: () => { this.setState({ livroAba: 'sound' }); if (window.QSMP_TRILHA) window.QSMP_TRILHA.aquecer(); },
               abrirTela: () => this.setState({ livroAba: 'tela' }), livroVoltar: () => this.setState({ livroAba: null }),
               pzIntervalos: PZ.filter((x) => !x.sit).map(item), pzSituacoes: PZ.filter((x) => x.sit).map(item),
