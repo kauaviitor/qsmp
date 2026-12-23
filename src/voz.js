@@ -12,6 +12,7 @@ let room = null, info = null, fimAcao = null, listener = null, fimFn = null, cmd
 let pausaAcao = null, pausaFn = null, pausaAtual = null;
 let trilhaAcao = null, efeitoAcao = null, trilha = null;   // trilha = ligação com src/trilha.js
 let cineAcao = null, cineMusAcao = null, cine = null, cineVol = 1, tCine = 0;   // cine = ligação com src/cinematic.js
+let mesaAcao = null, mesaImgAcao = null, mesa = null, mesaEspera = [], codigoSala = '';   // mesa = ligação com src/mesa.js
 let cam = null, tela = null;
 const pessoas = new Map();   // peerId -> { nome, papel, mic, cam, tela, falando, audio, camStream, telaStream, an }
 let euInfo = { nome: '', papel: '' }, euExtra = null;
@@ -311,6 +312,13 @@ function syncVideos() {
   }
 }
 
+function mandarMesa(acao, d, peerId, metadata) {
+  if (!acao) return;
+  let target = peerId;
+  if (euInfo.papel !== 'MESTRE') { target = [...pessoas].filter(([, p]) => p.papel === 'MESTRE').map(([id]) => id); if (!target.length) return; }
+  Promise.resolve(acao.send(d, Object.assign(target ? { target } : {}, metadata ? { metadata } : {}))).catch(() => {});
+}
+
 export const Voz = {
   get on() { return !!room; },
   get ruidoIA() { return pipe.ia; },
@@ -343,6 +351,11 @@ export const Voz = {
   mandarCine(d, peerId) { if (cineAcao) cineAcao.send(d, peerId ? { target: peerId } : {}); },
   mandarMusicaCine(pcm, peerId) { return cineMusAcao && euInfo.papel === 'MESTRE' ? cineMusAcao.send(pcm, { target: peerId }) : null; },
   baixarVozes(on) { baixarVozes(!!on); },
+  // mesa de mapas: o mestre manda para todos (ou para uma pessoa); o jogador só fala com o mestre
+  ligarMesa(m) { mesa = m; },
+  mandarMesa(d, peerId) { mandarMesa(mesaAcao, d, peerId); },
+  mandarMesaArq(buf, metadata, peerId) { mandarMesa(mesaImgAcao, buf, peerId, metadata); },
+  get codigo() { return codigoSala; },
   get saidaSom() { return { surdo: deaf, geral: Math.min(1, cfg.outVol / 100), saida: cfg.output }; },
   get souMestre() { return !!room && euInfo.papel === 'MESTRE'; },
   get alguemFala() { if (!room) return false; if (gateAberto && micOn) return true; for (const p of pessoas.values()) if (p.falando) return true; return false; },
@@ -410,11 +423,24 @@ export const Voz = {
     });
     cineMusAcao = room.makeAction('cinemus');
     cineMusAcao.onMessage((d, { peerId }) => { const p = pessoas.get(peerId); if (p && p.papel === 'MESTRE' && euInfo.papel !== 'MESTRE' && cine) cine.musica(d, peerId); });
+    codigoSala = codigo;
+    mesaAcao = room.makeAction('mesa');
+    mesaAcao.onMessage((d, { peerId }) => {
+      const p = pessoas.get(peerId); if (!d || !mesa) return;
+      if (!p || !p.papel) { if (mesaEspera.length < 200) mesaEspera.push([d, peerId]); return; }
+      if ((p.papel === 'MESTRE') !== (euInfo.papel === 'MESTRE')) mesa.receber(d, peerId);
+    });
+    mesaImgAcao = room.makeAction('mesaimg');
+    mesaImgAcao.onMessage((d, { peerId, metadata }) => {
+      const p = pessoas.get(peerId); if (!d || !mesa || !p || (p.papel === 'MESTRE') === (euInfo.papel === 'MESTRE')) return;
+      mesa.arquivo(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d, metadata, peerId);
+    });
     room.onPeerJoin(({ peerId }) => {
       pessoas.set(peerId, pessoas.get(peerId) || { nome: '...', papel: '', mic: true, cam: false, tela: false, falando: false });
       estado.send(meuEstado(), { target: peerId });
       if (euInfo.papel === 'MESTRE' && pausaAtual) setTimeout(() => { if (pausaAcao && pausaAtual) pausaAcao.send(pausaAtual, { target: peerId }); }, 1500);
       if (euInfo.papel === 'MESTRE') setTimeout(() => { const d = trilha && trilha.atual(); if (trilhaAcao && d) trilhaAcao.send(d, { target: peerId }); }, 1200);
+      if (euInfo.papel === 'MESTRE') setTimeout(() => { if (mesa && pessoas.has(peerId)) mesa.entrou(peerId); }, 1400);
       mandarStreams(peerId);
       notify();
     });
@@ -425,6 +451,7 @@ export const Voz = {
       if (p && p.audio) { p.audio.pause(); p.audio.srcObject = null; }
       if (p && p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; }
       pessoas.delete(peerId);
+      if (mesa) mesa.saiu(peerId);
       notify();
     });
     estado.onMessage((d, { peerId }) => {
@@ -436,6 +463,7 @@ export const Voz = {
       if (p.audio) p.audio.volume = volPessoa(p) * seco;
       const te = trilhaEspera.get(peerId);
       if (te && p.papel) { trilhaEspera.delete(peerId); if (p.papel === 'MESTRE' && euInfo.papel !== 'MESTRE' && trilha) trilha.receber(te); }
+      if (p.papel && mesa && mesaEspera.length) { const l = mesaEspera.filter((x) => x[1] === peerId); mesaEspera = mesaEspera.filter((x) => x[1] !== peerId); if ((p.papel === 'MESTRE') !== (euInfo.papel === 'MESTRE')) l.forEach((x) => mesa.receber(...x)); }
       notify();
     });
     room.onPeerStream((stream, { peerId, metadata }) => {
@@ -461,6 +489,7 @@ export const Voz = {
     if (euInfo.papel === 'MESTRE' && fimAcao) { try { await fimAcao.send({ fim: true }); } catch (e) {} }
     const r = room; room = null; info = null; fimAcao = null; cmdAcao = null; pausaAcao = null; pausaAtual = null; if (pausaFn) pausaFn(null);
     trilhaAcao = null; efeitoAcao = null; trilhaEspera.clear(); if (trilha) trilha.receber(null);
+    mesaAcao = null; mesaImgAcao = null; mesaEspera = []; if (mesa) mesa.acabou();
     cineAcao = null; cineMusAcao = null; if (cine) cine.acabou(); clearInterval(tCine); cineVol = 1;
     abafado = false; seco = 1; clearInterval(tSeco);
     for (const p of pessoas.values()) { secar(p); if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }

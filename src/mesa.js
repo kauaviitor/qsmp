@@ -1,0 +1,101 @@
+// Mesa de mapas: o mestre coloca a mesa pelo livro e ela aparece na tela de todos da call.
+// A mesa em si fica na pasta mesa/ e roda num quadro dentro da chamada, só quando é usada. Aqui fica a ligação dela com a voz, a ficha e as pistas.
+import { Voz } from './voz.js';
+import { Rede } from './rede.js';
+
+const eu = () => (Rede.eu ? Rede.eu() : '');
+const pistas = () => window.QSMP_PISTAS || null;
+let site = null, avisar = () => {}, lugar = null, quadro = null, atual = null, codigo = '', completa = true, fase = '', naChamada = false, janela = false, tFora = 0, foto = '';
+let ouve = null, ouveArq = null, ouveSaiu = null, ouveMudou = null;
+let guardados = [];                 // o que chegou antes de a mesa carregar
+const emailDe = new Map();          // (mestre) peer -> e-mail de quem está com a mesa aberta
+const membros = () => ((Rede.campanha(codigo) || {}).membros || []).filter((m) => m.email && m.email !== eu());
+
+function abrir() {
+  clearTimeout(tFora); foto = ''; fase = 'abrindo'; naChamada = janela = false; guardados = []; emailDe.clear();
+  Mesa.ponte = ponte(Voz.souMestre);
+  quadro = document.createElement('iframe');
+  quadro.id = 'mesa-mapa'; quadro.title = 'Mesa com o mapa'; quadro.allow = 'autoplay';
+  quadro.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;transition:opacity .6s ease';
+  quadro.onload = () => focar();
+  quadro.src = new URL('../mesa/index.html', import.meta.url).href;
+  const q = quadro; if (lugar) lugar.appendChild(q);
+  requestAnimationFrame(() => requestAnimationFrame(() => { q.style.opacity = 1; }));
+  avisar();
+}
+function tirar(ja) {
+  clearTimeout(tFora); atual = null; if (!quadro) return;
+  const q = quadro; quadro = null; ouve = ouveArq = ouveSaiu = ouveMudou = null; guardados = []; emailDe.clear(); Mesa.ponte = null; naChamada = false; fase = '';
+  if (window.QSMP_TRILHA) window.QSMP_TRILHA.cinema(false);
+  q.style.opacity = 0; q.style.pointerEvents = 'none'; setTimeout(() => q.remove(), ja ? 0 : 620); window.focus(); avisar();
+}
+const focar = () => { try { if (quadro && !naChamada) quadro.contentWindow.focus(); } catch (e) {} };
+const entrega = (d, peerId, email) => { if (ouve) ouve(d, peerId, email); else if (guardados.length < 200) guardados.push([d, peerId, email]); };
+
+// tudo o que a mesa pode pedir ao site
+const ponte = (mestre) => ({
+  mestre, eu: eu(), codigo, completa,
+  jogadores: () => membros().map((m) => ({ email: m.email, nome: m.charId != null && m.nome || m.jogador || 'Jogador' })),
+  ficha: (email) => (site && site.ficha(codigo, email)) || {},
+  pe: (email, v) => { if (site) site.pe(codigo, email, v, mestre ? [...emailDe].filter(([, e]) => e === email).map(([p]) => p)[0] : null); },
+  lanternas: (email) => { const p = pistas(); return p ? p.temDe(codigo, email) : {}; },
+  darLanterna: (email, t, tem) => { const p = pistas(); if (p) p.lanterna(codigo, email, t, tem); },
+  pistas: async () => { const p = pistas(); return p ? p.minhas(codigo) : []; },
+  entregar: async (id, emails) => { const p = pistas(); return !!p && p.entregar(codigo, id, emails); },
+  verDeNovo: async (id) => { const p = pistas(); return !!p && p.verDeNovo(codigo, id); },
+  abrirPistas: () => { const c = Rede.campanha(codigo), p = pistas(); if (c && p) p.abrirMestre(codigo, c.nome); },
+  mandar: (d, peerId) => Voz.mandarMesa(mestre || d.t !== 'oi' ? d : { t: 'oi', email: eu() }, peerId),
+  mandarArq: (buf, meta, peerId) => Voz.mandarMesaArq(new Uint8Array(buf).slice(), meta, peerId), // cópia feita aqui: o quadro tem o próprio ArrayBuffer e a rede não o reconheceria
+  aoReceber: (f) => { ouve = f; const l = guardados; guardados = []; l.forEach((x) => f(...x)); },
+  aoArquivo: (f) => { ouveArq = f; }, aoSair: (f) => { ouveSaiu = f; }, aoMudar: (f) => { ouveMudou = f; },
+  falando: () => Voz.pessoas().filter((p) => p.falando).map((p) => (p.eu ? eu() : emailDe.get(p.id) || (p.extra && p.extra.como && p.extra.como.email) || '')).filter(Boolean),
+  som: () => Voz.saidaSom,
+  vendoPista: () => !!document.getElementById('pistas-3d'), pausado: () => naChamada || !!Voz.pausaAtual,
+  tela: (t) => { fase = t; avisar(); }, janela: (on) => { janela = !!on; avisar(); }, entrou: () => focar(), pronto: () => {},
+  esperados: () => Voz.pessoas().filter((p) => !p.eu && p.papel === 'JOGADOR').length,
+  cinema: (on) => { if (window.QSMP_TRILHA) window.QSMP_TRILHA.cinema(on); },
+  tecla: (tipo) => window.dispatchEvent(new KeyboardEvent(tipo, { key: 'v' })),
+  fechar: () => { if (mestre) Voz.mandarMesa({ t: 'fecha', n: atual }); tirar(); },
+});
+
+const Mesa = {
+  ponte: null,
+  attach(f, s) { avisar = f; site = s; },
+  // onde a mesa entra na tela da chamada
+  lugar(el) { lugar = el; if (el && quadro && !quadro.parentNode) el.appendChild(quadro); },
+  get aberta() { return !!quadro; },
+  get noMapa() { return !!quadro && !naChamada; },
+  get cena() { return janela || fase === 'abrindo' || fase === 'entrada'; }, // carregando, na abertura ou com uma janela da mesa aberta: nada por cima
+  verChamada(sim) { naChamada = !!sim; avisar(); if (!sim) requestAnimationFrame(focar); },
+  // alguma coisa mudou no site: ficha, lanterna, volume
+  mudou() {
+    if (!ouveMudou) return; const m = Voz.souMestre, l = m ? membros().map((x) => x.email) : [eu()];
+    const f = JSON.stringify([Voz.saidaSom, l.map((e) => { const x = Mesa.ponte.ficha(e); return [e, x.versao, x.pe, x.nome]; }), m ? [Mesa.ponte.jogadores(), l.map(Mesa.ponte.lanternas)] : 0]);
+    if (f !== foto) { const antes = foto; foto = f; if (antes) ouveMudou(); }
+  },
+  // ---------- mestre ----------
+  colocar(cod, comAbertura) {
+    if (quadro || !Voz.souMestre) return;
+    codigo = cod; completa = !!comAbertura; atual = Date.now(); abrir(); Voz.mandarMesa({ t: 'abre', n: atual });
+  },
+  guardar() { if (!quadro) return; naChamada = false; avisar(); entrega({ t: 'guardar' }); tFora = setTimeout(() => { if (quadro) { Voz.mandarMesa({ t: 'fecha', n: atual }); tirar(); } }, 14000); },
+};
+Voz.ligarMesa({
+  // chegou algo da mesa pela call. No mestre, o e-mail só vale se for de alguém da campanha
+  receber(d, peerId) {
+    if (!d || typeof d.t !== 'string') return;
+    if (Voz.souMestre) {
+      if (!quadro) return; let email = null;
+      if (d.t === 'oi') { email = typeof d.email === 'string' && membros().some((m) => m.email === d.email) ? d.email : null; if (email) emailDe.set(peerId, email); else emailDe.delete(peerId); }
+      entrega(d, peerId, email); return;
+    }
+    if (d.t === 'abre') { if (atual === d.n) return; tirar(true); codigo = Voz.codigo; atual = d.n; abrir(); }
+    else if (d.t === 'fecha') { if (d.n === atual) tFora = setTimeout(() => tirar(), 2500); }
+    else if (quadro) entrega(d, peerId, null);
+  },
+  arquivo(buf, meta, peerId) { if (ouveArq && buf instanceof ArrayBuffer) ouveArq(buf, meta, peerId); },
+  entrou(peerId) { if (quadro && Voz.souMestre) Voz.mandarMesa({ t: 'abre', n: atual }, peerId); },
+  saiu(peerId) { emailDe.delete(peerId); if (ouveSaiu) ouveSaiu(peerId); },
+  acabou() { tirar(true); },
+});
+window.QSMP_MESA = Mesa;

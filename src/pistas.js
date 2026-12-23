@@ -137,7 +137,7 @@ function avisoMestre(t) {
 }
 const pacote = (p, quieta) => ({ t: 'mostrar', quieta: !!quieta, p: { id: p.id, modelo: p.modelo, nome: p.nome, c: p.c, imgs: p.imgs, mini: p.mini } });
 async function entregar(codigo, id, emails) {
-  const r = await uma('minhas', chave(codigo, id)); if (!r) return;
+  const r = await uma('minhas', chave(codigo, id)); if (!r) return false;
   r.envio = r.envio || {}; r.feitos = r.feitos || {};
   for (const email of emails) {
     delete r.feitos[email];
@@ -147,6 +147,7 @@ async function entregar(codigo, id, emails) {
     if (foi) await tirar('fila', k); else await por('fila', { chave: k, codigo, email, id });
   }
   await por('minhas', r); mudou();
+  return true;
 }
 async function recolher(codigo, id) {
   const r = await uma('minhas', chave(codigo, id)); if (!r) return;
@@ -218,6 +219,15 @@ const P = {
       sanidade: minhaSanidade(codigo), viu: (id) => emFila(() => fiz(codigo, id, 'viu')), fez: (id, o, some) => emFila(() => fiz(codigo, id, o, some)),
     }));
   },
+
+  // ---------- para a mesa de mapas (src/mesa.js) ----------
+  // (mestre) as pistas que eu criei nesta campanha, só o que a gaveta da mesa mostra
+  minhas: async (codigo) => (await todas('minhas')).filter((x) => x.chave.startsWith(eu() + '|' + codigo + '|')).map((x) => ({ id: x.p.id, modelo: x.p.modelo, nome: x.p.nome, mini: x.p.mini })),
+  entregar: (codigo, id, emails) => emFila(() => entregar(codigo, id, emails)),
+  temDe,
+  lanterna: (codigo, email, t, tem) => { if (TIPOS.includes(t)) mudarLanternas(codigo, (l) => { recarregar(l, codigo, email, t)[t] = tem ? Date.now() : 0; }); },
+  // (jogador) abre outra vez uma pista que já está comigo; devolve false se eu não tenho
+  verDeNovo: async (codigo, id) => { const r = await uma('encontradas', chave(codigo, id)); if (!r || r.sumiu) return false; mostrarAqui({ codigo, p: copia(r.p) }); return true; },
 
   // chamado pela rede quando chega algo do mestre (para o jogador) ou do jogador (para o mestre)
   async chegou(codigo, d, de) {
