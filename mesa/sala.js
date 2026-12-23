@@ -1,0 +1,47 @@
+// A sala em volta da mesa: parede com janela, tampo, cadeiras vazias, escudo do mestre, facho da luminária.
+// 1 metro de verdade = 20 unidades. O tampo fica em z = 0.
+import * as T from '../pistas/three.module.min.js';
+T.ColorManagement.enabled = false;
+export const sala = new T.Group(), U = { lamp: { value: 0 }, lua: { value: 1 }, pos: { value: new T.Vector3() }, some: { value: 1 }, t: { value: 0 } };
+const V = 'varying vec2 vU; varying vec3 vP; void main(){ vU=uv; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', mat = (f, u = {}, op = {}) => new T.ShaderMaterial({ vertexShader: V, fragmentShader: `varying vec2 vU; varying vec3 vP; uniform float lamp,lua,some,t; uniform vec3 pos; ${f}`, uniforms: { ...U, ...u }, transparent: true, ...op });
+const moveis = {}; let facho, brilho, escudo;
+export async function montaSala(textura) {
+  const [pa, pb, arte, idx, bin] = await Promise.all([textura('img/parede-a.webp'), textura('img/parede-b.webp'), textura('img/escudo.webp'), fetch('img/cadeiras.json').then((r) => r.json()), fetch('img/cadeiras.bin').then((r) => r.arrayBuffer())]);
+  const par = new T.Mesh(new T.PlaneGeometry(160, 64), mat('uniform sampler2D a,b; void main(){ vec3 l=texture2D(a,vU).rgb, n=texture2D(b,vU).rgb; vec3 c=l*lamp*1.35+n*lua*(1.15+.55*(1.-lamp)); float d=abs(vU.x-.39); c+=vec3(.10,.14,.24)*lua*exp(-d*d*26.)*(.22+.5*(1.-lamp)); gl_FragColor=vec4(c*some,1.); }', { a: { value: pa }, b: { value: pb } }, { depthTest: false, depthWrite: false })); par.rotation.x = Math.PI / 2; par.position.set(0, 43, 16.8); par.renderOrder = -4;
+  const chao = new T.Mesh(new T.PlaneGeometry(260, 200), mat('void main(){ float r=length(vP.xy/14.); gl_FragColor=vec4((vec3(.10,.05,.025)*lamp*exp(-r*r*.12)+vec3(.010,.013,.022)*lua*exp(-r*.2))*some,1.); }', {}, { depthTest: false, depthWrite: false })); chao.position.z = -15.2; chao.renderOrder = -5; sala.add(par, chao);
+  const lado = new T.Mesh(new T.BoxGeometry(40, 34, 1.1), mat('void main(){ gl_FragColor=vec4((vec3(.115,.052,.026)*lamp*(.55+.45*vU.y)+vec3(.012,.014,.02)*lua)*some,1.); }')); lado.position.set(0, 2.5, -.6); lado.renderOrder = -1; sala.add(lado);
+  for (const n in idx) { const d = idx[n], g = new T.BufferGeometry(); let o = d.off; g.setAttribute('position', new T.BufferAttribute(new Uint16Array(bin, o, d.nv * 4), 4, true)); o += d.nv * 8; g.setAttribute('normal', new T.BufferAttribute(new Int8Array(bin, o, d.nv * 4), 4, true)); o += d.nv * 4; g.setAttribute('luz', new T.BufferAttribute(new Uint8Array(bin, o, d.nv * 4), 4, true)); o += d.nv * 4; g.setIndex(new T.BufferAttribute(d.nv > 65535 ? new Uint32Array(bin, o, d.ni) : new Uint16Array(bin, o, d.ni), 1));
+    const u = { lo: { value: new T.Vector3(...d.lo) }, ta: { value: new T.Vector3(...d.hi.map((h, i) => h - d.lo[i])) }, o: { value: 1 }, };
+    const m = new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, uniforms: { ...U, ...u }, vertexShader: 'attribute vec4 luz; uniform vec3 lo,ta; varying vec4 vL; varying vec3 vN,vP; void main(){ vec3 p=lo+position*ta; vL=luz; vN=normal; vec4 w=modelMatrix*vec4(p,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: 'uniform float lamp,lua,o,some; uniform vec3 pos; varying vec4 vL; varying vec3 vN,vP; void main(){ vec3 a=vL.rgb*vL.rgb*1.6; float m=vL.a*vL.a; vec3 n=normalize(vN), v=normalize(cameraPosition-vP), l=normalize(pos-vP); float mexe=clamp(.72+.5*dot(n,l),.35,1.25); float borda=pow(1.-abs(dot(n,v)),3.)*smoothstep(-.35,.7,dot(n,normalize(vec3(-.45,.8,.35)))); vec3 c=a*lamp*.62*mexe+vec3(.34,.48,.85)*m*lua*(.55+1.3*(1.-lamp))+vec3(.35,.5,.9)*borda*lua*(1.-lamp)*.05+vec3(.9,.5,.2)*borda*lamp*max(0.,dot(n,l))*.05; c=pow(max(c,0.),vec3(1./2.1)); c=mix(c,c*c*1.25,.35)*some; gl_FragColor=vec4(c,o); }' });
+    const x = new T.Mesh(g, m); x.frustumCulled = false; x.renderOrder = n === 'pes' ? -2 : 80; x.userData.u = u; const z = new T.Mesh(g, m.clone()); z.material.uniforms = m.uniforms; z.material.colorWrite = false; z.frustumCulled = false; z.renderOrder = x.renderOrder - .5; x.add(z); sala.add(x); moveis[n] = x; }
+  escudo = fazEscudo(arte);
+  facho = new T.Mesh(new T.CylinderGeometry(3, 25, 16, 64, 1, true), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { ...U, f: { value: 1 } }, vertexShader: 'varying vec3 n,v; varying vec2 u; void main(){u=uv; vec4 m=modelViewMatrix*vec4(position,1.); n=normalize(normalMatrix*normal); v=normalize(-m.xyz); gl_Position=projectionMatrix*m;}', fragmentShader: 'uniform float lamp,f,t; varying vec3 n,v; varying vec2 u; void main(){ float a=pow(abs(dot(n,v)),1.6)*(.15+.85*u.y*u.y)*smoothstep(0.,.22,u.y); a*=.85+.15*sin(u.x*19.+t*.3+u.y*5.); gl_FragColor=vec4(vec3(1.,.66,.34)*a*lamp*f*.17,1.); }' })); facho.rotation.x = Math.PI / 2; facho.renderOrder = 85; sala.add(facho);
+  brilho = new T.Mesh(new T.PlaneGeometry(40, 40), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { ...U, f: { value: 1 } }, vertexShader: V, fragmentShader: 'varying vec2 vU; uniform float lamp,f; void main(){ float d=length(vU-.5)*2.; gl_FragColor=vec4(vec3(1.,.62,.28)*(pow(max(0.,1.-d),2.4)*.30+exp(-d*26.)*.9)*lamp*f,1.); }' })); brilho.renderOrder = 86; sala.add(brilho);
+
+}
+// ---------- escudo do mestre: quatro folhas de papelão em pé, a arte virada para os jogadores
+export const ESCUDO = { dobras: [[-9.92, 18.14], [-5.51, 13.73], [0, 10.8], [5.51, 13.73], [9.92, 18.14]], alto: 5.33, grosso: .13 };
+function fazEscudo(arte) {
+  const { dobras: D, alto: H, grosso: E } = ESCUDO, nor = D.slice(1).map((b, i) => { const dx = b[0] - D[i][0], dy = b[1] - D[i][1], n = Math.hypot(dx, dy); return [dy / n, -dx / n]; });
+  const tras = D.map((p, i) => { const a = nor[Math.max(0, i - 1)], b = nor[Math.min(3, i)], x = a[0] + b[0], y = a[1] + b[1], n = Math.hypot(x, y), k = E / (n / 2); return [p[0] - x / n * k, p[1] - y / n * k]; });
+  const P = [], N = [], C = [], face = (v, n, c) => { for (const i of [0, 1, 2, 0, 2, 3]) { P.push(...v[i]); N.push(...n); C.push(...c[i]); } }; // C: u, v, e qual lado (0 arte, 1 miolo, 2 corte)
+  for (let i = 0; i < 4; i++) { const a = D[i], b = D[i + 1], c = tras[i], d = tras[i + 1], n = nor[i], u = i / 4, w = u + .25;
+    face([[...a, 0], [...b, 0], [...b, H], [...a, H]], [...n, 0], [[u, 0, 0], [w, 0, 0], [w, 1, 0], [u, 1, 0]]); face([[...d, 0], [...c, 0], [...c, H], [...d, H]], [-n[0], -n[1], 0], [[w, 0, 1], [u, 0, 1], [u, 1, 1], [w, 1, 1]]); face([[...a, H], [...b, H], [...d, H], [...c, H]], [0, 0, 1], [[u, 1, 2], [w, 1, 2], [w, 1, 2], [u, 1, 2]]); }
+  for (const [i, s] of [[0, -1], [4, 1]]) { const n = nor[i ? 3 : 0]; face([[...D[i], 0], [...tras[i], 0], [...tras[i], H], [...D[i], H]], [-n[1] * s, n[0] * s, 0], Array(4).fill([i / 4, .5, 2])); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('dado', new T.Float32BufferAttribute(C, 3));
+  const o = { value: 1 }, faz = (reflexo) => new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthTest: !reflexo, depthWrite: !reflexo, uniforms: { ...U, m: { value: arte }, o }, vertexShader: 'attribute vec3 dado; varying vec3 vD,vP,vN; void main(){ vD=dado; vN=normal; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader: `uniform sampler2D m; uniform vec3 pos; uniform float lamp,lua,some,o; varying vec3 vD,vP,vN; void main(){ vec3 n=normalize(vN), p=vP; p.z=abs(p.z); vec3 v=normalize(cameraPosition-vP), d=pos-p, l=normalize(d);
+      float perto=dot(d,d)/(pos.z*pos.z), luz=(pow(max(0.,dot(n,l)),1.3)*1.05+.14)*1.9/(.45+perto*.62);
+      float f=abs(fract(vD.x*4.+.5)-.5)*step(.02,vD.x)*step(vD.x,.98)+step(vD.x,.02)+step(.98,vD.x), vinco=vD.z<1.5?mix(.5,1.,smoothstep(0.,.012,f)):1., pe=mix(.5,1.,smoothstep(0.,.16,vD.y));
+      vec3 c=vD.z<.5?texture2D(m,vD.xy).rgb:vD.z<1.5?vec3(.80,.77,.72):vec3(.62,.58,.52); c=pow(c,vec3(2.));
+      float e=pow(max(0.,dot(n,normalize(l+v))),26.)*(vD.z<.5?1.:.2), rasante=pow(1.-abs(dot(n,v)),4.);
+      vec3 k=c*vinco*pe*(vec3(1.10,.88,.66)*luz*lamp+vec3(.05,.065,.12)*lua*(1.+.35*(1.-lamp)))+vec3(1.,.74,.46)*(e*.10+rasante*.03)*lamp;
+      if(vD.z>1.5) k+=vec3(.20,.28,.5)*lua*(.12+.25*(1.-lamp)); if(vD.z>.5&&vD.z<1.5) k+=c*vec3(.18,.25,.46)*lua*.5;
+      gl_FragColor=vec4(pow(max(k,0.),vec3(.52))*some,${reflexo ? 'o*.26*pow(1.-vD.y,1.6)*(vD.z<.5?1.:0.)' : 'o'}); }` });
+  const x = new T.Mesh(g, faz(false)), y = new T.Mesh(g, faz(true)); x.renderOrder = 65; y.renderOrder = .5; y.scale.z = -1; const grupo = new T.Group(); grupo.add(y, x); sala.add(grupo); return { g: grupo, o };
+}
+export function quadroSala(q, { grua, foco, lx, ly, lz, cam, tempo }) { // grua: 0 na cena, 1 na mesa vista de cima
+  U.t.value = tempo; U.pos.value.set(lx * q, ly * q, lz * q); sala.scale.setScalar(q); sala.visible = foco < .98; if (!sala.visible) return; const s = 1 - foco; U.some.value = s;
+  const o = Math.max(0, 1 - foco * 2.2); for (const n in moveis) { moveis[n].userData.u.o.value = o; moveis[n].visible = o > .01; } escudo.o.value = o; escudo.g.visible = o > .01;
+  facho.position.set(lx, ly, lz - 9); facho.material.uniforms.f.value = (1 - grua) * s; brilho.position.set(lx, ly, lz + grua * 18 - 1.4); brilho.material.uniforms.f.value = (1 - grua) * s; sala.updateMatrixWorld(); brilho.quaternion.copy(cam.quaternion);
+}

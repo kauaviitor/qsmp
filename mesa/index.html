@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mesa do QSMP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-tela="abrindo" data-papel="jogador">
+<canvas id="palco" aria-label="Mapa da sessão com os tokens"></canvas>
+<div id="borda"></div>
+
+<p id="abrindo" role="status">Abrindo a mesa…</p>
+<div id="faixas"></div><p id="titulo" aria-hidden="true">base da ordo realitas</p>
+<button id="b-pular">Pular</button>
+
+<nav id="barra" class="ui" aria-label="Controles da mesa"></nav>
+<aside id="ficha" aria-label="Ficha e dados"></aside>
+<div id="apagao"></div>
+<div id="placar" role="status" aria-live="polite"></div>
+<div id="pedido" role="dialog" aria-label="Pedido do mestre" hidden><p></p><h2></h2><button id="pd-rola"></button><small></small></div>
+<aside id="gaveta" aria-label="Gaveta do mestre">
+  <header><div class="abas" role="group" aria-label="O que mostrar"><button id="a-tokens" aria-pressed="true">Tokens</button><button id="a-pistas" aria-pressed="false">Pistas</button></div><button id="g-x" class="ic" aria-label="Fechar"></button></header>
+  <div id="g-corpo"></div>
+</aside>
+<div id="mais" role="group" aria-label="Mais opções" hidden></div>
+<div id="som" role="group" aria-label="Volumes" hidden></div>
+<div id="luz" role="group" aria-label="Luz e lanternas" hidden></div>
+<div id="pinos" hidden></div>
+<div id="lupa" hidden></div>
+<div id="busca" role="group" aria-label="Como procurar" hidden></div>
+<div id="mporta" class="menu" role="group" aria-label="Porta" hidden></div>
+<div id="recados" aria-live="polite" hidden></div>
+<div id="escolha" hidden><p></p><button class="cheio">Mostrar ao grupo</button><button class="leve">Guardar só para mim</button></div>
+<div id="vendo" hidden><span></span><button>Voltar a ver tudo</button></div>
+<button id="alca" aria-label="Apontar a lanterna. Arraste, ou use as setas para os lados" hidden></button>
+<div id="menu" class="menu" hidden></div>
+<div id="nome" class="etq" hidden></div><div id="metros" class="etq" hidden></div>
+<div id="fantasma" hidden><img alt=""></div>
+<p id="aviso" role="status"></p>
+
+<dialog id="criador" aria-labelledby="cr-tit">
+  <form id="cr-form">
+    <header><h2 id="cr-tit">Seu token</h2><button type="button" id="cr-x" class="ic" aria-label="Fechar"></button></header>
+    <div class="dois">
+      <div id="cr-palco"><canvas id="cr-tela"></canvas><p id="cr-vazio">Solte uma imagem aqui</p>
+        <label class="cheio" for="cr-arq">Escolher imagem</label><input id="cr-arq" type="file" accept="image/*"><button type="button" id="cr-ficha" class="leve" hidden></button></div>
+      <div class="campos">
+        <p id="cr-aviso" role="status"></p>
+        <fieldset><legend>Ou use uma silhueta</legend><div id="cr-casa"></div></fieldset>
+        <div class="par"><button type="button" id="cr-corpo" aria-pressed="true">Corpo inteiro</button><button type="button" id="cr-redondo" aria-pressed="false">Retrato redondo</button></div>
+        <label id="cr-l-fundo">Tirar o fundo<input id="cr-fundo" type="range" min="0" max="80" value="26"></label>
+        <label id="cr-l-zoom">Aproximar o retrato<input id="cr-zoom" type="range" min="1" max="4" step=".02" value="1"></label>
+        <label>Tamanho na mesa<input id="cr-tam" type="range" min="1" max="4" step=".05" value="1.75"></label>
+        <fieldset><legend>Cor</legend><div id="cr-cores"></div></fieldset>
+        <label>Nome<input id="cr-nome" type="text" maxlength="28" autocomplete="off"></label>
+        <label id="cr-l-dono">Personagem<select id="cr-dono"></select></label>
+        <button id="cr-ok" class="cheio">Usar este token</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
