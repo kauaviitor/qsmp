@@ -21,7 +21,7 @@
   <script type="module">
     // O navegador guarda os arquivos por 10 minutos. Aqui ele confere se mudaram antes de abrir,
     // e avisa quem está com a página aberta quando sai uma versão nova. Arquivo novo em src/ entra na lista.
-    const arqs = ['./', 'src/main.js', 'src/dc-lite.js', 'src/rede.js', 'src/pistas.js', 'src/voz.js', 'src/trilha.js', 'src/atmosfera.js', 'src/recorte.js', 'src/cinematic.js', 'cinematic/palco.js', 'cinematic/motor.js', 'cinematic/cenas.js', 'cinematic/som.js', 'cinematic/painel.js', 'src/telas/Main.dc.html'];
+    const arqs = ['./', 'src/main.js', 'src/dc-lite.js', 'src/rede.js', 'src/pistas.js', 'src/voz.js', 'src/trilha.js', 'src/atmosfera.js', 'src/recorte.js', 'src/cinematic.js', 'cinematic/palco.js', 'cinematic/motor.js', 'cinematic/cenas.js', 'cinematic/som.js', 'cinematic/painel.js', 'src/mesa.js', 'mesa/index.html', 'mesa/estilo.css', 'mesa/app.js', 'mesa/rede.js', 'mesa/mesa.js', 'mesa/vivo.js', 'mesa/magia.js', 'mesa/rituais.js', 'mesa/dados.js', 'mesa/criador.js', 'mesa/guarda.js', 'mesa/jogada.js', 'mesa/luz.js', 'mesa/portas.js', 'mesa/radar.js', 'mesa/sala.js', 'mesa/simbolos.js', 'mesa/som.js', 'src/telas/Main.dc.html'];
     const selo = (r) => (r.ok && (r.headers.get('etag') || r.headers.get('last-modified'))) || '';
     const ver = (metodo) => Promise.all(arqs.map((a) => fetch(a, { method: metodo, cache: 'no-cache' }).then(async (r) => { if (metodo === 'GET') await r.arrayBuffer(); return selo(r); }).catch(() => '')));
     const inicio = ver('GET');
