@@ -11,6 +11,7 @@ const base = new URL('../vendor/noise/', import.meta.url).href;
 let room = null, info = null, fimAcao = null, listener = null, fimFn = null, cmdAcao = null, cmdFn = null;
 let pausaAcao = null, pausaFn = null, pausaAtual = null;
 let trilhaAcao = null, efeitoAcao = null, trilha = null;   // trilha = ligação com src/trilha.js
+let cineAcao = null, cineMusAcao = null, cine = null, cineVol = 1, tCine = 0;   // cine = ligação com src/cinematic.js
 let cam = null, tela = null;
 const pessoas = new Map();   // peerId -> { nome, papel, mic, cam, tela, falando, audio, camStream, telaStream, an }
 let euInfo = { nome: '', papel: '' }, euExtra = null;
@@ -209,7 +210,19 @@ function laçoFala() {
 
 function volPessoa(p) {
   const v = cfg.vols[p.nome];
-  return Math.min(1, (cfg.outVol / 100) * ((v == null ? 100 : v) / 100));
+  return Math.min(1, (cfg.outVol / 100) * ((v == null ? 100 : v) / 100)) * cineVol;
+}
+// durante uma cinematic as vozes e o som da tela abaixam aos poucos, e voltam depois
+function baixarVozes(on) {
+  clearInterval(tCine);
+  tCine = setInterval(() => {
+    cineVol = Math.max(0.12, Math.min(1, cineVol + (on ? -0.05 : 0.04)));
+    if (cineVol === 1 || (on && cineVol === 0.12)) clearInterval(tCine);
+    for (const p of pessoas.values()) {
+      if (p.audio) p.audio.volume = volPessoa(p) * seco;
+      if (p.telaAudio) p.telaAudio.volume = Math.min(1, cfg.outVol / 100) * cineVol;
+    }
+  }, 50);
 }
 // voz abafada (desmaio, explosão): a fala passa por um filtro, como debaixo d'água,
 // e o som normal some por baixo enquanto isso
@@ -247,7 +260,7 @@ function atualizarSaidas() {
   avisarTrilha();
   for (const p of pessoas.values()) {
     if (p.audio) { p.audio.muted = deaf; p.audio.volume = volPessoa(p) * seco; molhar(p); }
-    if (p.telaAudio) { p.telaAudio.muted = deaf; p.telaAudio.volume = Math.min(1, cfg.outVol / 100); }
+    if (p.telaAudio) { p.telaAudio.muted = deaf; p.telaAudio.volume = Math.min(1, cfg.outVol / 100) * cineVol; }
   }
 }
 
@@ -325,6 +338,12 @@ export const Voz = {
   // efeitos: o mestre solta um som para todos ou para uma pessoa; o dado vale para qualquer um
   mandarEfeito(d, peerId) { if (efeitoAcao && (euInfo.papel === 'MESTRE' || d.tipo === 'dado')) efeitoAcao.send(d, peerId ? { target: peerId } : {}); },
   abafar(on) { abafarVozes(!!on); },
+  // cinematic: o mestre manda a cena para todos (ou para uma pessoa); o jogador só responde que está pronto
+  ligarCine(c) { cine = c; },
+  mandarCine(d, peerId) { if (cineAcao) cineAcao.send(d, peerId ? { target: peerId } : {}); },
+  mandarMusicaCine(pcm, peerId) { return cineMusAcao && euInfo.papel === 'MESTRE' ? cineMusAcao.send(pcm, { target: peerId }) : null; },
+  baixarVozes(on) { baixarVozes(!!on); },
+  get saidaSom() { return { surdo: deaf, geral: Math.min(1, cfg.outVol / 100), saida: cfg.output }; },
   get souMestre() { return !!room && euInfo.papel === 'MESTRE'; },
   get alguemFala() { if (!room) return false; if (gateAberto && micOn) return true; for (const p of pessoas.values()) if (p.falando) return true; return false; },
   // durante a pausa o som da tela compartilhada fica mudo
@@ -384,6 +403,13 @@ export const Voz = {
     });
     efeitoAcao = room.makeAction('efeito');
     efeitoAcao.onMessage((d, { peerId }) => { const p = pessoas.get(peerId); if (d && p && p.papel && trilha) trilha.efeito(d, p.papel === 'MESTRE' && euInfo.papel !== 'MESTRE'); });
+    cineAcao = room.makeAction('cine');
+    cineAcao.onMessage((d, { peerId }) => {
+      const p = pessoas.get(peerId); if (!d || !p || !p.papel || !cine) return;
+      if (euInfo.papel === 'MESTRE') cine.resposta(d, peerId); else if (p.papel === 'MESTRE') cine.receber(d, peerId);
+    });
+    cineMusAcao = room.makeAction('cinemus');
+    cineMusAcao.onMessage((d, { peerId }) => { const p = pessoas.get(peerId); if (p && p.papel === 'MESTRE' && euInfo.papel !== 'MESTRE' && cine) cine.musica(d, peerId); });
     room.onPeerJoin(({ peerId }) => {
       pessoas.set(peerId, pessoas.get(peerId) || { nome: '...', papel: '', mic: true, cam: false, tela: false, falando: false });
       estado.send(meuEstado(), { target: peerId });
@@ -435,6 +461,7 @@ export const Voz = {
     if (euInfo.papel === 'MESTRE' && fimAcao) { try { await fimAcao.send({ fim: true }); } catch (e) {} }
     const r = room; room = null; info = null; fimAcao = null; cmdAcao = null; pausaAcao = null; pausaAtual = null; if (pausaFn) pausaFn(null);
     trilhaAcao = null; efeitoAcao = null; trilhaEspera.clear(); if (trilha) trilha.receber(null);
+    cineAcao = null; cineMusAcao = null; if (cine) cine.acabou(); clearInterval(tCine); cineVol = 1;
     abafado = false; seco = 1; clearInterval(tSeco);
     for (const p of pessoas.values()) { secar(p); if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }
     pessoas.clear();

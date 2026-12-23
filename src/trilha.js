@@ -131,7 +131,7 @@ const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 const vazio = () => ({ cena: null, faixa: 0, ambs: [], vol: lim(ler('qsmp.trilha.vol', 60), 0, 100), volAmb: lim(ler('qsmp.trilha.volAmb', 60), 0, 100), volEf: lim(ler('qsmp.trilha.volEf', 70), 0, 100), sil: false, abaf: false, suss: true, atm: ler('qsmp.trilha.atm', 1) !== 0 });
 let st = vazio();
 let ouvinte = null, ouvinteAtm = null, erro = '';
-let geral = 1, surdo = false, emPausa = false, saida = 'default';
+let geral = 1, surdo = false, emPausa = false, emCine = false, saida = 'default';
 const paradas = new Map();   // (mestre) música -> segundo em que parou: cada uma volta de onde estava
 const avisar = () => { if (ouvinteAtm) ouvinteAtm(); if (ouvinte) ouvinte(); };
 
@@ -164,7 +164,7 @@ let alvoVol = -1;
 function aplicarVol(s) {
   if (!ac) return;
   // só mexe quando muda de verdade, para não apressar uma saída suave no meio
-  const alvo = surdo || emPausa ? 0 : geral * 0.95;
+  const alvo = surdo || emPausa || emCine ? 0 : geral * 0.95;
   if (alvo !== alvoVol) { alvoVol = alvo; rampa(gVol.gain, alvo, s == null ? 0.15 : s); }
   rampa(bMus.gain, curva(st.vol), 0.15); rampa(bAmb.gain, curva(st.volAmb), 0.15); rampa(bEf.gain, curva(st.volEf), 0.15);
   if (agudo && ac.currentTime > agudo.pronto) rampa(agudo.g.gain, forcaAgudo(), 0.15);
@@ -561,6 +561,8 @@ export const Trilha = {
 
   // durante uma tela de pausa a trilha some aos poucos e volta sozinha depois
   pausa(on) { emPausa = !!on; aplicarVol(TROCA); if (ouvinteAtm) ouvinteAtm(); },
+  // durante uma cinematic também (src/cinematic.js)
+  cinema(on) { emCine = !!on; aplicarVol(on ? 1.2 : TROCA); },
   get pausado() { return emPausa; },
 
   // luz da tela que acompanha a cena (src/atmosfera.js): liga e desliga para todos
