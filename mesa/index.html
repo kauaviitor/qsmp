@@ -69,10 +69,18 @@
   </form>
 </dialog>
 <div id="ordem" role="list" aria-label="Ordem dos turnos" hidden></div>
-<div id="vida" class="painel" role="group" aria-label="Vida" hidden></div>
-<div id="duelo" class="painel" role="status" hidden></div>
-<div id="aplica" class="painel" role="group" aria-label="Sua reação" hidden></div>
-<div id="acao" role="group" aria-label="Suas ações" hidden></div>
+<p id="agora" role="status" hidden></p>
+<div id="cartaz" aria-hidden="true" hidden></div>
+<div id="vida" class="painel" role="group" aria-label="Vida e condições" hidden></div>
+<aside id="diario" class="painel" aria-label="O que aconteceu na luta" hidden></aside>
+<div id="rodape">
+  <div id="duelo" class="painel" role="status" hidden></div>
+  <p id="narra" role="log" aria-live="polite" hidden></p>
+  <div id="aplica" class="painel" role="group" aria-label="Sua reação" hidden></div>
+  <div id="alvosRit" class="painel" role="group" aria-label="Alvos do ritual" hidden></div>
+  <form id="outra" class="painel" aria-label="Descrever a ação" hidden></form>
+  <div id="acao" role="group" aria-label="Suas ações" hidden></div>
+</div>
 <form id="prepara" class="painel" aria-label="Preparar o combate" hidden></form>
 <script type="module" src="app.js"></script>
 </body>
