@@ -29,12 +29,14 @@
 </aside>
 <div id="mais" role="group" aria-label="Mais opções" hidden></div>
 <div id="som" role="group" aria-label="Volumes" hidden></div>
+<div id="notas" role="group" aria-label="Notas do grupo" hidden></div>
 <div id="luz" role="group" aria-label="Luz e lanternas" hidden></div>
 <div id="pinos" hidden></div>
 <div id="lupa" hidden></div>
 <div id="busca" role="group" aria-label="Como procurar" hidden></div>
 <div id="mporta" class="menu" role="group" aria-label="Porta" hidden></div>
 <div id="recados" aria-live="polite" hidden></div>
+<div id="mira" class="ui" role="group" aria-label="Alvo do ritual" aria-live="polite" hidden></div>
 <div id="escolha" hidden><p></p><button class="cheio">Mostrar ao grupo</button><button class="leve">Guardar só para mim</button></div>
 <div id="vendo" hidden><span></span><button>Voltar a ver tudo</button></div>
 <button id="alca" aria-label="Apontar a lanterna. Arraste, ou use as setas para os lados" hidden></button>
@@ -46,16 +48,18 @@
 <dialog id="criador" aria-labelledby="cr-tit">
   <form id="cr-form">
     <header><h2 id="cr-tit">Seu token</h2><button type="button" id="cr-x" class="ic" aria-label="Fechar"></button></header>
+    <div id="cr-poses" class="abas" role="group" aria-label="Imagem de qual posição"><button type="button" data-pose="pe">Em pé</button><button type="button" data-pose="senta">Sentado</button><button type="button" data-pose="deita">Deitado</button></div>
     <div class="dois">
       <div id="cr-palco"><canvas id="cr-tela"></canvas><p id="cr-vazio">Solte uma imagem aqui</p>
         <label class="cheio" for="cr-arq">Escolher imagem</label><input id="cr-arq" type="file" accept="image/*"><button type="button" id="cr-ficha" class="leve" hidden></button></div>
       <div class="campos">
         <p id="cr-aviso" role="status"></p>
-        <fieldset><legend>Ou use uma silhueta</legend><div id="cr-casa"></div></fieldset>
+        <button type="button" id="cr-sem" class="leve" hidden>Tirar esta imagem</button>
+        <fieldset id="cr-f-casa"><legend>Ou use uma silhueta</legend><div id="cr-casa"></div></fieldset>
         <div class="par"><button type="button" id="cr-corpo" aria-pressed="true">Corpo inteiro</button><button type="button" id="cr-redondo" aria-pressed="false">Retrato redondo</button></div>
         <label id="cr-l-fundo">Tirar o fundo<input id="cr-fundo" type="range" min="0" max="80" value="26"></label>
         <label id="cr-l-zoom">Aproximar o retrato<input id="cr-zoom" type="range" min="1" max="4" step=".02" value="1"></label>
-        <label>Tamanho na mesa<input id="cr-tam" type="range" min="1" max="4" step=".05" value="1.75"></label>
+        <label id="cr-l-tam">Tamanho na mesa<input id="cr-tam" type="range" min="1" max="4" step=".05" value="1.75"></label>
         <fieldset><legend>Cor</legend><div id="cr-cores"></div></fieldset>
         <label>Nome<input id="cr-nome" type="text" maxlength="28" autocomplete="off"></label>
         <label id="cr-l-dono">Personagem<select id="cr-dono"></select></label>
@@ -69,8 +73,6 @@
 <div id="duelo" class="painel" role="status" hidden></div>
 <div id="aplica" class="painel" role="group" aria-label="Sua reação" hidden></div>
 <div id="acao" role="group" aria-label="Suas ações" hidden></div>
-<section id="mural" aria-label="Quadro de pistas" hidden></section>
-<div id="recorte" role="dialog" aria-label="Pista" hidden></div>
 <form id="prepara" class="painel" aria-label="Preparar o combate" hidden></form>
 <script type="module" src="app.js"></script>
 </body>
