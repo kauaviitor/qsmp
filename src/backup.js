@@ -8,7 +8,9 @@ const BANCOS = {
   'qsmp-pistas': { minhas: { keyPath: 'chave' }, encontradas: { keyPath: 'chave' }, fila: { keyPath: 'chave' } },
   'qsmp-mesa': { b: undefined },
   'qsmp-cinematic': { musicas: undefined },
+  'qsmp-celular': { estado: undefined, midias: undefined },
 };
+const DE_CONTA = ['qsmp-pistas', 'qsmp-celular']; // bancos em que cada item é de uma conta
 const DA_CONTA = ['qsmp.campanhas.', 'qsmp.personagens.', 'qsmp.fichasMesa.', 'qsmp.lanternas.', 'qsmp.lanternasCarga.', 'qsmp.cinematic.'];
 const GERAIS = /^qsmp\.(voz$|trilha\.|atm\.)/, MESA = /^qsmp\.mesa\.(?:eu\.|visto\.)?(QSMP-[A-Z0-9]{4})(?:\.|$)/;
 const lerJson = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
@@ -63,7 +65,7 @@ async function criar(email, nome) {
       for (const loja of Object.keys(BANCOS[banco])) {
         const chaves = await pede(db.transaction(loja).objectStore(loja).getAllKeys());
         for (const k of chaves) {
-          if (banco === 'qsmp-pistas' && !String(k).startsWith(email + '|')) continue;
+          if (DE_CONTA.includes(banco) && !String(k).startsWith(email + '|')) continue;
           por({ t: 'db', banco, loja, k, v: await embala(await pede(db.transaction(loja).objectStore(loja).get(k))) }); n++;
         }
       }
@@ -85,7 +87,7 @@ async function* linhas(arquivo) {
   if (resto.join('')) throw new Error('cortado');
 }
 const chaveBoa = (k, email) => typeof k === 'string' && (k.startsWith('qsmp.campanhas.') || MESA.test(k) || GERAIS.test(k) || DA_CONTA.some((p) => k === p + email));
-const dbBom = (x, email) => !!BANCOS[x.banco] && x.loja in BANCOS[x.banco] && typeof x.k === 'string' && (x.banco !== 'qsmp-pistas' || (x.k.startsWith(email + '|') && x.v && x.v.chave === x.k));
+const dbBom = (x, email) => !!BANCOS[x.banco] && x.loja in BANCOS[x.banco] && typeof x.k === 'string' && (x.banco !== 'qsmp-celular' || x.k.startsWith(email + '|')) && (x.banco !== 'qsmp-pistas' || (x.k.startsWith(email + '|') && x.v && x.v.chave === x.k));
 // lê o arquivo inteiro antes de mexer em qualquer coisa
 async function conferir(arquivo) {
   let cab = null, n = 0, fim = null; const r = { campanhas: 0, personagens: 0, pistas: 0 };
@@ -167,7 +169,7 @@ function abrirJanela(app) {
   }
   const botoes = linha(botao('Fechar', () => fechar()), trazer, baixar);
   const j = janela('backup', [
-    texto('Suas campanhas, fichas, pistas e mapas ficam só neste navegador. O backup guarda tudo num arquivo, para voltar se você limpar o navegador ou trocar de PC.'),
+    texto('Suas campanhas, fichas, pistas, celulares e mapas ficam só neste navegador. O backup guarda tudo num arquivo, para voltar se você limpar o navegador ou trocar de PC.'),
     estado, texto('Espaço de campanhas e fichas: ' + pct + '% usado.', true), arq, botoes,
   ], fechar);
 }

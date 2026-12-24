@@ -153,7 +153,7 @@ function aplicarAjustes() {
 // limiar da detecção de voz: sensibilidade 100 abre com quase nada, 0 só com voz alta
 const limiarDb = () => -75 + (100 - cfg.sens) * 0.55;
 
-let laçoAtivo = false;
+let laçoAtivo = false, gravando = false;
 function laçoPortao() {
   if (laçoAtivo) return;
   laçoAtivo = true;
@@ -165,7 +165,7 @@ function laçoPortao() {
     nivelDb = 10 * Math.log10(s / buf.length + 1e-12);
     const agora = performance.now();
     let abrir;
-    if (!micOn) abrir = false;
+    if (!micOn || gravando) abrir = false;
     else if (cfg.mode === 'ptt') abrir = ptt;
     else {
       if (nivelDb > limiarDb()) gateAte = agora + 450;
@@ -213,7 +213,13 @@ function laçoFala() {
   tickFala = setTimeout(laçoFala, 120);
 }
 
+// ligação no celular durante a sessão: quem está de fora não ouve o mestre nem quem está falando com ele,
+// e o mestre só ouve essa pessoa. null = todo mundo se ouve
+let segredo = null;
+const emailDe = (p) => { for (const [id, x] of pessoas) if (x === p) { const e = window.QSMP_REDE && window.QSMP_REDE.emailDoPar(codigoSala, id); if (e) return e; } return (p.extra && p.extra.como && p.extra.como.email) || ''; };
+const forado = (p) => !!segredo && (segredo.so ? emailDe(p) !== segredo.so : p.papel === 'MESTRE' || emailDe(p) === segredo.mudos);
 function volPessoa(p) {
+  if (forado(p)) return 0;
   const v = cfg.vols[p.nome];
   return Math.min(1, (cfg.outVol / 100) * ((v == null ? 100 : v) / 100)) * cineVol;
 }
@@ -530,7 +536,7 @@ export const Voz = {
     trilhaAcao = null; efeitoAcao = null; trilhaEspera.clear(); if (trilha) trilha.receber(null);
     rolaAcao = null; mesaAcao = null; mesaImgAcao = null; mesaEspera = []; if (mesa) mesa.acabou();
     cineAcao = null; cineMusAcao = null; if (cine) cine.acabou(); clearInterval(tCine); cineVol = 1;
-    abafado = false; seco = 1; clearInterval(tSeco);
+    abafado = false; seco = 1; clearInterval(tSeco); segredo = null; gravando = false;
     for (const p of pessoas.values()) { secar(p); if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }
     pessoas.clear();
     if (cam) { cam.getTracks().forEach((t) => t.stop()); cam = null; }
@@ -542,6 +548,21 @@ export const Voz = {
     saindo = (async () => { if (eraMestre) await new Promise((ok) => setTimeout(ok, 300)); await r.leave(); })().catch((e) => console.warn(e));
     await saindo; saindo = null;
     notify();
+  },
+
+  // o jogador desse e-mail está na chamada?
+  temEmail(email) { return [...pessoas.values()].some((p) => emailDe(p) === email); },
+  segredo(x) { segredo = x || null; atualizarSaidas(); },
+
+  // grava uma mensagem de voz. Na sessão usa o microfone já aberto, com a voz mudada do mestre, e a call não ouve enquanto isso
+  async gravar() {
+    let stream, solta;
+    if (room && pipe.ok) { const d = ctx().createMediaStreamDestination(); pipe.fxOut.connect(d); gravando = true; stream = d.stream; solta = () => { gravando = false; try { pipe.fxOut.disconnect(d); } catch (e) {} }; }
+    else { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); solta = () => stream.getTracks().forEach((t) => t.stop()); }
+    let r; const partes = [], t0 = performance.now();
+    try { r = new MediaRecorder(stream, { audioBitsPerSecond: 48000 }); r.ondataavailable = (e) => { if (e.data.size) partes.push(e.data); }; r.start(); } catch (e) { solta(); throw e; }
+    const fim = () => new Promise((ok) => { if (r.state === 'inactive') { solta(); ok(); return; } r.onstop = () => { solta(); ok(); }; r.stop(); });
+    return { async parar() { const seg = (performance.now() - t0) / 1000; await fim(); return { blob: new Blob(partes, { type: (r.mimeType || 'audio/webm').split(';')[0] }), seg }; }, cancela: fim };
   },
 
   mic(ligado) {
