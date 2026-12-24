@@ -80,6 +80,12 @@ const CENAS = {
     [[0, 0.5, 1], poeira(10, 307, 'rgba(250,208,150,.7)')],
   ],
 };
+// o mapa já é escuro e cheio de detalhe, e a luz feita para o fundo da call some nele. Lá cada cena ganha também uma borda própria, forte desde o nível calmo
+const MOLDURA = { vigilia: '188,196,214', investigacao: '74,140,214', exploracao: '128,176,160', tensao: '96,112,150', perigo: '214,22,18', combate: '236,104,30', perseguicao: '150,168,206', ritual: '206,12,30', luto: '104,122,168', alivio: '246,176,92' };
+const VIDA = { perigo: ['atmFalha', 13, 'linear infinite'], combate: ['atmBrasa', 4.4], ritual: ['atmBate', 1.9] };   // as outras respiram devagar
+// as cores claras pesam mais, então entram mais leves
+const moldura = (c) => { const f = ['vigilia', 'exploracao', 'perseguicao', 'alivio'].includes(c) ? .8 : 1, v = (a) => `rgba(${MOLDURA[c]},${(a * f).toFixed(2)})`; return luz(`background:linear-gradient(90deg,${v(.62)},transparent 13%,transparent 87%,${v(.62)}),linear-gradient(0deg,${v(.62)},transparent 17%,transparent 83%,${v(.62)}),radial-gradient(ellipse 78% 78% at 50% 50%,transparent 56%,${v(.5)} 100%)`, anima(...(VIDA[c] || ['atmBrasa', 9]))); };
+const FORCA_MAPA = [0.68, 0.84, 1];
 const COR = { luto: [1, 2, 3] };   // quanto os quadros perdem de cor em cada nível
 
 const CSS = `
@@ -107,6 +113,8 @@ const CSS = `
 @keyframes atmGolpe{0%,100%{opacity:0}9%{opacity:1}42%{opacity:0}}
 @keyframes atmRisco{from{transform:translateY(-40vh)}to{transform:translateY(105vh)}}
 @keyframes atmCoracao{0%,100%{opacity:.5}13%{opacity:1}27%{opacity:.66}40%{opacity:.92}72%{opacity:.5}}
+@keyframes atmBrasa{0%,100%{opacity:.78}50%{opacity:1}}
+@keyframes atmBate{0%,100%{opacity:.72}13%{opacity:1}27%{opacity:.8}40%{opacity:.95}72%{opacity:.72}}
 @keyframes atmCai{from{opacity:1}to{opacity:.45}}
 @keyframes atmAbre{from{opacity:.5;transform:none}to{opacity:1;transform:scale(1.22)}}
 @media (prefers-reduced-motion:reduce){.atm b{display:none}}
@@ -116,7 +124,7 @@ const CSS = `
 // No mapa ela é mais leve nas partes escuras, e o clique passa direto: dá para ver e mexer em tudo.
 const CSS_MAPA = `
 .atm{z-index:auto;opacity:.92;transition:opacity .8s}
-.atm[data-cena=tensao]{opacity:.62}
+.atm[data-cena=tensao]{opacity:.75}
 body:not([data-tela=mapa]) .atm,body.entrando .atm{opacity:0}
 .atm.sil .atm-fim{opacity:.6}
 `;
@@ -141,7 +149,7 @@ function pintar(l, quer, n) {
     sair(l);
     if (quer) {
       const cena = l.cena = caixa.ownerDocument.createElement('div'); cena.className = 'atm-cena fora';
-      cena.innerHTML = CENAS[quer].map((c) => `<div class="atm-capa fora">${c[1]}</div>`).join('');
+      cena.innerHTML = CENAS[quer].map((c) => `<div class="atm-capa fora">${c[1]}</div>`).join('') + (l.mapa ? `<div class="atm-capa fora">${moldura(quer)}</div>` : '');
       caixa.insertBefore(cena, caixa.lastChild);
       void cena.offsetWidth;   // sem isto a entrada não é gradual
       cena.classList.remove('fora'); l.qual = quer;
@@ -150,6 +158,7 @@ function pintar(l, quer, n) {
   if (quer && n !== l.nivel) {
     l.nivel = n;
     CENAS[quer].forEach((c, i) => { const e = l.cena.children[i], o = c[0][n - 1]; e.classList.toggle('fora', !o); if (o) e.style.opacity = o; });
+    if (l.mapa) { const e = l.cena.lastChild; e.classList.remove('fora'); e.style.opacity = FORCA_MAPA[n - 1]; }
   }
   caixa.dataset.cena = quer;
   caixa.classList.toggle('sil', !!(quer && st.sil));
@@ -164,7 +173,7 @@ function ver() {
 
 function por(onde, el, extra) {
   const antes = lugares[onde]; if (el === (antes ? antes.el : null)) return;
-  lugares[onde] = el ? { el, cena: null, qual: '', nivel: 0 } : null; if (!el) return;
+  lugares[onde] = el ? { el, cena: null, qual: '', nivel: 0, mapa: onde === 'mapa' } : null; if (!el) return;
   const d = el.ownerDocument;
   if (!d.getElementById('atm-css')) { const s = d.createElement('style'); s.id = 'atm-css'; s.textContent = CSS + extra; d.head.appendChild(s); }
   el.className = 'atm'; el.innerHTML = '<div class="atm-fim"></div>';

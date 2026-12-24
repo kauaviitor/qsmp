@@ -50,6 +50,7 @@ const ponte = (mestre) => ({
   ficha: (email) => (site && site.ficha(codigo, email)) || {},
   pe: (email, v) => { if (site) site.pe(codigo, email, v, mestre ? [...emailDe].filter(([, e]) => e === email).map(([p]) => p)[0] : null); },
   pv: (email, v) => { if (site) site.pv(codigo, email, v, mestre ? [...emailDe].filter(([, e]) => e === email).map(([p]) => p)[0] : null); },
+  tokens: (o) => !!site && site.tokens(codigo, o), // as imagens do token ficam no personagem de quem joga
   bolsa: (email) => { const p = pistas(); return p ? p.bolsa(codigo, email).pistas : []; }, // as pistas no inventário de alguém
   abreMinha: async (id) => { const p = pistas(); return !!p && p.verDaFicha(codigo, '', id); }, // o mestre olha uma pista dele
   lanternas: (email) => { const p = pistas(); return p ? p.temDe(codigo, email) : {}; },
