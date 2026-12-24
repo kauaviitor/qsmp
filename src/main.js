@@ -9,6 +9,7 @@ import './atmosfera.js';
 import './recorte.js';
 import './cinematic.js';
 import './mesa.js';
+import './celular.js';
 import './espaco.js';
 import './volta.js';
 import './backup.js';
