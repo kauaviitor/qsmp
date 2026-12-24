@@ -7,10 +7,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="modos.css">
 </head>
 <body data-tela="abrindo" data-papel="jogador">
 <canvas id="palco" aria-label="Mapa da sessão com os tokens"></canvas>
-<div id="borda"></div>
+<div id="tom"></div><div id="pulsa"></div><canvas id="fx" aria-hidden="true"></canvas><div id="borda"></div>
 
 <p id="abrindo" role="status">Abrindo a mesa…</p>
 <div id="faixas"></div><p id="titulo" aria-hidden="true">base da ordo realitas</p>
@@ -63,6 +64,14 @@
     </div>
   </form>
 </dialog>
+<div id="ordem" role="list" aria-label="Ordem dos turnos" hidden></div>
+<div id="vida" class="painel" role="group" aria-label="Vida" hidden></div>
+<div id="duelo" class="painel" role="status" hidden></div>
+<div id="aplica" class="painel" role="group" aria-label="Sua reação" hidden></div>
+<div id="acao" role="group" aria-label="Suas ações" hidden></div>
+<section id="mural" aria-label="Quadro de pistas" hidden></section>
+<div id="recorte" role="dialog" aria-label="Pista" hidden></div>
+<form id="prepara" class="painel" aria-label="Preparar o combate" hidden></form>
 <script type="module" src="app.js"></script>
 </body>
 </html>
