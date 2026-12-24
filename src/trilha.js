@@ -557,7 +557,8 @@ export const Trilha = {
   // fração da sanidade do meu personagem (0 a 1), ou null sem ficha
   sanidade(f) { if (f === fracSan) return; fracSan = f; verSus(); },
   // alguém rolou um d20; r = 20 ou 1 quando o dado que valeu foi esse
-  dado(r) { if (!Voz.on) return; const d = { tipo: 'dado', r: r === 20 || r === 1 ? r : 0 }; Voz.mandarEfeito(d); efeitoRecebido(d, false); },
+  // o dado do mestre é oculto: os outros ouvem só o giro, sem o som de crítico ou desastre
+  dado(r) { if (!Voz.on) return; const d = { tipo: 'dado', r: r === 20 || r === 1 ? r : 0 }; Voz.mandarEfeito(Voz.souMestre ? { tipo: 'dado', r: 0 } : d); efeitoRecebido(d, false); },
 
   // durante uma tela de pausa a trilha some aos poucos e volta sozinha depois
   pausa(on) { emPausa = !!on; aplicarVol(TROCA); if (ouvinteAtm) ouvinteAtm(); },

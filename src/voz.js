@@ -13,6 +13,7 @@ let pausaAcao = null, pausaFn = null, pausaAtual = null;
 let trilhaAcao = null, efeitoAcao = null, trilha = null;   // trilha = ligação com src/trilha.js
 let cineAcao = null, cineMusAcao = null, cine = null, cineVol = 1, tCine = 0;   // cine = ligação com src/cinematic.js
 let mesaAcao = null, mesaImgAcao = null, mesa = null, mesaEspera = [], codigoSala = '';   // mesa = ligação com src/mesa.js
+let rolaAcao = null, rolaFn = null;   // dados rolados pela ficha durante a call
 let cam = null, tela = null;
 const pessoas = new Map();   // peerId -> { nome, papel, mic, cam, tela, falando, audio, camStream, telaStream, an }
 let euInfo = { nome: '', papel: '' }, euExtra = null;
@@ -345,6 +346,9 @@ export const Voz = {
   mandarTrilha(d) { if (trilhaAcao && euInfo.papel === 'MESTRE') trilhaAcao.send(d); },
   // efeitos: o mestre solta um som para todos ou para uma pessoa; o dado vale para qualquer um
   mandarEfeito(d, peerId) { if (efeitoAcao && (euInfo.papel === 'MESTRE' || d.tipo === 'dado')) efeitoAcao.send(d, peerId ? { target: peerId } : {}); },
+  // dados rolados pela ficha: todo mundo na call vê. Os do mestre saem daqui sem número nenhum
+  aoRolagem(fn) { rolaFn = fn; },
+  mandarRolagem(d) { if (rolaAcao) rolaAcao.send(euInfo.papel === 'MESTRE' ? { oculto: true, mapa: !!d.mapa } : d); },
   abafar(on) { abafarVozes(!!on); },
   // cinematic: o mestre manda a cena para todos (ou para uma pessoa); o jogador só responde que está pronto
   ligarCine(c) { cine = c; },
@@ -423,6 +427,8 @@ export const Voz = {
     });
     cineMusAcao = room.makeAction('cinemus');
     cineMusAcao.onMessage((d, { peerId }) => { const p = pessoas.get(peerId); if (p && p.papel === 'MESTRE' && euInfo.papel !== 'MESTRE' && cine) cine.musica(d, peerId); });
+    rolaAcao = room.makeAction('rola');
+    rolaAcao.onMessage((d, { peerId }) => { const p = pessoas.get(peerId); if (d && p && p.papel && rolaFn) rolaFn(p.papel === 'MESTRE' ? { oculto: true, mapa: d.mapa === true } : d, p); });
     codigoSala = codigo;
     mesaAcao = room.makeAction('mesa');
     mesaAcao.onMessage((d, { peerId }) => {
@@ -489,7 +495,7 @@ export const Voz = {
     if (euInfo.papel === 'MESTRE' && fimAcao) { try { await fimAcao.send({ fim: true }); } catch (e) {} }
     const r = room; room = null; info = null; fimAcao = null; cmdAcao = null; pausaAcao = null; pausaAtual = null; if (pausaFn) pausaFn(null);
     trilhaAcao = null; efeitoAcao = null; trilhaEspera.clear(); if (trilha) trilha.receber(null);
-    mesaAcao = null; mesaImgAcao = null; mesaEspera = []; if (mesa) mesa.acabou();
+    rolaAcao = null; mesaAcao = null; mesaImgAcao = null; mesaEspera = []; if (mesa) mesa.acabou();
     cineAcao = null; cineMusAcao = null; if (cine) cine.acabou(); clearInterval(tCine); cineVol = 1;
     abafado = false; seco = 1; clearInterval(tSeco);
     for (const p of pessoas.values()) { secar(p); if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }

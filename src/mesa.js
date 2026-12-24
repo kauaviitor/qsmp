@@ -6,6 +6,7 @@ import { Rede } from './rede.js';
 const eu = () => (Rede.eu ? Rede.eu() : '');
 const pistas = () => window.QSMP_PISTAS || null;
 let site = null, avisar = () => {}, lugar = null, quadro = null, atual = null, codigo = '', completa = true, fase = '', naChamada = false, janela = false, tFora = 0, foto = '';
+let cortina = null, fechando = false; // no jogador, a chamada escurece antes de a mesa aparecer
 let ouve = null, ouveArq = null, ouveSaiu = null, ouveMudou = null;
 let guardados = [];                 // o que chegou antes de a mesa carregar
 const emailDe = new Map();          // (mestre) peer -> e-mail de quem está com a mesa aberta
@@ -16,15 +17,24 @@ function abrir() {
   Mesa.ponte = ponte(Voz.souMestre);
   quadro = document.createElement('iframe');
   quadro.id = 'mesa-mapa'; quadro.title = 'Mesa com o mapa'; quadro.allow = 'autoplay';
-  quadro.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;transition:opacity .6s ease';
+  const plateia = !Voz.souMestre; quadro.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0' + (plateia ? '' : ';transition:opacity .6s ease');
   quadro.onload = () => focar();
   quadro.src = new URL('../mesa/index.html', import.meta.url).href;
   const q = quadro; if (lugar) lugar.appendChild(q);
-  requestAnimationFrame(() => requestAnimationFrame(() => { q.style.opacity = 1; }));
+  if (plateia) escurece(q); else requestAnimationFrame(() => requestAnimationFrame(() => { q.style.opacity = 1; }));
   avisar();
 }
+// como no cinema: as luzes da sala baixam devagar, fica tudo preto e a primeira cena surge do escuro
+function escurece(q) {
+  const c = cortina = document.createElement('div'); fechando = true;
+  c.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;opacity:0;transition:opacity 1.9s cubic-bezier(.45,0,.3,1)';
+  document.body.appendChild(c); void c.offsetWidth; c.style.opacity = 1;
+  setTimeout(() => { if (cortina !== c) return; fechando = false; q.style.opacity = 1; q.style.transition = 'opacity .6s ease'; avisar(); if (fase !== 'abrindo') clareia(); }, 2000);
+  setTimeout(() => { if (cortina === c) clareia(); }, 15000); // se a mesa não abrir, o aviso dela precisa aparecer
+}
+function clareia() { const c = cortina; if (!c || fechando) return; cortina = null; c.style.pointerEvents = 'none'; c.style.transition = 'opacity 1.1s ease'; c.style.opacity = 0; setTimeout(() => c.remove(), 1200); }
 function tirar(ja) {
-  clearTimeout(tFora); atual = null; if (!quadro) return;
+  fechando = false; clareia(); clearTimeout(tFora); atual = null; if (!quadro) return;
   const q = quadro; quadro = null; ouve = ouveArq = ouveSaiu = ouveMudou = null; guardados = []; emailDe.clear(); Mesa.ponte = null; naChamada = false; fase = '';
   if (window.QSMP_TRILHA) window.QSMP_TRILHA.cinema(false);
   q.style.opacity = 0; q.style.pointerEvents = 'none'; setTimeout(() => q.remove(), ja ? 0 : 620); window.focus(); avisar();
@@ -51,7 +61,7 @@ const ponte = (mestre) => ({
   falando: () => Voz.pessoas().filter((p) => p.falando).map((p) => (p.eu ? eu() : emailDe.get(p.id) || (p.extra && p.extra.como && p.extra.como.email) || '')).filter(Boolean),
   som: () => Voz.saidaSom,
   vendoPista: () => !!document.getElementById('pistas-3d'), pausado: () => naChamada || !!Voz.pausaAtual,
-  tela: (t) => { fase = t; avisar(); }, janela: (on) => { janela = !!on; avisar(); }, entrou: () => focar(), pronto: () => {},
+  tela: (t) => { fase = t; if (t !== 'abrindo') clareia(); avisar(); }, janela: (on) => { janela = !!on; avisar(); }, entrou: () => focar(), pronto: () => {},
   esperados: () => Voz.pessoas().filter((p) => !p.eu && p.papel === 'JOGADOR').length,
   cinema: (on) => { if (window.QSMP_TRILHA) window.QSMP_TRILHA.cinema(on); },
   tecla: (tipo) => window.dispatchEvent(new KeyboardEvent(tipo, { key: 'v' })),
@@ -64,7 +74,8 @@ const Mesa = {
   // onde a mesa entra na tela da chamada
   lugar(el) { lugar = el; if (el && quadro && !quadro.parentNode) el.appendChild(quadro); },
   get aberta() { return !!quadro; },
-  get noMapa() { return !!quadro && !naChamada; },
+  get noMapa() { return !!quadro && !naChamada && !fechando; },
+  get escurecendo() { return fechando; },
   get cena() { return janela || fase === 'abrindo' || fase === 'entrada'; }, // carregando, na abertura ou com uma janela da mesa aberta: nada por cima
   verChamada(sim) { naChamada = !!sim; avisar(); if (!sim) requestAnimationFrame(focar); },
   // alguma coisa mudou no site: ficha, lanterna, volume
@@ -74,6 +85,8 @@ const Mesa = {
     if (f !== foto) { const antes = foto; foto = f; if (antes) ouveMudou(); }
   },
   // ---------- mestre ----------
+  // rolou pela ficha ou pelo livro com o mapa aberto: o dado também cai na mesa, e os jogadores veem só o vulto
+  rolar(d) { if (!quadro || !Voz.souMestre || fase !== 'mapa' || d.valores.length > 20) return false; entrega({ t: 'rolei', ...d }); return true; },
   colocar(cod, comAbertura) {
     if (quadro || !Voz.souMestre) return;
     codigo = cod; completa = !!comAbertura; atual = Date.now(); abrir(); Voz.mandarMesa({ t: 'abre', n: atual });

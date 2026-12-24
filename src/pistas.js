@@ -40,7 +40,19 @@ function limpar(p) {
 // ---------- quadro 3D ----------
 let quadro = null, ouvinte = null, avisar = () => {}, contagem = {};
 const espera = [];
-const mudou = () => { if (ouvinte) try { ouvinte(); } catch (e) {} avisar(); };
+const mudou = () => { if (ouvinte) try { ouvinte(); } catch (e) {} avisar(); juntar(); };
+// o que cada pessoa carrega, pronto para a ficha mostrar: 'codigo|email' -> [{ id, nome, mini, quando }]
+let carrega = {}, tJunta = 0;
+function juntar() {
+  clearTimeout(tJunta); tJunta = setTimeout(async () => {
+    try {
+      const o = {}, m = eu() + '|', bota = (k, p, quando) => { (o[k] = o[k] || []).push({ id: p.id, nome: p.nome || 'Pista sem nome', mini: p.mini || '', quando: quando || 0 }); };
+      (await todas('encontradas')).forEach((x) => { if (x.chave.startsWith(m) && !x.sumiu) bota(x.codigo + '|' + eu(), x.p, x.em); });
+      (await todas('minhas')).forEach((x) => { if (x.chave.startsWith(m)) Object.entries(x.envio || {}).forEach(([email, e]) => { if (!((x.feitos || {})[email] || {}).queimou) bota(x.codigo + '|' + email, x.p, e === 'fila' ? 0 : 1); }); });
+      Object.values(o).forEach((l) => l.sort((a, b) => b.quando - a.quando)); carrega = o; avisar();
+    } catch (e) { console.error(e); }
+  }, 120);
+}
 function abrir(ponte) {
   if (quadro) return;
   P.ponte = ponte;
@@ -191,11 +203,22 @@ const P = {
   ponte: null,
   sanidade: null, // o site coloca aqui a conta da sanidade: (codigo, email) => de 0 a 1, ou null sem ficha
   temLanterna: null, // e aqui se a ficha tem a Lanterna Tática: (codigo, email) => sim ou não
-  attach(f) { avisar = f; contar(); setTimeout(conferirTodas, 2500); },
+  attach(f) { avisar = f; contar(); juntar(); setTimeout(conferirTodas, 2500); },
   // (jogador) a campanha mudou no computador do mestre
   campanhaChegou(codigo) { mudou(); conferirLanternas(codigo); },
   quantas: (codigo) => contagem[codigo] || 0,
-  contar,
+  contar() { contar(); juntar(); },
+  // a aba de pistas da ficha: as pistas e as lanternas de uma pessoa nesta campanha
+  bolsa(codigo, email) {
+    const meu = email === eu(), q = meu ? minhaPosse(codigo) : temDe(codigo, email), b = meu ? q.bateria : (bateriaDe(camp(codigo)).liga ? 1 : 0);
+    return { pistas: carrega[codigo + '|' + email] || [], lanternas: TIPOS.filter((t) => q[t]).map((t) => ({ tipo: t, nome: t === 'lan' ? 'Lanterna' : 'Lanterna ultravioleta', carga: b ? Math.round(q.carga[t] * 100) : null })) };
+  },
+  // abre a pista pela ficha. O mestre só olha: nada fica marcado como visto
+  async verDaFicha(codigo, email, id) {
+    if (email === eu()) return P.verDeNovo(codigo, id);
+    const r = await uma('minhas', chave(codigo, id)); if (!r || quadro) return false;
+    abrir(Object.assign(base('jogador', codigo), { pista: copia(r.p), sanidade: () => null, lanternas: () => ({ lan: true, uv: true, bateria: 0, carga: { lan: 1, uv: 1 } }), gastou() {}, viLanternas() {}, viu() {}, fez() {} })); return true;
+  },
 
   abrirMestre(codigo, nome) {
     abrir(Object.assign(base('mestre', codigo), {
