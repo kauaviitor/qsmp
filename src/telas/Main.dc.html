@@ -89,6 +89,9 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .tf-bg-louco{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(40,50,160,.45) 0%,rgba(30,30,110,.78) 75%,rgba(8,8,40,.95) 100%);animation:tfLouco 3.2s ease both}
 @keyframes tfMorte{0%{opacity:0}6%{opacity:1}14%{opacity:.55}22%{opacity:.95}34%{opacity:.6}46%{opacity:.9}80%{opacity:.85}100%{opacity:0}}
 @keyframes tfLouco{0%{opacity:0;transform:scale(1.04)}8%{opacity:1;transform:none}20%{transform:translate(4px,-2px) skewX(1deg)}21%{transform:none}52%{transform:translate(-5px,2px)}53%{transform:none}80%{opacity:.9}100%{opacity:0}}
+.no-mapa .tela-eu-morte{background:radial-gradient(ellipse at 50% 50%,transparent 74%,rgba(150,10,10,.3) 100%)}
+.no-mapa .tela-eu-louco{background:radial-gradient(ellipse at 50% 50%,transparent 74%,rgba(50,60,170,.3) 100%);animation:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.no-mapa .tf-bg-morte,.no-mapa .tf-bg-louco{display:none}.no-mapa .tf-txt{position:absolute;top:84px;gap:4px}.no-mapa .tf-nome{font-size:30px}.no-mapa .tf-frase{font-size:12px;letter-spacing:.4em;padding-left:.4em;text-shadow:0 0 4px #000,0 1px 12px #000}.no-mapa .tf-linha{display:none}
 .tf-txt{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;animation:tfTxt 3.2s ease both}
 @keyframes tfTxt{0%{opacity:0;transform:translateY(8px)}12%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
 .tf-nome{font-family:Caveat,'Segoe Print',cursive;font-size:44px;font-weight:700;line-height:1;color:#F2F2F2;text-shadow:0 4px 24px rgba(0,0,0,.8)}
@@ -397,6 +400,9 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .treino{width:40px;height:21px;padding:0;border:1px solid #262626;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:11px;cursor:pointer;transition:border-color .2s ease}.treino:hover{border-color:#6E6E6E}
 .outin{width:40px;height:21px;padding:0;border:0;border-bottom:1px solid #222;background:transparent !important;color:inherit;font:inherit;font-size:11px;text-align:center;outline:none}
 .habrow{border-bottom:1px solid #1A1A1A}
+.inv-abas{display:flex;gap:22px;margin:-4px 0 14px}.inv-abas button{min-height:40px;padding:0;border:0;background:none;color:#8A8A8A;font:700 25px/1 Caveat,'Segoe Print',cursive;cursor:pointer}.inv-abas button:hover{color:#D4D4D4}.inv-abas button[aria-selected=true]{color:#EDEDED;box-shadow:inset 0 -2px #EDEDED}.inv-abas small{margin-left:7px;font:600 12px/1 Inter,system-ui,sans-serif;color:#9A9A9A}
+.inv-lan{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid #1A1A1A}.inv-lan b{flex:1;font:700 24px/1.1 Caveat,'Segoe Print',cursive;color:#EDEDED}.inv-lan span{font-size:13px;color:#9A9A9A}
+.inv-pistas{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px;padding:18px 0}.inv-pistas button{padding:0;border:0;background:none;color:#EDEDED;cursor:pointer;text-align:left}.inv-pistas .foto{display:block;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#141414;transition:transform .25s ease}.inv-pistas button:hover .foto{transform:translateY(-3px) rotate(-1deg)}.inv-pistas img{width:100%;height:100%;object-fit:cover;display:block}.inv-pistas b{display:block;margin-top:8px;font:700 21px/1.1 Caveat,'Segoe Print',cursive;overflow-wrap:anywhere}
 .habhead{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 14px 0 10px;border:0;background:transparent;color:#EDEDED;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s ease}.habhead:hover{background:rgba(255,255,255,.03)}
 .sheet2 > div > *{flex-shrink:0}
 .attrbtn{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:2.5px solid #EDEDED;background:#0A0A0A;color:#EDEDED;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease}
@@ -413,6 +419,12 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 @keyframes dieSpin{from{transform:rotate(-540deg) scale(.4);opacity:0}}
 @keyframes rollPop{from{transform:scale(.3);opacity:0}}
 .rolltoast{animation:toastIn .35s cubic-bezier(.2,.8,.2,1) both}
+.rolas{position:fixed;right:20px;bottom:20px;z-index:115;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.rola{display:flex;align-items:center;gap:14px;min-width:230px;max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;padding:12px 20px 10px;border-radius:14px;background:rgba(17,17,17,.94);border:1px solid #2A2A2A;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:fadeUp .35s cubic-bezier(.2,.8,.2,1) both}
+.rola canvas{width:64px;height:64px;flex:none;margin:-10px -2px -10px -8px}
+.rola-txt{display:flex;flex-direction:column;min-width:0;font-size:12px;line-height:1.35;color:#A1A1A1}.rola-txt b{font-family:Caveat,'Segoe Print',cursive;font-size:22px;line-height:1;color:#EDEDED}.rola-txt small{font-size:11px;color:#7A7A7A;overflow-wrap:anywhere}.rola-txt small:empty{display:none}
+.rola strong{margin-left:auto;font-family:Caveat,'Segoe Print',cursive;font-size:46px;line-height:1;color:#FFF;animation:rollPop .5s cubic-bezier(.2,.9,.3,1.4) 1.05s both}.rola .rola-txt:first-child+strong{animation-delay:.1s}
+@media (max-width:899px){.rolas{right:12px;bottom:84px}}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,20px)}}
 @media (prefers-reduced-motion: reduce){*{animation:none !important}}
 .lnk{min-height:36px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:#8F8F8F;font:inherit;font-size:13px;cursor:pointer;transition:color .2s ease,background .2s ease}.lnk:hover{color:#EDEDED;background:#161616}.prow{transition:background .2s ease}.prow:hover{background:#101010 !important}
@@ -960,6 +972,7 @@ Lembrar de mim por 30 dias
 </div>
 </sc-if>
 
+<div aria-live="polite" class="rolas"><sc-for list="{{rolas}}" as="ro" hint-placeholder-count="0"><div class="rola"><sc-if value="{{ro.aberta}}" hint-placeholder-val="{{ true }}"><canvas ref="{{ro.ref}}" aria-hidden="true" width="144" height="144"></canvas></sc-if><div class="rola-txt"><b>{{ro.nome}}</b><span>{{ro.label}}</span><small>{{ro.detail}}</small></div><strong>{{ro.total}}</strong></div></sc-for></div>
 <sc-if value="{{hasFichaAviso}}" hint-placeholder-val="{{ false }}"><span role="status" style="position: fixed; z-index: 120; left: 50%; bottom: 32px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; background: #EDEDED; color: #141414; font-size: 13px; animation: dropIn .4s ease both">{{fichaAviso}}</span></sc-if>
 <sc-if value="{{inFicha}}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; inset: 0; z-index: 100; background: #0A0A0A; overflow-y: auto; animation: fadeIn .45s ease both">
@@ -1433,6 +1446,14 @@ Lembrar de mim por 30 dias
 </sc-if>
 
 <sc-if value="{{tabInv}}" hint-placeholder-val="{{ false }}">
+<div role="tablist" aria-label="Inventário" class="inv-abas"><button role="tab" aria-selected="{{invItensOn}}" onClick="{{verInvItens}}">Itens</button><button role="tab" aria-selected="{{invPistasOn}}" onClick="{{verInvPistas}}">Pistas<sc-if value="{{invPistasN}}" hint-placeholder-val="{{ false }}"><small>{{invPistasN}}</small></sc-if></button></div>
+</sc-if>
+<sc-if value="{{tabInvPistas}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{invLans}}" as="ln" hint-placeholder-count="0"><div class="inv-lan"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ln.cor}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h8l4-3v10l-4-3H3zM18 8l3-2M18 12h3M18 16l3 2"></path></svg><b>{{ln.nome}}</b><span>{{ln.carga}}</span></div></sc-for>
+<sc-if value="{{invSemPistas}}" hint-placeholder-val="{{ false }}"><p style="margin: 34px 0 0; text-align: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; color: #8A8A8A">nenhuma pista ainda</p></sc-if>
+<div class="inv-pistas"><sc-for list="{{invPistas}}" as="pt" hint-placeholder-count="0"><button onClick="{{pt.abrir}}" aria-label="{{pt.dica}}"><span class="foto"><sc-if value="{{pt.mini}}" hint-placeholder-val="{{ false }}"><img src="{{pt.mini}}" alt=""></sc-if></span><b>{{pt.nome}}</b></button></sc-for></div>
+</sc-if>
+<sc-if value="{{tabInvItens}}" hint-placeholder-val="{{ false }}">
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding-bottom: 14px; border-bottom: 1px solid #1A1A1A">
 <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 9px; font-weight: 600; letter-spacing: .2em; color: #6E6E6E">PRESTÍGIO</span><input class="pencil" inputmode="numeric" value="{{invPrest}}" onChange="{{setInvPrest}}" style="width: 60px; height: 30px; padding: 0; border: 0; border-bottom: 1px solid #2E2E2E; font-family: Caveat, 'Segoe Print', cursive; font-size: 26px; font-weight: 700; color: #EDEDED; line-height: 1; outline: none"></label>
 <div style="position: relative; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 9px; font-weight: 600; letter-spacing: .2em; color: #6E6E6E">PATENTE</span><button onClick="{{togglePatList}}" aria-expanded="{{patListOpen}}" aria-label="Patente" style="align-self: flex-start; height: 30px; padding: 0 2px; border: 0; border-bottom: 1px dashed #2E2E2E; background: transparent; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-family: Caveat, 'Segoe Print', cursive; font-size: 26px; font-weight: 700; color: #EDEDED; line-height: 1; font-size: 22px">{{invPatente}}<svg aria-hidden="true" viewBox="0 0 12 12" width="9" height="9" style="color: #6E6E6E"><path d="M2 4L6 8L10 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{patListOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" style="position: absolute; top: 58px; left: 0; z-index: 9; min-width: 170px; padding: 6px 0; border-radius: 10px; background: #151515; border: 1px solid #262626; box-shadow: 0 16px 40px rgba(0,0,0,.6); animation: fadeUp .2s ease both"><sc-for list="{{patList}}" as="op" hint-placeholder-count="4"><button role="option" aria-selected="{{op.on}}" onClick="{{op.pick}}" style="{{op.style}}">{{op.v}}</button></sc-for></div></sc-if></div>
@@ -1646,7 +1667,7 @@ Lembrar de mim por 30 dias
 </sc-if>
 </section>
 </sc-if><sc-if value="{{live}}" hint-placeholder-val="{{ false }}">
-<div style="position: fixed; inset: 0; z-index: 60; background: #0A0A0A; display: flex; flex-direction: column; align-items: center; animation: fadeIn .9s ease both">
+<div class="{{msTelaCls}}" style="position: fixed; inset: 0; z-index: 60; background: #0A0A0A; display: flex; flex-direction: column; align-items: center; animation: fadeIn .9s ease both">
 <div ref="{{atmRef}}" aria-hidden="true"></div>
 <div ref="{{mesaRef}}" class="ms-lugar" style="{{msLugar}}"></div>
 <sc-if value="{{hasRecorteStatus}}" hint-placeholder-val="{{ false }}"><span role="status" style="position: fixed; z-index: 63; left: 50%; bottom: 96px; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(20,20,20,.92); border: 1px solid #2A2A2A; color: #CFCFCF; font-size: 12px; white-space: nowrap; animation: dropIn .4s ease both">{{recorteStatus}}</span></sc-if>
@@ -2249,7 +2270,7 @@ class Component extends DCLogic {
     window.addEventListener('dblclick', this.onDbl);
     if (window.QSMP_REDE) window.QSMP_REDE.attach(this);
     if (window.QSMP_PISTAS) { window.QSMP_PISTAS.sanidade = (codigo, email) => this.sanidadeDe(codigo, email); window.QSMP_PISTAS.temLanterna = (codigo, email) => this.temLanternaTatica(codigo, email); window.QSMP_PISTAS.attach(() => this.forceUpdate()); }
-    if (window.QSMP_VOZ) { window.QSMP_VOZ.ouvir(() => this.forceUpdate()); window.QSMP_VOZ.aoFim(() => { if (this.state.liveKey) { const lc = this.allCamps().find((x) => x.key === this.state.liveKey); this.leaveLive(); this.setState({ fimAviso: { mestre: lc ? (lc.c.mestre || 'O mestre') : 'O mestre', titulo: lc && lc.c.aoVivo ? lc.c.aoVivo.titulo : '', camp: lc ? lc.c.nome : '' } }); } }); window.QSMP_VOZ.aoComando((d) => { if (d && d.tipo === 'ajuste') this.ajusteSessao(d.k, d.d, d.v); }); if (window.QSMP_VOZ.aoPausa) window.QSMP_VOZ.aoPausa((pz) => this.aoPausa(pz)); }
+    if (window.QSMP_VOZ) { window.QSMP_VOZ.aoRolagem((d, p) => this.rolagemDeFora(d, p)); window.QSMP_VOZ.ouvir(() => this.forceUpdate()); window.QSMP_VOZ.aoFim(() => { if (this.state.liveKey) { const lc = this.allCamps().find((x) => x.key === this.state.liveKey); this.leaveLive(); this.setState({ fimAviso: { mestre: lc ? (lc.c.mestre || 'O mestre') : 'O mestre', titulo: lc && lc.c.aoVivo ? lc.c.aoVivo.titulo : '', camp: lc ? lc.c.nome : '' } }); } }); window.QSMP_VOZ.aoComando((d) => { if (d && d.tipo === 'ajuste') this.ajusteSessao(d.k, d.d, d.v); }); if (window.QSMP_VOZ.aoPausa) window.QSMP_VOZ.aoPausa((pz) => this.aoPausa(pz)); }
     window.addEventListener('paste', (e) => { if (!this.state.recPrev || !e.clipboardData) return; const f = [...e.clipboardData.files].find((x) => /^image\//.test(x.type)); if (f) { e.preventDefault(); this.importarRecorte(f); } });
     if (window.QSMP_TRILHA) window.QSMP_TRILHA.ouvir(() => this.forceUpdate());
     if (window.QSMP_MESA) window.QSMP_MESA.attach(() => this.forceUpdate(), { ficha: (codigo, email) => this.fichaParaMesa(codigo, email), pe: (...a) => this.peNaMesa(...a) });
@@ -2257,7 +2278,7 @@ class Component extends DCLogic {
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.draw(0);
   }
-  componentWillUnmount() { window.removeEventListener('resize', this.onResize); window.removeEventListener('dblclick', this.onDbl); cancelAnimationFrame(this.raf); cancelAnimationFrame(this.miniRaf); this.timers.forEach((t) => clearTimeout(t)); clearInterval(this.clock); clearTimeout(this.eraseTimer); this.stopTest(); }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); window.removeEventListener('dblclick', this.onDbl); cancelAnimationFrame(this.raf); if (this.miniCtl) cancelAnimationFrame(this.miniCtl.raf); this.timers.forEach((t) => clearTimeout(t)); clearInterval(this.clock); clearTimeout(this.eraseTimer); this.stopTest(); }
   componentDidUpdate() {
     if (!this.raf && this.state.phase === 'panel') this.draw(this.t);
     this.syncPerfilVoz();
@@ -2962,6 +2983,17 @@ class Component extends DCLogic {
     const PI = window.QSMP_PISTAS, n = PI && codigo ? PI.quantas(codigo) : 0;
     return { tem: n > 0, txt: n === 1 ? '1 pista encontrada' : n + ' pistas encontradas', abrir: () => { if (PI) PI.abrirEncontradas(codigo); } };
   }
+  // a aba de pistas dentro do inventário: as lanternas e as pistas que essa pessoa carrega
+  valsBolsa(id, naAba) {
+    const s = this.state, PI = window.QSMP_PISTAS, r = id === 'remoto' ? this.frAtual || s.fichaRemota : null; let cod = '', email = '';
+    if (r) { cod = r.codigo; email = r.email; } else { const l = this.allCamps().filter((x) => (x.c.membros || []).some((m) => m.email === s.email && m.charId === id)), c = l.find((x) => x.c.codigo === this.vozCodigo) || l[0]; if (c) { cod = c.c.codigo; email = s.email; } }
+    const b = PI && cod ? PI.bolsa(cod, email) : { pistas: [], lanternas: [] }, on = s.invAba === 'pistas';
+    return {
+      tabInvItens: naAba && !on, tabInvPistas: naAba && on, invItensOn: on ? 'false' : 'true', invPistasOn: on ? 'true' : 'false', verInvItens: () => this.setState({ invAba: 'itens' }), verInvPistas: () => this.setState({ invAba: 'pistas' }), invPistasN: b.pistas.length || '',
+      invLans: b.lanternas.map((l) => ({ nome: l.nome, cor: l.tipo === 'uv' ? '#A78BFA' : '#F2D9A0', carga: l.carga == null ? '' : 'bateria em ' + l.carga + '%' })),
+      invPistas: b.pistas.map((p) => ({ nome: p.nome, mini: p.mini, dica: 'Abrir a pista ' + p.nome, abrir: () => PI.verDaFicha(cod, email, p.id) })), invSemPistas: !b.pistas.length,
+    };
+  }
   // ---------- mesa de mapas (livro do mestre > mapa, src/mesa.js) ----------
   // o que a mesa precisa saber da ficha: a mesma conta da folha de personagem
   fichaParaMesa(codigo, email) {
@@ -2987,11 +3019,11 @@ class Component extends DCLogic {
     else this.rede.editarFicha(codigo, email, x.charId, { atual: Object.assign({}, f.atual || {}, { pe: v }) });
   }
   valsMesa(souMestre) {
-    const M = window.QSMP_MESA, s = this.state, aberta = !!(M && M.aberta), noMapa = aberta && M.noMapa, livre = !noMapa || !M.cena, rostos = !s.msSemRostos, abre = s.mpSemAbertura !== true;
+    const M = window.QSMP_MESA, s = this.state, aberta = !!(M && M.aberta && !M.escurecendo), noMapa = aberta && M.noMapa, livre = !noMapa || !M.cena, rostos = !s.msSemRostos, abre = s.mpSemAbertura !== true;
     const pistas = !souMestre && this.valsPistas(this.vozCodigo).tem;
     return {
       mesaRef: this.mesaRef || (this.mesaRef = (el) => { if (window.QSMP_MESA) window.QSMP_MESA.lugar(el); }),
-      msLugar: aberta && !noMapa ? 'visibility:hidden' : '', msFora: !noMapa, msTira: noMapa && livre, msVoltar: aberta && !noMapa, msLivro: souMestre && livre, msPistas: pistas && livre,
+      msTelaCls: noMapa ? 'no-mapa' : '', msLugar: aberta && !noMapa ? 'visibility:hidden' : '', msFora: !noMapa, msTira: noMapa && livre, msVoltar: aberta && !noMapa, msLivro: souMestre && livre, msPistas: pistas && livre,
       msRostos: rostos, msSemRostos: !rostos, msEsconde: () => this.setState({ msSemRostos: rostos }), msEscondeTxt: rostos ? 'Esconder os rostos' : 'Mostrar os rostos',
       msMicCls: 'ms-bot' + (s.mic ? '' : ' off'), msChamada: () => M.verChamada(true), msMapa: () => M.verChamada(false),
       abrirMapa: () => this.setState({ livroAba: 'mapa' }), mpFora: !aberta, mpDentro: aberta,
@@ -3415,8 +3447,24 @@ class Component extends DCLogic {
     clearTimeout(this.rollTimer); this.rollTimer = setTimeout(() => this.setState({ rollShow: false }), 3200);
     if (sides === 20 && window.QSMP_TRILHA) window.QSMP_TRILHA.dado(mode === 'hi' || mode === 'lo' || k === 1 ? base : 0);
     const face = sides === 20 ? base : Math.max(1, Math.min(20, rs[0]));
+    if (window.QSMP_VOZ) window.QSMP_VOZ.mandarRolagem({ label: label, detail: detail, total: total, face: face, mapa: !!(window.QSMP_MESA && window.QSMP_MESA.rolar({ rotulo: label, valores: rs, lados: sides, bonus: bonus || 0, modo: mode === 'hi' ? 'maior' : mode === 'lo' ? 'menor' : 'soma' })) });
     const show = () => { this.setState({ rollShow: true, roll: r, rollLog: [r].concat(this.state.rollLog || []).slice(0, 8) }); this.spinMini(face); };
     if (this.state.rollShow) { this.setState({ rollShow: false }); requestAnimationFrame(show); } else show();
+  }
+  // alguém na call rolou pela ficha: aparece no canto da tela de todos. O do mestre chega sem número
+  rolagemDeFora(d, p) {
+    if (d.oculto && d.mapa && window.QSMP_MESA && window.QSMP_MESA.noMapa && !window.QSMP_MESA.cena) return; // o vulto já caiu no mapa
+    const como = p.extra && p.extra.como, curto = (t, n) => { const x = String(t == null ? '' : t); return x.length > n ? x.slice(0, n - 1) + '…' : x; };
+    const num = (v, a, b) => typeof v === 'number' && isFinite(v) ? Math.max(a, Math.min(b, Math.round(v))) : null;
+    const total = num(d.total, -99999, 99999); if (!d.oculto && total == null) return;
+    const id = (this.rolaN = (this.rolaN || 0) + 1), nome = curto(d.oculto ? 'Mestre' : (como && como.nome) || p.nome, 40);
+    const r = d.oculto ? { id: id, nome: nome, label: 'rolou em segredo', detail: '', total: '?', aberta: false }
+      : { id: id, nome: nome, label: curto(d.label, 60), detail: curto(d.detail, 80), total: total, aberta: true, ctl: {} };
+    if (r.aberta) r.ref = (el) => { r.cv = el; };
+    const novo = { rolas: (this.state.rolas || []).concat(r).slice(-3) };
+    if (r.aberta) novo.rollLog = [{ id: 'f' + id, label: nome + ' · ' + r.label, detail: r.detail, total: total }].concat(this.state.rollLog || []).slice(0, 8);
+    this.setState(novo); if (r.aberta) this.giraDado(num(d.face, 1, 20) || 1, () => r.cv, r.ctl);
+    setTimeout(() => { if (r.ctl) cancelAnimationFrame(r.ctl.raf); this.setState({ rolas: (this.state.rolas || []).filter((x) => x.id !== id) }); }, 5200);
   }
   faceQuat(n) {
     this.fq = this.fq || {};
@@ -3426,17 +3474,18 @@ class Component extends DCLogic {
     const q = this.qMul(this.qAxis([0,0,1], Math.PI/2 - Math.atan2(a[1]-c[1], a[0]-c[0])), q1);
     this.fq[n] = q; return q;
   }
-  spinMini(n) {
-    cancelAnimationFrame(this.miniRaf);
+  spinMini(n) { this.miniCtl = this.miniCtl || {}; this.giraDado(n, () => this.miniCv, this.miniCtl); }
+  giraDado(n, tela, ctl) {
+    cancelAnimationFrame(ctl.raf);
     const qF = this.faceQuat(n), t0 = performance.now(), dur = this.reduced ? 0 : 1000;
     const A1 = 4*Math.PI + .6, A2 = 3*Math.PI + .9;
     const step = (now) => {
       const p = dur ? Math.min(1, (now - t0) / dur) : 1, g = 1 - Math.pow(1 - p, 3);
       const q = this.qMul(qF, this.qMul(this.qAxis(this.a1, A1*(1-g)), this.qAxis(this.a2, A2*(1-g))));
-      if (this.miniCv) this.paintMini(this.miniCv, q, n, p);
-      if (p < 1) this.miniRaf = requestAnimationFrame(step);
+      const cv = tela(); if (cv) this.paintMini(cv, q, n, p);
+      if (p < 1) ctl.raf = requestAnimationFrame(step);
     };
-    this.miniRaf = requestAnimationFrame(step);
+    ctl.raf = requestAnimationFrame(step);
   }
   paintMini(cv, q, top, p) {
     const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
@@ -3559,7 +3608,7 @@ class Component extends DCLogic {
           cycle: () => { const o = oriSk.indexOf(n) >= 0; const nx = g + 1 > 3 ? (o ? 1 : 0) : g + 1; set({ pericias: Object.assign({}, f.pericias, { [n]: nx }) }); } }; }),
       shTabs: [['hab', 'HABILIDADES'], ['rit', 'RITUAIS'], ['inv', 'INVENTÁRIO'], ['desc', 'DESCRIÇÃO']].map((t) => ({ label: t[1], on: tab === t[0], pick: () => this.setState({ shTab: t[0] }),
         style: 'position:relative;padding:0 0 12px;margin-bottom:-1px;border:0;border-bottom:1px solid ' + (tab === t[0] ? '#EDEDED' : 'transparent') + ';background:transparent;font:inherit;font-size:10.5px;font-weight:600;letter-spacing:.14em;white-space:nowrap;flex:none;cursor:pointer;transition:color .2s ease,border-color .3s ease;color:' + (tab === t[0] ? '#EDEDED' : '#5E5E5E') })),
-      tabCombate: tab === 'combate', tabHab: tab === 'hab', tabRit: tab === 'rit', tabInv: tab === 'inv', tabDesc: tab === 'desc',
+      tabCombate: tab === 'combate', tabHab: tab === 'hab', tabRit: tab === 'rit', tabInv: tab === 'inv', ...this.valsBolsa(id, tab === 'inv'), tabDesc: tab === 'desc',
       diceTxt: s.diceTxt || '', setDiceTxt: (e) => this.setState({ diceTxt: e.target.value }),
       rollFree: (e) => { e.preventDefault(); this.rollExpr(this.state.diceTxt || '1d20', this.state.diceTxt || '1d20'); },
       atkForm: !!s.atkForm, toggleAtkForm: () => this.setState({ atkForm: !this.state.atkForm }),
@@ -3826,7 +3875,7 @@ class Component extends DCLogic {
     const dc = s.camps.find((c) => c.id === s.delId);
     const delOk = s.delText === 'APAGAR';
     return {
-      setMiniCv: (el) => { this.miniCv = el; },
+      setMiniCv: (el) => { this.miniCv = el; }, rolas: s.rolas || [],
       setCanvas: (el) => { this.cv = el; },
       setSlot: (el) => { this.slot = el; },
       canvasStyle: 'position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .5s ease;' + (inSide ? 'opacity:0' : 'opacity:1'),
