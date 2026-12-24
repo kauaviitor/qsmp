@@ -13,7 +13,7 @@ Não tem servidor, banco de dados nem conta em serviço nenhum. Os PCs se conect
 - **Voz, câmera e tela**: vão direto de PC para PC (voz 64 kbps, câmera 720p, tela até 1080p 30 fps). A supressão de ruído por IA (RNNoise) roda no próprio PC. Funciona melhor com até umas 6 pessoas.
 - Para os PCs se acharem, usamos relays Nostr públicos (via Trystero) e servidores STUN públicos. Eles só trocam o "aperto de mão" inicial, criptografado com o código da mesa.
 
-Limitações: dados ficam no navegador de cada um (limpar os dados do site apaga tudo); algumas redes muito fechadas (alguns 4G ou redes de empresa) podem bloquear a conexão direta.
+Limitações: dados ficam no navegador de cada um (limpar os dados do site apaga tudo, por isso existe o backup no perfil); algumas redes muito fechadas (alguns 4G ou redes de empresa) podem bloquear a conexão direta.
 
 ## Como rodar no seu PC
 
@@ -31,6 +31,8 @@ Sem build. Sirva a pasta com qualquer servidor estático (ex.: `npx serve .`) e 
 - `src/atmosfera.js` — luz de fundo da call que muda com a cena, a intensidade e o silêncio da trilha.
 - `src/mesa.js` — liga a mesa de mapas à chamada, às fichas, às pistas e às lanternas.
 - `mesa/` — a mesa de mapas, que abre num quadro dentro da call. `app.js` junta tudo, `rede.js` cuida do que cada jogador recebe, `mesa.js` desenha o mapa, `modos.js` cuida do combate e da entrada da investigação, `mural.js` é o quadro de pistas, `vivo.js` tem portas e pistas, `magia.js` os rituais. O PC do mestre decide tudo: sorteia os dados e nunca manda aos jogadores o que é secreto. Tudo o que o próprio mestre rola é secreto, no mapa e na ficha. O estado do mapa fica no navegador do mestre.
+- `src/volta.js` — a sessão aguenta queda: quem recarrega a página volta para onde estava, e os jogadores esperam o mestre por 10 minutos.
+- `src/backup.js` — baixa e restaura tudo da conta num arquivo `.qsmp`. `src/espaco.js` avisa quando o navegador fica sem espaço. `src/janela.js` tem as janelas dos três.
 - `trilhas/` — músicas de Kevin MacLeod (CC BY 4.0) e, em `trilhas/sons/`, gravações do BigSoundBank e do Freesound (CC0). Ver `trilhas/CREDITOS.md`.
 - `vendor/` — cópias locais do React, do Trystero e do RNNoise (assim o site não depende de CDN).
 - `design/Estetica.dc.html` — referência da estética.
