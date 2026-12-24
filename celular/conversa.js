@@ -30,16 +30,23 @@ export function visto(th, m) { // 0 esperando, 1 enviada, 2 chegou, 3 lida
 }
 const marcas = (n) => { const e = h('span.marcas.m' + n, { title: ['Sem sinal, esperando', 'Enviada, ainda não chegou', 'Chegou', 'Lida'][n] }); e.innerHTML = n === 0 ? '<svg viewBox="0 0 16 12" width="15"><circle cx="8" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 3.500V6l1.5 1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>' : `<svg viewBox="0 0 18 12" width="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6.500l3 3 6-7"/>${n > 1 ? '<path d="M8.5 9l.5.5 6-7"/>' : ''}</svg>`; return e; };
 // eu: de que lado estou olhando ('m' é o mestre, que fala pelos NPCs)
-export function balao(th, m, eu, abre, confirma) {
+export function balao(th, m, eu, abre, confirma, apaga) {
   const meu = eu === 'm' ? !ehAg(m.de) : m.de === eu, grupo = th === GRUPO, foi = m.sumiu && (eu === 'm' ? Object.keys(m.sumiu).length : m.sumiu[eu]);
   if (m.tipo === 'sis') return h('div.bl.sis', null, h('span', null, m.txt));
   if (m.tipo === 'lig') return h('div.bl.sis', null, h('span', null, ic('fone', 15), ' ' + m.txt));
   const some = foi && eu !== 'm', p = some ? [h('p.apagada', null, 'Mensagem apagada')] : [m.tipo === 'img' && midia(m, abre), m.tipo === 'audio' && (tem(m.midia) ? audio(m) : h('p.apagada', null, 'A mensagem de voz está chegando…')), m.tipo === 'local' && lugar(m), m.tipo === 'txt' && m.midia && midia(m, abre), m.txt && m.tipo !== 'local' && h('p.t', null, m.txt), m.tipo !== 'local' && m.lugar && h('p.lug', null, ic('pino', 18), h('span', null, m.lugar)), m.conf ? h('p.confi', null, ic('certo', 17), 'Confirmada às ' + hora(m.conf)) : m.pedeConf && (confirma ? segurar(m, confirma) : h('p.confi.falta', null, 'Esperando confirmação'))];
-  return h('div.bl' + (meu ? '.meu' : '') + (m.tipo === 'img' && !some ? '.tem-foto' : '') + (m.de === 'ordem' ? '.da-ordem' : ''), null, h('div.b', null, grupo && !meu && h('b.quem', { style: `color:${cor(m.de)}` }, primeiro(quem(m.de).nome)), ...p, h('span.pe', null, m.some && !some && eu === 'm' && h('i', null, foi ? 'sumiu da tela · ' : 'some ao ler · '), hora(m.em), meu && marcas(visto(th, m)))));
+  return h('div.bl' + (meu ? '.meu' : '') + (m.tipo === 'img' && !some ? '.tem-foto' : '') + (m.de === 'ordem' ? '.da-ordem' : ''), null, apaga && meu && h('button.apaga', { 'aria-label': 'Apagar esta mensagem', title: 'Apagar para todos', onclick: () => apaga(m) }, ic('lixo', 18)), h('div.b', null, grupo && !meu && h('b.quem', { style: `color:${cor(m.de)}` }, primeiro(quem(m.de).nome)), ...p, h('span.pe', null, m.some && !some && eu === 'm' && h('i', null, foi ? 'sumiu da tela · ' : 'some ao ler · '), hora(m.em), meu && marcas(visto(th, m)))));
 }
 export const cor = (x) => ['#7cc4a0', '#e0a16b', '#8fb4e8', '#d98fb0', '#c9c06a', '#a99be0'][[...x].reduce((a, c) => a + c.charCodeAt(0), 0) % 6];
 export const assina = (th, eu) => (m) => [m.id, (eu === 'm' ? !ehAg(m.de) : m.de === eu) && visto(th, m), JSON.stringify(m.sumiu || 0), m.conf, tem(m.midia), quem(m.de).nome].join();
 export const balaoDigita = (txt) => h('div.bl.dig', { role: 'status', 'aria-label': txt }, h('div.b', null, h('i'), h('i'), h('i')));
+// colar ou soltar uma foto em cima da conversa manda a foto
+export function recebeFotos(onde, manda, erro) {
+  const vai = async (l) => { const f = [...l].find((x) => /^(image|video)\//.test(x.type)); if (!f) return false; try { manda({ tipo: 'img', midia: await subir(f) }); } catch (e) { erro(e.message); } return true; };
+  onde.addEventListener('paste', (e) => { if (e.clipboardData && [...e.clipboardData.files].length) { e.preventDefault(); vai(e.clipboardData.files); } });
+  onde.addEventListener('dragover', (e) => { e.preventDefault(); onde.classList.add('solta'); }); onde.addEventListener('dragleave', (e) => { if (!onde.contains(e.relatedTarget)) onde.classList.remove('solta'); });
+  onde.addEventListener('drop', (e) => { e.preventDefault(); onde.classList.remove('solta'); if (e.dataTransfer && e.dataTransfer.files.length) vai(e.dataTransfer.files); });
+}
 // foto ou vídeo na tela inteira
 export function abreMidia(pai, m) {
   const v = tipoDe(m) === 'video', antes = document.activeElement, sai = () => { x.animate([{ opacity: 1 }, { opacity: 0 }], 160).onfinish = () => x.remove(); if (antes && antes.isConnected) antes.focus({ preventScroll: true }); }, x = h('div.cheia', { onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); sai(); } } }, v ? h('video', { src: capaDe(m), controls: true, autoplay: true, playsInline: true, volume: (P.saida() || {}).surdo ? 0 : (P.saida() || {}).geral ?? 1 }) : h('img', { src: capaDe(m), alt: 'Foto aberta' }), h('button.x', { 'aria-label': 'Fechar', onclick: () => sai() }, ic('fecha', 26)));

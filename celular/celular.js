@@ -56,7 +56,8 @@ export function Celular(palco) {
   D.escuta((e) => {
     if (app) app.ev(e);
     if (e.t === 'notif') { if (e.n) chegou(e.n); inicio(); if (u.preso) bloqueio(); }
-    if (['msg', 'leu', 'tudo'].includes(e.t)) inicio(); if (e.t === 'tudo') { aparencia(); morto(true); }
+    if (e.t === 'apagou') fechaFaixa();
+    if (['msg', 'leu', 'tudo', 'apagou'].includes(e.t)) inicio(); if (e.t === 'tudo') { aparencia(); morto(true); }
     if (e.t === 'msg' && !e.velha && S.vendo === e.th && e.m.de !== ag && e.m.tipo !== 'sis' && e.m.de !== 'ordem') toca('recebe');
     if (e.t === 'ap' || (e.t === 'midia' && e.n === A().fundo)) { aparencia(); if (e.x && 'bat' in e.x) morto(true); if (e.x && e.x.trinca) { toca('trinca'); treme(); } }
     if (e.t === 'hora') relogio(); if (e.t === 'lig') ligacao();
@@ -65,11 +66,12 @@ export function Celular(palco) {
   setInterval(relogio, 5000);
   // ---------- na tela do site: espiando no canto ou inteiro ----------
   const medir = () => { const W = parent.innerWidth, H = P.altura(), k = Math.max(.42, Math.min((H - 28) / 872, (W - 16) / 418, .95)); cel.style.setProperty('--k', k); palco.style.paddingTop = (P.aberto() ? Math.max(10, (H - 872 * k) / 2) : 14) + 'px'; palco.classList.toggle('espia', !P.aberto()); try { frameElement.style.width = Math.min(W, Math.round(418 * k + 88)) + 'px'; } catch (e) {} };
-  const inteiro = () => { if (!P.aberto()) P.abrir(); }; cel.addEventListener('pointerup', inteiro, true); cel.addEventListener('click', inteiro, true);
+  // espiando, um clique em qualquer lugar abre a conversa da notificação
+  const inteiro = (e) => { if (P.aberto()) return; e.stopPropagation(); e.preventDefault(); const n = S.d.notif[0]; P.abrir(n && n.th); }; cel.addEventListener('pointerup', inteiro, true); cel.addEventListener('click', inteiro, true);
   palco.onpointerenter = () => P.aberto() || P.segura(true); palco.onpointerleave = () => P.aberto() || P.segura(false);
   parent.addEventListener('resize', medir); const larga = P.larga; P.larga = () => { parent.removeEventListener('resize', medir); toque(false); ambiente(null); larga(); };
-  P.aoAbrir = (arg) => { medir(); if (arg) destranca(() => abrir({ th: arg })); else if (app && !u.preso) app.voltou(); };
-  medir(); inicio(); bloqueio(); aparencia(); morto(); if (S.lig) ligacao(); else if (P.aberto() && P.arg) { u.preso = false; aparencia(); abrir({ th: P.arg }); }
+  P.aoAbrir = (arg) => { medir(); if (S.lig || fora()) return; u.aceso = true; destranca(() => { abrir(arg && { th: arg }); app.voltou(); }); };
+  medir(); inicio(); bloqueio(); aparencia(); morto(); if (S.lig) ligacao(); else if (P.aberto() && !fora()) { u.preso = false; aparencia(); abrir(P.arg && { th: P.arg }); }
   if (!P.aberto() && S.d.notif[0]) chegou(S.d.notif[0]);
   return C;
 }

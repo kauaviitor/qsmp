@@ -1,7 +1,7 @@
 // O Zap: lista de conversas, conversa aberta e ajustes do aparelho. A Ordem é uma conversa daqui, sempre no topo.
 import * as D from './dados.js'; import { S } from './dados.js';
 import { h, ic, lista, avatar, calmo, decifra } from './base.js';
-import { balao, assina, balaoDigita, abreMidia, gravaVoz } from './conversa.js'; import { toca } from './som.js';
+import { balao, assina, balaoDigita, abreMidia, gravaVoz, recebeFotos } from './conversa.js'; import { toca } from './som.js';
 
 const cresce = (t) => { t.style.height = 'auto'; t.style.height = Math.min(110, t.scrollHeight) + 'px'; };
 const escreve = (rot, envia, aoDigitar) => { const t = h('textarea', { rows: 1, placeholder: rot, 'aria-label': rot, maxLength: 1500, oninput: () => { cresce(t); aoDigitar && aoDigitar(!!t.value.trim()); }, onkeydown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); vai(); } } }), vai = () => { const v = t.value.trim(); if (!v) return; t.value = ''; cresce(t); envia(v); }; return { t, vai }; };
@@ -28,10 +28,11 @@ export function zap(cel, arg) {
   function abre(k, seco) {
     if (c) c.el.remove(); const p = D.partes(k)[0], grupo = k === D.GRUPO, ordem = p === 'ordem', corpo = h('div.rola.conv', { role: 'log', 'aria-label': 'Conversa com ' + D.nomeTh(k) }), nome = h('b', null, D.nomeTh(k)), sub = h('small'), foto = h('span'), aviso = h('p.cav', { role: 'alert' }); let td = 0, primeira = true, tA = 0;
     const avisa = (t) => { aviso.textContent = t; clearTimeout(tA); tA = setTimeout(() => { aviso.textContent = ''; }, 5000); }, manda = (x) => { D.mandar(k, ag, x); toca('manda'); };
-    const e = escreve('Mensagem', (t) => { manda({ txt: t }); troca(); }, (tem) => { troca(); D.digitar(k, ag, tem); clearTimeout(td); td = setTimeout(() => D.digitar(k, ag, false), 3000); });
+    const e = escreve('Mensagem', (t) => { delete D.rascunho[k]; manda({ txt: t }); troca(); }, (tem) => { troca(); D.rascunho[k] = e.t.value; D.digitar(k, ag, tem); clearTimeout(td); td = setTimeout(() => D.digitar(k, ag, false), 3000); });
     const mic = h('button.env', { 'aria-label': 'Gravar mensagem de voz', title: 'Gravar mensagem de voz', onclick: () => gravaVoz(baixo, manda, avisa) }, ic('mic', 22)), env = h('button.env', { 'aria-label': 'Enviar', hidden: true, onclick: e.vai }, ic('envia', 22, 1)), troca = () => { const t = !!e.t.value.trim(); env.hidden = !t; mic.hidden = t; };
     const baixo = h('div.escreve', null, h('button.v', { 'aria-label': 'Mandar foto ou vídeo', onclick: () => escolheFoto(v, ag, (m) => manda({ tipo: 'img', midia: m })) }, ic('camera', 25)), e.t, mic, env);
     const v = h('div.app.conversa' + (ordem ? '.cordem' : ''), null, h('header', null, h('button.v', { 'aria-label': 'Voltar', onclick: () => fecha() }, ic('volta', 26)), foto, h('span.meio', null, nome, sub), !grupo && !ordem && h('button.v', { 'aria-label': 'Ligar', onclick: () => { if (D.podeLigar() && D.ligado()) D.ligar(k, ag); else avisa('Dá para ligar durante a sessão, com a voz ligada e com sinal.'); } }, ic('fone', 23))), corpo, aviso, baixo);
+    recebeFotos(v, manda, avisa); if (D.rascunho[k]) { e.t.value = D.rascunho[k]; troca(); }
     // a ordem que acabou de ser vista se decifra na tela
     const novo = (b, m) => { if (ordem && m.de === 'ordem' && !m.vis[ag] && S.vendo === k) { const t = b.querySelector('.t'); toca('ordem'); if (t) decifra(t, m.txt, Math.min(2600, 700 + m.txt.length * 16)); } return b; };
     const pintaC = () => {
@@ -41,8 +42,8 @@ export function zap(cel, arg) {
       if (perto || primeira) corpo.scrollTop = 1e6; primeira = false;
       itens.filter((m) => m.some && m.de !== ag && !(m.sumiu && m.sumiu[ag])).forEach((m) => { if (!sumindo.has(m.id) && S.vendo === k) { sumindo.add(m.id); setTimeout(() => dissolve(k, m, corpo), Math.max(6500, (m.seg || 0) * 1000 + 4000)); const b = corpo.querySelector(`[data-k="${m.id}"]`); b && b.classList.add('vai-sumir'); } });
     };
-    c = { k, el: v, pinta: pintaC, nome }; el.append(v); cel.vendo(k); pintaC(); if (S.vendo === k) D.ler(k, ag); requestAnimationFrame(() => { corpo.scrollTop = 1e6; });
-    if (!seco) entra(v);
+    c = { k, el: v, pinta: pintaC, nome, foca: () => e.t.focus({ preventScroll: true }) }; el.append(v); cresce(e.t); cel.vendo(k); pintaC(); if (S.vendo === k) D.ler(k, ag); requestAnimationFrame(() => { corpo.scrollTop = 1e6; });
+    if (!seco) entra(v); c.foca();
   }
   function dissolve(k, m, corpo) {
     const b = corpo.querySelector(`[data-k="${m.id}"] p.t`), fim = () => D.sumir(k, m); if (!b || calmo()) { fim(); return; }
@@ -50,9 +51,9 @@ export function zap(cel, arg) {
   }
   function fecha() { if (aj) { const x = aj; aj = null; sai(x.el); return true; } if (!c) return false; const x = c; D.digitar(x.k, ag, false); c = null; cel.vendo(null); pinta(); sai(x.el); return true; }
   pinta(); if (arg && arg.th) abre(arg.th, true);
-  return { el, volta: fecha, vai: (a) => a && a.th && (!c || c.k !== a.th) && abre(a.th), voltou() { if (c) { cel.vendo(c.k); c.pinta(); if (S.vendo) D.ler(c.k, ag); } }, ev(e) {
+  return { el, volta: fecha, vai: (a) => a && a.th && (!c || c.k !== a.th) && abre(a.th), voltou() { if (c) { cel.vendo(c.k); c.pinta(); if (S.vendo) D.ler(c.k, ag); c.foca(); } }, ev(e) {
     if (e.t === 'ap' && aj) aj.pinta();
-    if (['msg', 'dig', 'leu', 'gente', 'revelou', 'sumiu', 'conf', 'midia', 'tudo', 'linha', 'ap'].includes(e.t)) { pinta(); if (c && (!e.th || e.th === c.k)) c.pinta(); }
+    if (['msg', 'dig', 'leu', 'gente', 'revelou', 'sumiu', 'apagou', 'conf', 'midia', 'tudo', 'linha', 'ap'].includes(e.t)) { pinta(); if (c && (!e.th || e.th === c.k)) c.pinta(); }
     if (e.t === 'revelou' && c && D.partes(c.k)[0] === e.p) { const n = c.nome; n.dataset.troca = 1; decifra(n, D.nomeTh(c.k), 1500, '0123456789()-').then(() => { delete n.dataset.troca; }); toca('confirma'); }
   } };
 }
