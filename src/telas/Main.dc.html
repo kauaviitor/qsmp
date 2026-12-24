@@ -674,6 +674,7 @@ Lembrar de mim por 30 dias
 <sc-if value="{{pcPistas.tem}}" hint-placeholder-val="{{ false }}"><button onClick="{{pcPistas.abrir}}" class="lnk" style="align-self: center; min-height: 44px; padding: 0 16px; border: 1px solid #2A2A2A; border-radius: 999px; color: #D4D4D4; display: inline-flex; align-items: center; gap: 8px; font-size: 14px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="13.5" r="7.5"></circle><path d="M19 19l8 8"></path></svg>{{pcPistas.txt}}</button></sc-if>
 <h1 style="margin: 18px 0 0; font-family: Caveat, 'Segoe Print', cursive; font-size: clamp(48px, 7vw, 80px); font-weight: 700; line-height: 1; color: #EDEDED; text-align: center; transform: rotate(-3deg); animation: write 1.3s cubic-bezier(.6,0,.3,1) .1s both">{{pcNome}}</h1>
 <span style="margin-top: 18px; text-align: center; font-size: 11px; letter-spacing: .2em; color: #8F8F8F; animation: fadeUp .7s ease .8s both">{{pcMeta}}</span>
+<sc-if value="{{pcCel.tem}}" hint-placeholder-val="{{ false }}"><button onClick="{{pcCel.abrir}}" class="lnk" style="align-self: center; margin-top: 22px; min-height: 44px; padding: 0 16px; border: 1px solid #2A2A2A; border-radius: 999px; color: #D4D4D4; display: inline-flex; align-items: center; gap: 8px; font-size: 14px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="14" height="26" rx="3"></rect><path d="M14 25.500h4"></path></svg>Celular<sc-if value="{{pcCel.temN}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #E5463A; color: #fff; font: 600 12px/1 system-ui, sans-serif">{{pcCel.n}}</span></sc-if></button></sc-if>
 <sc-if value="{{pcHasDesc}}" hint-placeholder-val="{{ false }}"><p style="margin: 16px auto 0; max-width: 520px; font-size: 15px; line-height: 1.6; color: #8F8F8F; text-align: center; animation: fadeUp .7s ease .9s both">{{pcDesc}}</p></sc-if>
 <sc-if value="{{pcAoVivo}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{pcJoinLive}}" style="align-self: center; margin-top: 24px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: #EDEDED; color: #0A0A0A; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; animation: fadeUp .6s ease both"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #D14B4B; animation: breathe 1.2s ease-in-out infinite alternate"></span>Entrar na sessão ao vivo · {{pcLiveTitulo}}</button>
@@ -924,7 +925,8 @@ Lembrar de mim por 30 dias
 <div style="margin-top: 40px; width: 100%; animation: fadeUp .9s ease 2.2s both">
 <div role="tablist" aria-label="Seções da campanha" style="display: flex; gap: 24px; border-bottom: 1px solid #1F1F1F">
 <button role="tab" aria-selected="true" style="min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1px solid #EDEDED; margin-bottom: -1px; background: transparent; color: #EDEDED; font: inherit; font-size: 14px; font-weight: 500; cursor: default">Jogadores <span style="color: #8F8F8F; font-weight: 400">{{campCharCount}}</span></button>
-<button type="button" onClick="{{campPistas}}" class="lnk" title="Criar e mostrar pistas em 3D" style="margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: 14px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="13.5" r="7.5"></circle><path d="M19 19l8 8"></path></svg>Pistas</button>
+<button type="button" onClick="{{campCel.abrir}}" class="lnk" title="Mandar mensagens no celular dos jogadores" style="margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: 14px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="14" height="26" rx="3"></rect><path d="M14 25.500h4"></path></svg>Celulares<sc-if value="{{campCel.temN}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #E5463A; color: #fff; font: 600 12px/1 system-ui, sans-serif">{{campCel.n}}</span></sc-if></button>
+<button type="button" onClick="{{campPistas}}" class="lnk" title="Criar e mostrar pistas em 3D" style="min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: 14px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="13.5" r="7.5"></circle><path d="M19 19l8 8"></path></svg>Pistas</button>
 </div>
 <sc-if value="{{campNoChars}}" hint-placeholder-val="{{ true }}">
 <div style="padding: 48px 0 24px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
@@ -1752,6 +1754,7 @@ Lembrar de mim por 30 dias
 <sc-if value="{{pzMestre}}" hint-placeholder-val="{{ false }}"><div class="pz-mestre"><span>pausa no ar · só você vê estes botões</span><button onClick="{{pzTrocar}}">trocar</button><button onClick="{{pzTirar}}" class="on">tirar pausa</button></div></sc-if>
 </div>
 </sc-if><sc-if value="{{hasTelaFx}}" hint-placeholder-val="{{ false }}"><div role="status" style="{{fxWrap}}"><span aria-hidden="true" class="{{fxBg}}"></span><div class="tf-txt"><span class="tf-nome">{{fxNome}}</span><span class="{{fxFrase}}" data-t="{{fxTexto}}">{{fxTexto}}</span><span class="tf-linha"></span></div></div></sc-if>
+<sc-if value="{{msCel}}" hint-placeholder-val="{{ false }}"><button onClick="{{liveCel.abrir}}" aria-label="{{liveCel.txt}}" title="{{liveCel.txt}}" class="livro-btn" style="position: absolute; z-index: 2; top: 18px; right: {{msCelDir}}; width: 46px; height: 46px; border: 1px solid #2A2A2A; border-radius: 12px; background: #141414; color: #D4D4D4; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="14" height="26" rx="3"></rect><path d="M14 25.500h4"></path></svg><sc-if value="{{liveCel.temN}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #E5463A; color: #fff; font: 600 12px/1 system-ui, sans-serif; position: absolute; top: -7px; right: -7px">{{liveCel.n}}</span></sc-if></button></sc-if>
 <sc-if value="{{msPistas}}" hint-placeholder-val="{{ false }}"><button onClick="{{livePistas.abrir}}" aria-label="{{livePistas.txt}}" title="{{livePistas.txt}}" class="livro-btn" style="position: absolute; z-index: 2; top: 18px; right: 20px; width: 46px; height: 46px; border: 1px solid #2A2A2A; border-radius: 12px; background: #141414; color: #D4D4D4; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="13.5" r="7.5"></circle><path d="M19 19l8 8"></path></svg></button></sc-if>
 <sc-if value="{{msLivro}}" hint-placeholder-val="{{ false }}"><button onClick="{{abrirLivro}}" aria-label="Livro do mestre" title="Livro do mestre: personalizar a sala" class="livro-btn" style="position: absolute; z-index: 2; top: 18px; right: 20px; width: 46px; height: 46px; border: 1px solid #2A2A2A; border-radius: 12px; background: #141414; color: #D4D4D4; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"></path><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"></path><path d="M6.5 8h2.5M6.5 11h2.5M15 8h2.5M15 11h2.5"></path></svg></button></sc-if>
 <sc-if value="{{msTira}}" hint-placeholder-val="{{ false }}">
@@ -1900,6 +1903,7 @@ Lembrar de mim por 30 dias
 <button onClick="{{abrirVoz}}" class="lv-item" title="Voz: mude sua voz para interpretar monstros e NPCs" style="animation-delay: .55s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="4" width="8" height="14" rx="4"></rect><path d="M8 14.5a8 8 0 0 0 16 0M16 22.5V27M12 27h8"></path></svg><span class="lv-rot">voz</span></button>
 <button onClick="{{abrirCine}}" class="lv-item" title="Cinematic: abertura e fim de episódio na tela de todos" style="animation-delay: .65s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h22v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"></path><path d="M5.2 13L4.3 9.4a1.5 1.5 0 0 1 1.1-1.8L24.6 3a1.5 1.5 0 0 1 1.8 1.1l.9 3.6z"></path><path d="M10.5 6.3l3.4 4.1M17 4.7l3.4 4.1"></path></svg><span class="lv-rot">cinematic</span></button>
 <button onClick="{{abrirPistas}}" class="lv-item" title="Pistas: crie cartas, fotos e objetos em 3D e mostre aos jogadores" style="animation-delay: .75s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="13.5" r="7.5"></circle><path d="M19 19l8 8M10.5 11.5a3.5 3.5 0 0 1 3-2"></path></svg><span class="lv-rot">pistas</span></button>
+<button onClick="{{abrirCel}}" class="lv-item" title="Celulares: mande mensagens no Zap dos jogadores, como NPC ou como a Ordem" style="animation-delay: .8s; position: relative"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="14" height="26" rx="3"></rect><path d="M14 25.500h4"></path></svg><span class="lv-rot">celulares</span><sc-if value="{{liveCel.temN}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #E5463A; color: #fff; font: 600 12px/1 system-ui, sans-serif; position: absolute; top: 4px; right: 12px">{{liveCel.n}}</span></sc-if></button>
 <button onClick="{{abrirMapa}}" class="lv-item" title="Mapa: coloque a mesa com o mapa e os tokens na tela de todos" style="animation-delay: .85s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-3 8 3 8-3v19l-8 3-8-3-8 3zM12 5v19M20 8v19"></path></svg><span class="lv-rot">mapa</span></button>
 </div>
 <sc-if value="{{temBreve}}" hint-placeholder-val="{{ false }}"><p role="status" class="lv-breve">{{breveTxt}}</p></sc-if>
@@ -2285,6 +2289,7 @@ class Component extends DCLogic {
     window.addEventListener('dblclick', this.onDbl);
     if (window.QSMP_REDE) window.QSMP_REDE.attach(this);
     if (window.QSMP_PISTAS) { window.QSMP_PISTAS.sanidade = (codigo, email) => this.sanidadeDe(codigo, email); window.QSMP_PISTAS.temLanterna = (codigo, email) => this.temLanternaTatica(codigo, email); window.QSMP_PISTAS.attach(() => this.forceUpdate()); }
+    if (window.QSMP_CELULAR) window.QSMP_CELULAR.attach(() => this.forceUpdate());
     if (window.QSMP_VOZ) { window.QSMP_VOZ.aoRolagem((d, p) => this.rolagemDeFora(d, p)); window.QSMP_VOZ.ouvir(() => this.forceUpdate()); window.QSMP_VOZ.aoFim(() => { if (this.state.liveKey) { const lc = this.allCamps().find((x) => x.key === this.state.liveKey); this.leaveLive(); this.setState({ fimAviso: { mestre: lc ? (lc.c.mestre || 'O mestre') : 'O mestre', titulo: lc && lc.c.aoVivo ? lc.c.aoVivo.titulo : '', camp: lc ? lc.c.nome : '' } }); } }); window.QSMP_VOZ.aoComando((d) => { if (d && d.tipo === 'ajuste') this.ajusteSessao(d.k, d.d, d.v); }); if (window.QSMP_VOZ.aoPausa) window.QSMP_VOZ.aoPausa((pz) => this.aoPausa(pz)); }
     window.addEventListener('paste', (e) => { if (!this.state.recPrev || !e.clipboardData) return; const f = [...e.clipboardData.files].find((x) => /^image\//.test(x.type)); if (f) { e.preventDefault(); this.importarRecorte(f); } });
     if (window.QSMP_TRILHA) window.QSMP_TRILHA.ouvir(() => this.forceUpdate());
@@ -2301,7 +2306,7 @@ class Component extends DCLogic {
     // entrou ou saiu da conta: liga a rede da mesa e abre o convite pendente
     const chave = this.state.logged ? this.state.email : '';
     if (chave !== this.redeChave) {
-      this.redeChave = chave;
+      this.redeChave = chave; if (window.QSMP_CELULAR) window.QSMP_CELULAR.fechar();
       if (this.rede && chave) { this.rede.limparAoVivo(); this.rede.sincronizar(); if (window.QSMP_PISTAS) window.QSMP_PISTAS.contar(); }
     }
     if (chave && this.state.phase === 'panel') {
@@ -3000,6 +3005,11 @@ class Component extends DCLogic {
     const PI = window.QSMP_PISTAS, n = PI && codigo ? PI.quantas(codigo) : 0;
     return { tem: n > 0, txt: n === 1 ? '1 pista encontrada' : n + ' pistas encontradas', abrir: () => { if (PI) PI.abrirEncontradas(codigo); } };
   }
+  // celular dos jogadores: o mestre abre o tablet, o jogador abre o aparelho dele
+  valsCelular(codigo) {
+    const CE = window.QSMP_CELULAR, n = CE && codigo ? CE.quantas(codigo) : 0;
+    return { tem: !!(CE && codigo), n: n > 99 ? '99' : n, temN: n > 0, txt: n === 0 ? 'Celular' : n === 1 ? 'Celular, 1 mensagem nova' : 'Celular, ' + n + ' mensagens novas', abrir: () => { if (CE) CE.abrir(codigo); } };
+  }
   // a aba de pistas dentro do inventário: as lanternas e as pistas que essa pessoa carrega
   valsBolsa(id, naAba) {
     const s = this.state, PI = window.QSMP_PISTAS, r = id === 'remoto' ? this.frAtual || s.fichaRemota : null; let cod = '', email = '';
@@ -3041,7 +3051,7 @@ class Component extends DCLogic {
     const pistas = !souMestre && this.valsPistas(this.vozCodigo).tem;
     return {
       mesaRef: this.mesaRef || (this.mesaRef = (el) => { if (window.QSMP_MESA) window.QSMP_MESA.lugar(el); }),
-      msTelaCls: noMapa ? 'no-mapa' : '', msLugar: aberta && !noMapa ? 'visibility:hidden' : '', msFora: !noMapa, msTira: noMapa && livre, msVoltar: aberta && !noMapa, msLivro: souMestre && livre, msPistas: pistas && livre,
+      msTelaCls: noMapa ? 'no-mapa' : '', msLugar: aberta && !noMapa ? 'visibility:hidden' : '', msFora: !noMapa, msTira: noMapa && livre, msVoltar: aberta && !noMapa, msLivro: souMestre && livre, msPistas: pistas && livre, msCel: !souMestre && !!this.vozCodigo && livre, msCelDir: pistas ? '76px' : '20px',
       msRostos: rostos, msSemRostos: !rostos, msEsconde: () => this.setState({ msSemRostos: rostos }), msEscondeTxt: rostos ? 'Esconder os rostos' : 'Mostrar os rostos',
       msMicCls: 'ms-bot' + (s.mic ? '' : ' off'), msChamada: () => M.verChamada(true), msMapa: () => M.verChamada(false),
       abrirMapa: () => this.setState({ livroAba: 'mapa' }), mpFora: !aberta, mpDentro: aberta,
@@ -4072,7 +4082,7 @@ class Component extends DCLogic {
           liveCampNome: liveC ? liveC.c.nome : (oc ? oc.nome : ''),
           hasVozErro: !!s.vozErro, vozErro: s.vozErro || '',
           isLiveMestre: souMestre,
-          livePistas: souMestre ? { tem: false } : this.valsPistas(this.vozCodigo),
+          liveCel: this.valsCelular(this.vozCodigo), livePistas: souMestre ? { tem: false } : this.valsPistas(this.vozCodigo),
           ...(() => {
             this.souMestreLive = souMestre;
             const pz = s.pausa, VP = window.QSMP_VOZ;
@@ -4090,7 +4100,7 @@ class Component extends DCLogic {
               ...this.valsVoz(),
               abrirTrilha: () => this.setState({ livroAba: 'trilha' }),
               temBreve: !!s.lvBreve, breveTxt: (s.lvBreve || '') + ': em breve',
-              abrirCine: () => this.setState({ livroAba: 'cine' }), cineRef: this.cineRef || (this.cineRef = (el) => { if (window.QSMP_CINE) window.QSMP_CINE.painel(el, this.vozCodigo, () => this.setState({ livroOpen: false })); }), abrirPistas: () => { this.setState({ livroOpen: false }); this.abrirPistas(this.vozCodigo); },
+              abrirCine: () => this.setState({ livroAba: 'cine' }), cineRef: this.cineRef || (this.cineRef = (el) => { if (window.QSMP_CINE) window.QSMP_CINE.painel(el, this.vozCodigo, () => this.setState({ livroOpen: false })); }), abrirPistas: () => { this.setState({ livroOpen: false }); this.abrirPistas(this.vozCodigo); }, abrirCel: () => { this.setState({ livroOpen: false }); this.valsCelular(this.vozCodigo).abrir(); },
               abrirSound: () => { this.setState({ livroAba: 'sound' }); if (window.QSMP_TRILHA) window.QSMP_TRILHA.aquecer(); },
               ...this.valsMesa(souMestre),
               abrirTela: () => this.setState({ livroAba: 'tela' }), livroVoltar: () => this.setState({ livroAba: null }),
@@ -4243,7 +4253,7 @@ class Component extends DCLogic {
           pcMemberCount: cur ? (cur.c.membros || []).filter((m) => m.charId != null).length : 0,
           pcNoMembers: !!cur && !(cur.c.membros || []).some((m) => m.charId != null),
           pcCode: cur ? cur.c.codigo || '' : '',
-          pcPistas: this.valsPistas(cur ? cur.c.codigo : ''),
+          pcPistas: this.valsPistas(cur ? cur.c.codigo : ''), pcCel: this.valsCelular(cur ? cur.c.codigo : ''),
           pcLeaveAsk: s.pcLeaveAsk, pcNotLeaveAsk: !s.pcLeaveAsk,
           pcAskLeave: () => this.setState({ pcLeaveAsk: true }), pcCancelLeave: () => this.setState({ pcLeaveAsk: false }), pcLeave: () => cur && this.leavePCamp(cur)
         };
@@ -4257,7 +4267,7 @@ class Component extends DCLogic {
       camps: s.camps.map((c) => ({ nome: c.nome, desc: c.desc || 'Sem descrição', capa: c.capa, hasCapa: !!c.capa, noCapa: !c.capa, sistema: SYS.ordem, open: () => this.openCamp(c.id), askDelete: () => this.setState({ delId: c.id, delText: '' }) })),
       bookStyle: 'position:relative;width:min(960px,100%);aspect-ratio:960/600;transform-style:preserve-3d;' + (s.bookAnim === 'out' ? 'animation:bookOut .75s cubic-bezier(.5,0,.75,0) both' : s.bookAnim === 'back' ? 'animation:bookBack .8s cubic-bezier(.2,.7,.2,1) both' : 'animation:bookIn 2.5s cubic-bezier(.5,0,.15,1) .35s both'),
       inCamp: s.inCamp && !!oc,
-      campPistas: () => this.abrirPistas(this.campCode()),
+      campPistas: () => this.abrirPistas(this.campCode()), campCel: this.valsCelular(this.campCode()),
       campChars: ((oc && oc.membros) || []).map((m) => { const has = m.charId != null, ask = s.mRemove === m.email; return { nome: has ? m.nome : 'sem personagem', foto: has ? (m.foto || '') : '', hasFoto: has && !!m.foto, noFoto: !(has && m.foto), ini: has ? (m.nome || '?').charAt(0).toUpperCase() : '·', sub: has ? (m.sub || 'sem ficha') : 'ainda escolhendo quem vai jogar', jogador: (m.jogador || '').toUpperCase(), temFicha: has, fichaTitle: 'Abrir e editar a ficha de ' + (m.nome || ''), verFicha: () => this.abrirFichaRemota(oc.codigo, m.email, m.jogador || m.nome), rmLabel: ask ? 'confirmar remoção' : 'remover', rmStyle: ask ? 'color:#F0565B' : '', remove: () => { if (!ask) { this.setState({ mRemove: m.email }); return; } this.updCamp(this.state.email, oc.id, (c) => Object.assign(c, { membros: (c.membros || []).filter((x) => x.email !== m.email) })); this.setState({ mRemove: null }); } }; }),
       campCharCount: ((oc && oc.membros) || []).length, campNoChars: !((oc && oc.membros) || []).length,
       campNome: oc ? oc.nome : '', campDesc: oc ? oc.desc : '', campHasDesc: !!(oc && oc.desc), campCapa: oc ? oc.capa : '', campHasCapa: !!(oc && oc.capa),
