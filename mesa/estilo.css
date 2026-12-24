@@ -44,7 +44,7 @@ input[type=text],input[type=number],select{background:#0c0c0c;border:1px solid #
 #fantasma{position:fixed;left:0;top:0;pointer-events:none;z-index:9}#fantasma img{display:block;height:120px;transform:translate(-50%,-78%);filter:drop-shadow(14px 18px 8px rgba(0,0,0,.6))}
 #criador{border:1px solid #333;border-radius:18px;background:#111;color:var(--tinta);padding:18px 22px 22px;width:min(860px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}#criador::backdrop{background:rgba(0,0,0,.72)}
 .dois{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;margin-top:8px}
-#cr-palco{position:relative;display:flex;flex-direction:column;gap:12px}#cr-tela{width:100%;aspect-ratio:4/5;border-radius:14px;background:#3a2a1c;display:block;touch-action:none}#cr-tela.arrasta{cursor:move}#cr-palco.sobre #cr-tela{outline:2px solid #ededed;outline-offset:-8px}
+#cr-palco{position:relative;display:flex;flex-direction:column;gap:12px}#cr-tela{width:100%;aspect-ratio:4/5;max-height:calc(100vh - 230px);border-radius:14px;background:#3a2a1c;display:block;touch-action:none}#cr-tela.arrasta{cursor:move}#cr-palco.sobre #cr-tela{outline:2px solid #ededed;outline-offset:-8px}
 #cr-vazio{position:absolute;left:0;right:0;top:34%;text-align:center;margin:0;text-shadow:0 1px 6px #000;pointer-events:none}
 #cr-arq{position:absolute;bottom:0;left:50%;opacity:0;width:1px;height:1px;pointer-events:none}#cr-palco:has(#cr-arq:focus-visible) .cheio{outline:2px solid #fff;outline-offset:3px}
 .campos{display:grid;gap:13px;align-content:start}.campos label,legend{font-size:14px;color:var(--fraco)}.campos label input,.campos label select{display:block;margin-top:6px}
@@ -130,7 +130,7 @@ body.quieto #alca{opacity:.35}#palco.botao{cursor:pointer}
 #cr-casa{grid-template-columns:repeat(2,72px)}#cr-casa button{background:#6f675b}.item img[src*=ina]{filter:drop-shadow(0 0 1px #aaa) drop-shadow(0 0 1px #aaa)}
 /* tira de ícones do token */
 #menu{left:14px;top:50%;transform:translateY(-50%);flex-direction:column;align-items:center;gap:1px;padding:8px 3px;border-radius:18px;z-index:5}#menu hr{width:20px;height:1px;border:0;background:rgba(255,255,255,.14);margin:4px 0}#menu .tn{width:32px;height:32px;margin-bottom:5px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--c);color:var(--c);font:600 13px/1 var(--f)}#menu:not([hidden]){animation:entra .2s ease-out}@keyframes entra{from{opacity:0;transform:translate(-10px,-50%)}}
-#menu .so[data-dica]::after{left:calc(100% + 9px);bottom:auto;top:50%;transform:translateY(-50%)}#menu .so[aria-pressed=true]{background:rgba(255,255,255,.1)}#menu .so[aria-pressed=true]::before{display:none}@media(max-height:560px){#menu .so{min-height:36px}#menu hr{margin:1px 0}}
+#menu .so[data-dica]::after{left:calc(100% + 9px);bottom:auto;top:50%;transform:translateY(-50%)}#menu .so[aria-pressed=true]{background:rgba(255,255,255,.1)}#menu .so[aria-pressed=true]::before{display:none}@media(min-width:900px){#menu{top:calc(50% + 28px)}}@media(max-height:760px){#menu .so{min-height:33px;height:33px}#menu hr{margin:1px 0}#menu .tn{margin-bottom:2px}}
 body:has(#menu:not([hidden])) #ficha{left:72px}body:has(#menu:not([hidden])) #ficha .abas,body:has(#menu:not([hidden])) #ficha .quem{display:none}
 @media(max-width:899px){body:has(#menu:not([hidden])) #ficha{left:66px}#menu{left:8px;top:auto;bottom:66px;transform:none}@keyframes entra{from{opacity:0}}}
 /* dados */

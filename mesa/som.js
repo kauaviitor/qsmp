@@ -27,7 +27,9 @@ function tom(f0, f1, dur, v, tipo = 'sine') { if (!ac) return; const o = ac.crea
 export const pega = () => { ruido(.09, .16, 1800, 3400, 1.2); };
 export const pousa = (f = 1) => { tom(165, 62, .13, .42 * f); ruido(.07, .42 * f, 1500, 380, .8); };
 export const papel = (dur = 1.4) => { let s = 0; ruido(dur, .5, 1500, 4200, .5, 'bandpass', (t) => { s = Math.random() < .015 ? 1 : s * .9994; return (.1 + s * .75) * Math.sin(Math.PI * Math.min(1, t * 1.04)) ** .6; }); };
-export const interruptor = async () => { const b = ac && await arquivo('luz-1'); if (b) { const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = .55; s.buffer = b; s.connect(g); g.connect(efe); s.start(); } else ruido(.04, .5, 3000, 900); };
+// a luminária da mesa falha antes de firmar, só na abertura; as luzes do mapa fazem um clique seco
+export const falhaLuz = async () => { const b = ac && await arquivo('luz-1'); if (b) { const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = .55; s.buffer = b; s.connect(g); g.connect(efe); s.start(); } else ruido(.04, .5, 3000, 900); };
+export const interruptor = () => { ruido(.02, .5, 2900, 1500, 2.5); tom(190, 110, .05, .2, 'triangle'); setTimeout(() => ruido(.025, .28, 1900, 900, 2), 45); };
 export const mergulho = (d = 2) => ruido(d, .3, 130, 620, .7, 'lowpass', (t) => Math.sin(Math.PI * t) ** 2);
 export const trava = () => { ruido(.05, .4, 2600, 1300, 3); setTimeout(() => { tom(210, 120, .1, .25, 'triangle'); ruido(.05, .35, 1500, 700, 2); }, 90); };
 export const chama = () => { tom(392, 390, 1.5, .1); tom(588, 585, 1.1, .05); };
