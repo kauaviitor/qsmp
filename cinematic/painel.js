@@ -15,7 +15,7 @@ export function montar(raiz, cx) {
   // número e título do episódio valem para esta sessão; o resto continua de uma sessão para a outra
   const d = { campanha: cx.nome, ...PADRAO, ...g, ...(g.sessao === sessao ? {} : { ep: String(cx.sessao), titulo: tit }), sessao, cena: 'abertura' }; if (!LETRAS[d.letra]) d.letra = PADRAO.letra; if (d.musica === 'minha') d.musica = PADRAO.musica;
   let minha = null, vivo = true, M = null, ocupado = false; const pronto = new Map(), mandei = new Set();
-  const guardar = () => { const { cena, minhaId, ...r } = d; todos[k] = r; try { localStorage.setItem(CH, JSON.stringify(todos)); } catch { /* sem guarda */ } };
+  const guardar = () => { const { cena, minhaId, ...r } = d; todos[k] = r; try { localStorage.setItem(CH, JSON.stringify(todos)); } catch { window.QSMP_ESPACO?.cheio(); } };
   const chave = () => (d.musica === 'minha' ? `minha-${d.minhaId}` : `${d.cena}-${d.musica}`);
   const dados = () => Palco.limpar(d);
 
