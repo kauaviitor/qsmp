@@ -30,11 +30,12 @@ Sem build. Sirva a pasta com qualquer servidor estático (ex.: `npx serve .`) e 
 - `src/trilha.js` — trilha sonora da sessão: cenas, ambientes, intensidade em 3 níveis, 24 efeitos com direção (um por vez), som abafado, sussurros, dado e sincronização com os jogadores.
 - `src/atmosfera.js` — luz de fundo da call que muda com a cena, a intensidade e o silêncio da trilha.
 - `src/mesa.js` — liga a mesa de mapas à chamada, às fichas, às pistas e às lanternas.
-- `mesa/` — a mesa de mapas, que abre num quadro dentro da call. `app.js` junta tudo, `rede.js` cuida do que cada jogador recebe, `mesa.js` desenha o mapa, `modos.js` cuida do combate e da entrada da investigação, `mural.js` é o quadro de pistas, `vivo.js` tem portas e pistas, `magia.js` os rituais. O PC do mestre decide tudo: sorteia os dados e nunca manda aos jogadores o que é secreto. Tudo o que o próprio mestre rola é secreto, no mapa e na ficha. O estado do mapa fica no navegador do mestre.
+- `mesa/` — a mesa de mapas, que abre num quadro dentro da call. `app.js` junta tudo, `rede.js` cuida do que cada jogador recebe, `mesa.js` desenha o mapa, `modos.js` cuida do combate, `notas.js` são as notas do grupo, `vivo.js` tem portas e pistas, `magia.js` os rituais. O PC do mestre decide tudo: sorteia os dados e nunca manda aos jogadores o que é secreto. Tudo o que o próprio mestre rola é secreto, no mapa e na ficha. O estado do mapa fica no navegador do mestre.
 - `src/celular.js` — celular dos jogadores e tablet do mestre: guarda as conversas (IndexedDB `qsmp-celular`), manda a cada jogador só o que é dele e cuida das ligações durante a sessão.
-- `celular/` — as telas do celular e do tablet, que abrem num quadro por cima do site. `zap.js` tem as conversas e os ajustes, `celular.js` o aparelho, `tablet.js` o lado do mestre, `conversa.js` os balões e a gravação de voz.
+- `celular/` — as telas do celular e do tablet, que abrem num quadro por cima do site. `zap.js` tem as conversas e os ajustes, `celular.js` o aparelho, `tablet.js` o lado do mestre, `conversa.js` os balões e a gravação de voz. Na sessão, o tablet abre estreito, ao lado do mapa.
 - `src/volta.js` — a sessão aguenta queda: quem recarrega a página volta para onde estava, e os jogadores esperam o mestre por 10 minutos.
 - `src/backup.js` — baixa e restaura tudo da conta num arquivo `.qsmp`. `src/espaco.js` avisa quando o navegador fica sem espaço. `src/janela.js` tem as janelas dos três.
+- `src/personagem.js` — exporta e importa um personagem num arquivo `.ficha`. Leva todos os campos do personagem, então o que for dele deve ficar guardado no próprio personagem.
 - `trilhas/` — músicas de Kevin MacLeod (CC BY 4.0) e, em `trilhas/sons/`, gravações do BigSoundBank e do Freesound (CC0). Ver `trilhas/CREDITOS.md`.
 - `vendor/` — cópias locais do React, do Trystero e do RNNoise (assim o site não depende de CDN).
 - `design/Estetica.dc.html` — referência da estética.
