@@ -416,6 +416,9 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .pips{display:flex;gap:4px;width:44px;height:23px;align-items:center;justify-content:flex-end;padding:0;border:0;background:transparent;cursor:pointer}
 .diebtn{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#8A8A8A;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:color .2s ease,transform .5s cubic-bezier(.2,.7,.2,1)}.diebtn:hover{color:#FFFFFF;transform:rotate(144deg)}
 .chip{height:30px;padding:0 12px;border:1px solid #2A2A2A;border-radius:15px;background:transparent;color:#BDBDBD;font:inherit;font-size:12px;cursor:pointer;transition:border-color .2s ease,color .2s ease}.chip:hover{border-color:#6E6E6E;color:#FFFFFF}
+.troca{padding:0;border:0;border-bottom:1px solid #3A3A3A;background:transparent;color:inherit;font:inherit;cursor:pointer;transition:color .2s ease,border-color .2s ease}.troca:hover{color:#EDEDED;border-color:#8A8A8A}
+.perver{width:24px;height:23px;padding:0;border:0;flex:none;display:flex;align-items:center;justify-content:center;background:transparent;color:#6E6E6E;cursor:pointer;transition:color .2s ease}.perver:hover,.perver:focus-visible{color:#FFFFFF}
+.lapis{flex:none;display:flex;align-items:center;justify-content:center;padding:0}.habrow .x{color:#7A7A7A}.habrow .x:hover{color:#FFFFFF}
 .x{width:28px;height:28px;border:0;background:transparent;color:#4A4A4A;font-size:18px;cursor:pointer}.x:hover{color:#EDEDED}
 @keyframes dieSpin{from{transform:rotate(-540deg) scale(.4);opacity:0}}
 @keyframes rollPop{from{transform:scale(.3);opacity:0}}
@@ -1304,8 +1307,8 @@ Lembrar de mim por 30 dias
 <sc-if value="{{shFotoOff}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" viewBox="0 0 100 100" width="26" height="26"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="rgba(237,237,237,.45)" stroke-width="2.6" stroke-linejoin="round"></path></svg></sc-if>
 </span>
 <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 36px; font-weight: 700; line-height: 1; color: #EDEDED; transform: rotate(-2deg); transform-origin: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{tfNome}}</span>
-<span style="font-size: 12px; color: #9A9A9A">{{shLinha}}</span>
+<span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 36px; font-weight: 700; line-height: 1; color: #EDEDED; transform: rotate(-2deg); transform-origin: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><button onClick="{{editaPersonagem}}" title="editar nome, classe e proficiências" style="padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer">{{tfNome}}</button></span>
+<span style="font-size: 12px; line-height: 1.9; color: #9A9A9A"><button onClick="{{editaOrigem}}" class="troca" title="editar a origem">{{shOrigem}}</button> · <button onClick="{{editaPersonagem}}" class="troca" title="editar classe, nome e proficiências">{{shClasse}}</button></span>
 <span style="font-size: 11px; color: #5E5E5E">{{shJogador}}</span>
 </div>
 </div>
@@ -1360,6 +1363,7 @@ Lembrar de mim por 30 dias
 <sc-for list="{{shPer}}" as="pe" hint-placeholder-count="10">
 <div class="perrow" style="{{pe.style}}">
 <button onClick="{{pe.roll}}" class="pername" title="rolar {{pe.nome}}"><svg aria-hidden="true" viewBox="0 0 100 100" width="12" height="12" style="flex: none"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"></path></svg><span>{{pe.nome}}<span style="font-size: 9px; color: #5E5E5E">{{pe.mark}}</span></span></button>
+<button onClick="{{pe.ver}}" class="perver" title="o que {{pe.nome}} faz e os testes" aria-label="ver {{pe.nome}}: descrição e testes"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><circle cx="8" cy="8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.2"></circle><path d="M8 7.2V11.4M8 4.6V5.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg></button>
 <span style="width: 30px; font-size: 10px; letter-spacing: .08em; color: #5E5E5E">{{pe.attr}}</span>
 <button onClick="{{pe.cycle}}" class="treino" title="{{pe.grau}} · clique para mudar">{{pe.treino}}</button>
 <input aria-label="outros bônus de {{pe.nome}}" class="outin" value="{{pe.outros}}" onChange="{{pe.setOutros}}">
@@ -1367,7 +1371,7 @@ Lembrar de mim por 30 dias
 </div>
 </sc-for>
 </div>
-<span style="padding: 6px 6px 0; font-size: 10px; color: #4A4A4A">+ penalidade de carga · * somente treinada</span>
+<div style="padding: 4px 6px 0; display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; font-size: 10px; color: #6E6E6E"><span>+ penalidade de carga · * somente treinada</span><button onClick="{{novaPer}}" class="troca" style="margin-left: auto; min-height: 28px; font-size: 11px">nova perícia</button><sc-if value="{{persFora}}" hint-placeholder-val="{{ false }}"><button onClick="{{verFora}}" class="troca" style="min-height: 28px; font-size: 11px">fora da ficha ({{persFora}})</button></sc-if></div>
 </div>
 
 <div style="min-height: 0; display: flex; flex-direction: column; animation: fadeUp .8s ease .4s both">
@@ -1418,7 +1422,11 @@ Lembrar de mim por 30 dias
 </sc-if>
 <sc-for list="{{habs}}" as="h" hint-placeholder-count="3">
 <div class="habrow">
-<button onClick="{{h.toggle}}" aria-expanded="{{h.open}}" class="habhead"><svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11" style="{{h.chev}}"><path d="M2 4L6 8L10 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex: 1; text-align: left">{{h.nome}}</span><span style="{{h.srcStyle}}">{{h.src}}</span></button>
+<div style="display: flex; align-items: center">
+<button onClick="{{h.toggle}}" aria-expanded="{{h.open}}" class="habhead" style="flex: 1; min-width: 0"><svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11" style="{{h.chev}}"><path d="M2 4L6 8L10 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex: 1; text-align: left">{{h.nome}}</span><span style="{{h.srcStyle}}">{{h.src}}</span></button>
+<button onClick="{{h.edita}}" aria-label="editar {{h.nome}}" title="editar" class="x lapis"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path d="M2.5 13.5l.7-3.2L11 2.5l2.5 2.5-7.8 7.8z M9.6 3.9l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
+<button onClick="{{h.del}}" aria-label="remover {{h.nome}}" title="remover" class="x">×</button>
+</div>
 <sc-if value="{{h.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 31px; animation: fadeUp .3s ease both"><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8">{{h.txt}}</p></div></sc-if>
 </div>
 </sc-for>
@@ -1445,8 +1453,9 @@ Lembrar de mim por 30 dias
 <sc-for list="{{rits}}" as="r" hint-placeholder-count="2">
 <div class="habrow">
 <div style="display: flex; align-items: center">
-<button onClick="{{r.toggle}}" aria-expanded="{{r.open}}" class="habhead" style="flex: 1"><span style="flex: none; width: 26px; height: 26px; border: 1px solid #3A3A3A; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 17px; font-weight: 400">{{r.circ}}</span><sc-if value="{{r.hasImg}}" hint-placeholder-val="{{ false }}"><img onError="{{r.imgErro}}" src="{{r.img}}" alt="" style="flex: none; width: 30px; height: 30px; object-fit: contain; opacity: .9"></sc-if><span style="flex: 1; text-align: left">{{r.nome}}</span><span style="{{r.elStyle}}">{{r.el}}</span><svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11" style="{{r.chev}}"><path d="M2 4L6 8L10 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
-<button onClick="{{r.del}}" aria-label="remover ritual" class="x">×</button>
+<button onClick="{{r.toggle}}" aria-expanded="{{r.open}}" class="habhead" style="flex: 1; min-width: 0"><span style="flex: none; width: 26px; height: 26px; border: 1px solid #3A3A3A; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 17px; font-weight: 400">{{r.circ}}</span><sc-if value="{{r.hasImg}}" hint-placeholder-val="{{ false }}"><img onError="{{r.imgErro}}" src="{{r.img}}" alt="" style="flex: none; width: 30px; height: 30px; object-fit: contain; opacity: .9"></sc-if><span style="flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; padding: 6px 0"><span style="flex: 1 1 100px; text-align: left">{{r.nome}}</span><span style="{{r.elStyle}}">{{r.el}}</span></span><svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11" style="{{r.chev}}"><path d="M2 4L6 8L10 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<button onClick="{{r.edita}}" aria-label="editar {{r.nome}}" title="editar" class="x lapis"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path d="M2.5 13.5l.7-3.2L11 2.5l2.5 2.5-7.8 7.8z M9.6 3.9l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
+<button onClick="{{r.del}}" aria-label="remover {{r.nome}}" title="remover" class="x">×</button>
 </div>
 <sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 42px; overflow: hidden; animation: fadeUp .3s ease both"><sc-if value="{{r.hasImg}}" hint-placeholder-val="{{ false }}"><img onError="{{r.imgErro}}" src="{{r.img}}" alt="Símbolo do ritual {{r.nome}}" style="float: right; width: 150px; height: 150px; object-fit: contain; margin: 0 0 10px 18px"></sc-if><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8; animation: fadeUp .3s ease both">{{r.txt}}</p></div></sc-if>
 </div>
@@ -1478,25 +1487,15 @@ Lembrar de mim por 30 dias
 </div>
 <div style="display: flex; gap: 22px; margin: 12px 0 6px">
 <button onClick="{{openItemCat}}" class="ink" style="border: 0; background: transparent; color: #EDEDED; font-family: Caveat, 'Segoe Print', cursive; font-size: 23px; font-weight: 700; cursor: pointer">+ adicionar item</button>
-<button onClick="{{toggleItemForm}}" class="ink" style="border: 0; background: transparent; color: #9A9A9A; font-family: Caveat, 'Segoe Print', cursive; font-size: 23px; cursor: pointer">✎ novo item</button>
+<button onClick="{{novoItem}}" class="ink" style="border: 0; background: transparent; color: #9A9A9A; font-family: Caveat, 'Segoe Print', cursive; font-size: 23px; cursor: pointer">✎ novo item</button>
 </div>
-<sc-if value="{{itemForm}}" hint-placeholder-val="{{ false }}">
-<form onSubmit="{{addItem}}" style="display: flex; flex-direction: column; gap: 10px; padding: 4px 0 18px; animation: fadeUp .3s ease both">
-<div style="display: grid; grid-template-columns: 1fr auto 80px; gap: 14px; align-items: end">
-<input aria-label="Item" class="pencil" value="{{itemNome}}" onChange="{{setItemNome}}" placeholder="nome do item" style="height: 36px; padding: 0 2px; border: 0; border-bottom: 1px solid #2E2E2E; color: #EDEDED; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; outline: none; min-width: 0">
-<button type="button" onClick="{{cycleItemCat}}" style="height: 36px; border: 0; border-bottom: 1px solid #2E2E2E; background: transparent; color: #BDBDBD; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; cursor: pointer; white-space: nowrap">categoria {{itemCat}}</button>
-<input aria-label="Espaços" class="pencil" inputmode="numeric" value="{{itemEsp}}" onChange="{{setItemEsp}}" placeholder="espaços" style="height: 36px; padding: 0 2px; border: 0; border-bottom: 1px solid #2E2E2E; color: #EDEDED; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; outline: none; min-width: 0">
-</div>
-<textarea aria-label="Descrição do item" class="pencil" rows="2" value="{{itemTxt}}" onChange="{{setItemTxt}}" placeholder="o que ele faz..." style="display: block; width: 100%; box-sizing: border-box; padding: 0 2px; border: 0; resize: vertical; color: #D4D4D4; font-family: Caveat, 'Segoe Print', cursive; font-size: 21px; line-height: 32px; outline: none; background-image: repeating-linear-gradient(transparent 0 31px, #222 31px 32px) !important"></textarea>
-<button type="submit" style="align-self: flex-end; border: 0; background: transparent; color: #EDEDED; font-family: Caveat, 'Segoe Print', cursive; font-size: 23px; font-weight: 700; cursor: pointer">guardar item</button>
-</form>
-</sc-if>
 <sc-if value="{{noItems}}" hint-placeholder-val="{{ false }}"><p style="margin: 34px 0 0; text-align: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; color: #5E5E5E">mochila vazia</p></sc-if>
 <sc-for list="{{items}}" as="it" hint-placeholder-count="2">
 <div class="habrow">
 <div style="display: flex; align-items: center">
 <button onClick="{{it.toggle}}" aria-expanded="{{it.open}}" class="habhead" style="flex: 1"><svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11" style="{{it.chev}}"><path d="M2 4L6 8L10 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex: 1; text-align: left">{{it.nome}}</span><span style="{{it.elStyle}}">{{it.el}}</span><span style="font-size: 10px; color: #6E6E6E; white-space: nowrap">{{it.meta}}</span></button>
-<button onClick="{{it.del}}" aria-label="remover item" class="x">×</button>
+<button onClick="{{it.edita}}" aria-label="editar {{it.nome}}" title="editar" class="x lapis"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path d="M2.5 13.5l.7-3.2L11 2.5l2.5 2.5-7.8 7.8z M9.6 3.9l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
+<button onClick="{{it.del}}" aria-label="remover {{it.nome}}" title="remover" class="x">×</button>
 </div>
 <sc-if value="{{it.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 31px; animation: fadeUp .3s ease both"><p style="margin: 0 0 6px; font-size: 12px; line-height: 1.7; color: #6E6E6E">{{it.stats}}</p><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8">{{it.txt}}</p><sc-if value="{{it.comp}}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0 6px; font-size: 12px; color: #8F8F8F">De qual elemento?</p><div class="tr-chips"><sc-for list="{{it.els}}" as="e" hint-placeholder-count="4"><button onClick="{{e.poe}}" aria-pressed="{{e.press}}" class="{{e.cls}}">{{e.nome}}</button></sc-for></div></sc-if></div></sc-if>
 </div>
@@ -2175,7 +2174,7 @@ const CREDITOS = ['Baixo', 'Médio', 'Alto', 'Ilimitado'];
 const PATENTES = [[-1, 'Mundano', [0, 0, 0, 0], 'Baixo'], [0, 'Recruta', [2, 0, 0, 0], 'Baixo'], [20, 'Operador', [3, 1, 0, 0], 'Médio'], [50, 'Agente especial', [3, 2, 1, 0], 'Médio'], [100, 'Oficial de operações', [3, 3, 2, 1], 'Alto'], [200, 'Agente de elite', [3, 3, 3, 2], 'Ilimitado']];
 const EL_COR = { CONHECIMENTO: ['#E8B84A', 'transparent'], ENERGIA: ['#B57BFF', 'transparent'], MORTE: ['#D4D4D4', '#000000'], SANGUE: ['#F0565B', 'transparent'], MEDO: ['#FFFFFF', 'transparent'], VARIA: ['#9A9A9A', 'transparent'] };
 const elFind = (t) => Object.keys(EL_COR).find((k) => (t || '').toUpperCase().indexOf(k) >= 0);
-const ELS_COMP = ['Sangue', 'Morte', 'Conhecimento', 'Energia'], ehComponente = (it) => /componentes? ritual/i.test((it && it.nome) || ''), elDoComponente = (it) => (ELS_COMP.find((e) => (it.el || '').toUpperCase() === e.toUpperCase()) || ELS_COMP.find((e) => new RegExp('de ' + e + '\\b', 'i').test(it.nome || '')) || '').toUpperCase();
+const ELS_COMP = ['Sangue', 'Morte', 'Conhecimento', 'Energia'], ehComponente = (it) => /componentes? ritual/i.test((it && (it.base || it.nome)) || ''), elDoComponente = (it) => (ELS_COMP.find((e) => (it.el || '').toUpperCase() === e.toUpperCase()) || ELS_COMP.find((e) => new RegExp('de ' + e + '\\b', 'i').test(it.nome || '')) || '').toUpperCase();
 const elPill = (t, base) => { const k = elFind(t); if (!k) return base; const c = EL_COR[k]; return 'flex:none;font-size:9px;font-weight:700;letter-spacing:.16em;white-space:nowrap;padding:3px 8px;border-radius:10px;color:' + c[0] + ';background:' + c[1] + ';border:1px solid ' + (k === 'MORTE' ? '#4A4A4A' : c[0] + '66'); };
 const RIT_EL = [['CONHECIMENTO', 'Conhecimento'], ['ENERGIA', 'Energia'], ['MORTE', 'Morte'], ['SANGUE', 'Sangue'], ['MEDO', 'Medo'], ['VARIA', 'Varia']];
 const RIT_IMG = {"Alterar Destino": "rituais/0193cec365d495264a5ae74e97ff47cc.png", "Alterar Memória": "rituais/a82fa203a89f273de9c0de36e2ac838d.png", "Amaldiçoar Arma": "rituais/946caaaf7ce55d62fc5c65d70f74adf5.png", "Amaldiçoar Tecnologia": "rituais/f093f08f20c18c1003da0600a62c90b8.png", "Âncora Temporal": "rituais/0369ad2df92b374de6ab2e9201274a7d.png", "Aprimorar Físico": "rituais/11eaa03754acfac37b2f1eae834f87a1.png", "Aprimorar Mente": "rituais/24c86f4c099e1f57299bfebc1473c60a.png", "Arma Atroz": "rituais/d92bf8161596a6b67058a7bb5c884000.png", "Armadura de Sangue": "rituais/d6af2e00742fbc55507d34b14f18446b.png", "Canalizar o Medo": "rituais/9f7b4c3a37b4da2b5fe6d59fc2ff603f.png", "Capturar o Coração": "rituais/0324fc48c2c205106460944b63ad6456.png", "Chamas do Caos": "rituais/8ef2d63d9bbf5052b94507ee73d4e2fb.png", "Cicatrização": "rituais/deff9d8e66368fe6a422b97b8118f899.png", "Cinerária": "rituais/5061a540d49786b08ff9d206919035b0.png", "Coincidência Forçada": "rituais/bc419061f208998abbce167689c9a449.png", "Compreensão Paranormal": "rituais/310c38b681bb9e33cf105f4d00ca92ae.png", "Conhecendo o Medo": "rituais/4f609139b768ec8b695b86b0eea1392b.png", "Consumir Manancial": "rituais/0a813d8a1bf6bf5f91e3e4cae3a6e714.png", "Contato Paranormal": "rituais/6e242b9ff8762b2ffd0133fbbf4e0d7c.png", "Contenção Fantasmagórica": "rituais/c3eb11db5ec053a205e9b2303437d1a8.png", "Controle Mental": "rituais/4effa66f587177be8c905557b01fdb75.png", "Convocação Instantânea": "rituais/6da8c793968019f1446aedebaa163206.png", "Corpo Adaptado": "rituais/16c38cadf02f6018a6d3107c7bd254c1.png", "Decadência": "rituais/3e59ff60baadff2fe1e582d1a6d1d5b0.png", "Definhar": "rituais/dc8e815a005f1759dd0b3d5d8717a6e9.png", "Deflagração de Energia": "rituais/4b34aa1c8a2ebdbf163502e62f6ee151.png", "Desacelerar Impacto": "rituais/dee6b1111f96f52e7d5e3df47cc466b6.png", "Descarnar": "rituais/6dd4e7388fc7ee0b59a1c89e16ff4d59.png", "Dissonância Acústica": "rituais/855a5c8acd1a666c516f34d07ae28d5d.png", "Distorção Temporal": "rituais/c9d6b3d8ef0b4ff516798ca0fda361a6.png", "Distorcer Aparência": "rituais/1dbdce3b7b922edff9491a2d16003df8.png", "Eco Espiral": "rituais/4ff5503ce358ffb4be94cc12e829879d.png", "Eletrocussão": "rituais/187d45ca2d0708930d6aeb8bced3cfb0.png", "Embaralhar": "rituais/969f57412008bce1f73c4940081b2d2a.png", "Enfeitiçar": "rituais/d13260338c2c1d1c380418c2bc2ca48a.png", "Esconder dos Olhos": "rituais/66c44fb3f8979babbd6081bdc70e99c0.png", "Espirais da Perdição": "rituais/7ad439d70fe98ed61d23b7b0faa909d3.png", "Ferver Sangue": "rituais/755bd79099d7afb24a5df21b7fcd519d.png", "Fim Inevitável": "rituais/dacfa6f6688e0c27f0653965bf691289.png", "Flagelo de Sangue": "rituais/181faf440029a29dcef35b419261bc73.png", "Forma Monstruosa": "rituais/ee562c6f7a8923e0b2392387c2c2989b.png", "Fortalecimento Sensorial": "rituais/ce5a9e4a7edd04a58f0f316a154934f0.png", "Hemofagia": "rituais/c39add7c8d5c61addde839cd921579dc.png", "Inexistir": "rituais/1764f24c0ef9dfc9b23a54066d272bdf.png", "Invadir Mente": "rituais/4f7c46d756f5f6fc8d265147994426b6.png", "Invólucro de Carne": "rituais/aa08f87e371b345ef7027426436785ca.png", "Lâmina do Medo": "rituais/63f4ebed5e85099938183ffb74b36f8d.png", "Localização": "rituais/329f9ff12dfa5f72f8e1dd52f61b10c5.png", "Luz": "rituais/6d5a24f40769f98b76879c1a944de816.png", "Medo Tangível": "rituais/f4bded8cbd070d4f3b956c1a8a57a1df.png", "Mergulho Mental": "rituais/e0bebeb7585d3ca210d1892d04506e0c.png", "Miasma Entrópico": "rituais/67e24c2f88ac0244ff8df9d59a6ff6a4.png", "Nuvem de Cinzas": "rituais/3ea770a96e6de65d5a749a4fdff3d1fc.png", "Ódio Incontrolável": "rituais/a7432aad6aedad4e9c6a925cf07750d4.png", "Ouvir os Sussurros": "rituais/1dcf6dd513ce79b77e2b3e724882d722.png", "Paradoxo": "rituais/f8dcc8f40287ecf3a77b232bbccc23bc.png", "Perturbação": "rituais/0e78f90afaab84c6b627ba6efe6949df.png", "Polarização Caótica": "rituais/c21699b1d7bd7e77b540501ff06d8c8c.png", "Possessão": "rituais/da5c6ae5bfc6ede0264b6f24652ea1c6.png", "Presença do Medo": "rituais/0d8dceff355fa3ebd5a1ae996ec25dea.png", "Proteção contra Rituais": "rituais/1d94092675a6f4a504ea34416a3bb03f.png", "Purgatório": "rituais/e22daf78e865307dabcaf9183ba32d45.png", "Rejeitar Névoa": "rituais/8714555e51d81d46e2d701e7451f50cd.png", "Salto Fantasma": "rituais/62e609e0584448974a425de1b7569047.png", "Sopro do Caos": "rituais/74079f3ce3d089a66da1d8d140248c5c.png", "Tecer Ilusão": "rituais/2bbba0a2078feee769a2d0253e5f2d8c.png", "Tela de Ruído": "rituais/fc8bd27bcd4da028caf484504455780a.png", "Teletransporte": "rituais/1e151bad8bed99fcf5e3cf962d324560.png", "Tentáculos de Lodo": "rituais/ab02008bc281aa4adbba8e3adab0a328.png", "Terceiro Olho": "rituais/5a9128f85cf1cfca0b81f24807fd9528.png", "Transfigurar Água": "rituais/99929be770bb2f4e945062cdc8c55866.png", "Transfusão Vital": "rituais/0528c835158fe1b307e8e84cf3a84190.png", "Velocidade Mortal": "rituais/3846062b1ea05273535915d385e0ff3a.png", "Vidência": "rituais/29042444f50f5e79f828d4ad20ceca65.png", "Vínculo de Sangue": "rituais/fb336b29d9d9b441d53311ce6544a6d9.png", "Vomitar Pestes": "rituais/e85841dc8cbd4f0ac702aabf54f23210.png", "Zerar Entropia": "rituais/ece29447019edfb839eaae9ecc3654ce.png"};
@@ -2185,7 +2184,7 @@ const semAcentos = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u03
 const AGEIS = ['cajado', 'faca', 'florete', 'katana', 'nunchaku', 'punhal'], NAO_LETAL = ['desarmado'];
 function armasDeCombate(f, attrs) {
   const livro = ITENS.find((g) => g.key === 'armas').items, st = (x, n) => ((x && x.stats || []).find((q) => q[0] === n) || [])[1], acha = (n) => { const a = semAcentos(n); return livro.filter((i) => a.includes(semAcentos(i.nome))).sort((x, y) => y.nome.length - x.nome.length)[0]; };
-  const tem = (n) => (f.habilidades || []).some((h) => h && semAcentos(h.nome) === semAcentos(n)), F = attrs.for || 0, A = attrs.agi || 0, nex = +f.nex || 5, marcial = tem('Artista Marcial');
+  const ori = origemAuto(f), tem = (n) => (f.habilidades || []).some((h) => h && semAcentos(h.base || h.nome) === semAcentos(n)), F = attrs.for || 0, A = attrs.agi || 0, nex = +f.nex || 5, marcial = tem('Artista Marcial');
   // quem não sabe usar a arma ataca com dois dados a menos
   const sabe = (x) => { if (!x) return true; const s = semAcentos(x.sub), fogo = /fogo/.test(s); if (/pesada/.test(s)) return tem('Armamento Pesado'); if (/tatica/.test(s)) return f.classe === 'combatente' || (fogo ? tem('Balística Avançada') : tem('Ninja Urbano')); return true; };
   const faz = (nome, per, dano, x, duas) => {
@@ -2193,7 +2192,7 @@ function armasDeCombate(f, attrs) {
     let d = String(dano).split('/'), b = 0; d = (duas && d[1] || d[0]).trim();
     if (!escrito) {
       if (perto) b += agil ? Math.max(F, A) : F; else if (/^arco composto/i.test(nome)) b += F; if (!perto && /disparo/.test(s) && tem('Tiro Certeiro')) b += A;
-      if (perto && f.origem === 'Lutador') b += 2; if (fogo && f.origem === 'Militar') b += 2; if (/tatica/.test(s)) { if (/fogo/.test(s) && tem('Balística Avançada')) b += 2; if (!/fogo/.test(s) && tem('Ninja Urbano')) b += 2; }
+      if (perto && ori === 'Lutador') b += 2; if (fogo && ori === 'Militar') b += 2; if (/tatica/.test(s)) { if (/fogo/.test(s) && tem('Balística Avançada')) b += 2; if (!/fogo/.test(s) && tem('Ninja Urbano')) b += 2; }
       if (perto && !mao && tem('Golpe Pesado')) d = d.replace(/^(\d*)d/i, (q, n) => (+n || 1) + 1 + 'd');
     }
     return { nome: nome + (duas ? ', duas mãos' : ''), per: perto ? 'Luta' : 'Pontaria', dano: d + (b ? (b > 0 ? '+' : '') + b : ''), crit: [+(c.match(/^\d+/) || [20])[0], +(c.match(/x(\d)/) || [0, 2])[1]], alc: METROS[semAcentos(st(x, 'Alcance'))] || 9, tipo: st(x, 'Tipo') || (perto ? 'Impacto' : 'Balístico'), ...(agil && A > F ? { agil: 1 } : {}), ...(sabe(x) ? {} : { semProf: 1 }), ...(NAO_LETAL.includes(chave) && !marcial ? { naoLetal: 1 } : {}) };
@@ -2201,7 +2200,8 @@ function armasDeCombate(f, attrs) {
   const joga = (nome, dano, x) => { const a = faz(nome, 'Luta', dano, x); return { ...a, nome: nome + ', arremesso', per: 'Pontaria' }; }; // no arremesso o teste é de Pontaria, e o dano continua somando o atributo
   const l = [], poe = (nome, per, dano, x) => { l.push(faz(nome, per, dano, x)); const v = String(dano).split('/'); if (v[1] && v[1].trim() !== v[0].trim()) l.push(faz(nome, per, dano, x, true)); if (per !== 'Pontaria' && st(x, 'Alcance')) l.push(joga(nome, dano, x)); };
   (f.ataques || []).forEach((a) => { if (a && a.nome) poe(a.nome, a.per, a.dano, acha(a.nome)); });
-  (f.inventario || []).forEach((i) => { if (!i || l.some((a) => semAcentos(a.nome) === semAcentos(i.nome))) return; const x = livro.find((q) => semAcentos(q.nome) === semAcentos(i.nome)); if (x) poe(x.nome, /disparo|fogo/i.test(x.sub) ? 'Pontaria' : 'Luta', st(x, 'Dano'), x); });
+  (f.inventario || []).forEach((i) => { if (!i || l.some((a) => semAcentos(a.nome) === semAcentos(i.nome))) return; const x = livro.find((q) => semAcentos(q.nome) === semAcentos(i.base || i.nome)), meu = (i.base || !x) && Array.isArray(i.stats) ? { nome: x ? x.nome : i.nome, sub: x ? x.sub : '', stats: i.stats } : null; // arma mudada ou criada pela pessoa: valem os números dela
+    if (meu) { if (st(meu, 'Dano')) poe(i.nome, i.per === 'Pontaria' || i.per === 'Luta' ? i.per : x && /disparo|fogo/i.test(x.sub) ? 'Pontaria' : 'Luta', st(meu, 'Dano'), meu); } else if (x) poe(x.nome, /disparo|fogo/i.test(x.sub) ? 'Pontaria' : 'Luta', st(x, 'Dano'), x); });
   const mais = l.slice(0, 9); if (!mais.some((a) => semAcentos(a.nome) === 'desarmado')) mais.push(faz('Desarmado', 'Luta', !marcial ? '1d3' : nex >= 70 ? '1d10' : nex >= 35 ? '1d8' : '1d6', null));
   return mais;
 }
@@ -2216,6 +2216,32 @@ const OP = {
   pericias: [['Acrobacia','AGI'],['Adestramento','PRE'],['Artes','PRE'],['Atletismo','FOR'],['Atualidades','INT'],['Ciências','INT'],['Crime','AGI'],['Diplomacia','PRE'],['Enganação','PRE'],['Fortitude','VIG'],['Furtividade','AGI'],['Iniciativa','AGI'],['Intimidação','PRE'],['Intuição','PRE'],['Investigação','INT'],['Luta','FOR'],['Medicina','INT'],['Ocultismo','INT'],['Percepção','PRE'],['Pilotagem','AGI'],['Pontaria','AGI'],['Profissão','INT'],['Reflexos','AGI'],['Religião','PRE'],['Sobrevivência','INT'],['Tática','INT'],['Tecnologia','INT'],['Vontade','PRE']],
   novaFicha: () => ({ origem: '', classe: '', nex: 5, attrs: { agi: 1, for: 1, int: 1, pre: 1, vig: 1 }, pericias: {} })
 };
+// ---------- a ficha com o que a pessoa mudou. O que veio pronto (origem, classe, perícia) continua no livro acima; a mudança fica guardada na ficha:
+// origemEd { nome, desc, per, poder, poderTxt, auto } · classeEd { combatente: [{ nome, txt }] } · perEd { Luta: { nome, attr, desc, testes, fora } }
+// perMinhas [{ nome, attr, desc, testes }] · prof texto. Habilidade, ritual e item mudados guardam em "base" o nome original, para o efeito automático continuar.
+const eObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v), eTxt = (v, s) => typeof v === 'string' ? v : (s || '');
+const AUTO_ORIGEM = { 'Desgarrado': '+1 PV por NEX', 'Vítima': '+1 de Sanidade por NEX', 'Cultista Arrependido': 'metade da Sanidade', 'Universitário': 'PE a mais', 'Policial': '+2 na Defesa', 'Ginasta': '+2 na Defesa e 12 m de deslocamento', 'Lutador': '+2 no dano corpo a corpo', 'Militar': '+2 no dano com arma de fogo' };
+const AUTO_HAB = { 'Artista Marcial': 'dano dos ataques sem arma', 'Golpe Pesado': 'um dado de dano a mais', 'Tiro Certeiro': 'Agilidade no dano', 'Balística Avançada': 'uso de armas táticas e +2 no dano', 'Ninja Urbano': 'uso de armas táticas e +2 no dano', 'Armamento Pesado': 'uso de armas pesadas' };
+function origemDe(f) {
+  const O = ORIGENS.find((o) => o.nome === (f && f.origem)), E = f && eObj(f.origemEd) ? f.origemEd : null; if (!O && !E) return null;
+  const o = O || { nome: '', desc: '', per: [], poder: '', poderTxt: '' }, e = E || {};
+  return { base: o.nome, nome: eTxt(e.nome).trim() || o.nome || 'Origem própria', desc: eTxt(e.desc, o.desc), per: (Array.isArray(e.per) ? e.per : o.per).filter((x) => typeof x === 'string'), poder: eTxt(e.poder, o.poder), poderTxt: eTxt(e.poderTxt, o.poderTxt), auto: !!AUTO_ORIGEM[o.nome] && e.auto !== false, editada: !!E };
+}
+// a origem que ainda soma sozinha na conta. Se a pessoa tirou o bônus, não é nenhuma
+const origemAuto = (f) => { const o = origemDe(f); return o && o.auto ? o.base : ''; };
+const habsDaClasse = (f) => { const C = CLASSES.find((c) => c.key === f.classe), e = eObj(f.classeEd) && f.classeEd[f.classe]; return Array.isArray(e) ? e.filter(eObj).map((h) => ({ nome: eTxt(h.nome), txt: eTxt(h.txt), base: h.base })) : C ? C.habs.map((h) => ({ nome: h[0], txt: h[1] })) : []; };
+const ATRS_PER = ['AGI', 'FOR', 'INT', 'PRE', 'VIG'];
+// todas as perícias da ficha: as do livro, com as mudanças, e as criadas pela pessoa. "n" é o nome guardado, "nome" é o que aparece
+function periciasDe(f, comFora) {
+  const livro = window.QSMP_PERICIAS || {}, ed = eObj(f.perEd) ? f.perEd : {}, at = (a, b) => ATRS_PER.indexOf(a) >= 0 ? a : b;
+  const ts = (l) => l.map((t) => Array.isArray(t) ? { nome: eTxt(t[0]), dt: eTxt(t[1]), txt: eTxt(t[2]), grau: +t[3] || 0 } : eObj(t) ? { nome: eTxt(t.nome), dt: eTxt(t.dt), txt: eTxt(t.txt), grau: +t.grau || 0 } : null).filter(Boolean);
+  const l = OP.pericias.map(([n, a]) => { const p = livro[n] || {}, e = eObj(ed[n]) ? ed[n] : {}; return { n: n, nome: eTxt(e.nome).trim() || n, attr: at(e.attr, a), attrLivro: a, desc: eTxt(e.desc, p.desc), testes: ts(Array.isArray(e.testes) ? e.testes : p.testes || []), treinada: !!p.treinada, carga: !!p.carga, kit: !!p.kit, fora: !!e.fora, editada: ['nome', 'attr', 'desc', 'testes'].some((k) => e[k] != null) }; });
+  (Array.isArray(f.perMinhas) ? f.perMinhas : []).filter((p) => eObj(p) && eTxt(p.nome).trim()).forEach((p) => l.push({ n: p.nome, nome: p.nome, attr: at(p.attr, 'INT'), desc: eTxt(p.desc), testes: ts(Array.isArray(p.testes) ? p.testes : []), minha: true }));
+  return comFora ? l : l.filter((p) => !p.fora);
+}
+// grau de treino: perícia tirada da ficha vale como destreinada
+function grauDe(f, n) { const e = eObj(f.perEd) && f.perEd[n]; if (e && e.fora) return 0; const o = origemDe(f); return Math.max(o && o.per.indexOf(n) >= 0 ? 1 : 0, Math.min(3, +(f.pericias || {})[n] || 0)); }
+const outrosDe = (f, n) => { const e = eObj(f.perEd) && f.perEd[n]; return e && e.fora ? 0 : parseInt((f.outrosPer || {})[n], 10) || 0; };
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -2775,13 +2801,13 @@ class Component extends DCLogic {
   }
   statusFicha(f) {
     if (!f || !f.classe || !OP.classes[f.classe]) return null;
-    const K = OP.classes[f.classe], A = Object.assign({ agi: 0, for: 0, int: 0, pre: 0, vig: 0 }, f.attrs || {}), lvl = Math.max(0, OP.nexs.indexOf(f.nex)), ori = f.origem;
+    const K = OP.classes[f.classe], A = Object.assign({ agi: 0, for: 0, int: 0, pre: 0, vig: 0 }, f.attrs || {}), lvl = Math.max(0, OP.nexs.indexOf(f.nex)), ori = origemAuto(f);
     const base = {
       pv: K.pv[0] + A.vig + lvl * (K.pv[1] + A.vig) + (ori === 'Desgarrado' ? lvl + 1 : 0),
       san: (() => { let v = K.san[0] + lvl * K.san[1] + (ori === 'Vítima' ? lvl + 1 : 0); if (ori === 'Cultista Arrependido') v = Math.floor(v / 2); return v; })(),
       pe: K.pe[0] + A.pre + lvl * (K.pe[1] + A.pre) + (ori === 'Universitário' ? 1 + OP.nexs.slice(0, lvl + 1).filter((n) => (n / 5) % 2 === 1 && n > 5).length : 0),
     };
-    const ov = f.over || {}, at = f.atual || {}, out = { classe: K.label, origem: ori || '', nex: f.nex, attrs: A };
+    const ov = f.over || {}, at = f.atual || {}, out = { classe: K.label, origem: (origemDe(f) || {}).nome || '', nex: f.nex, attrs: A };
     ['pv', 'san', 'pe'].forEach((k) => { const max = ov[k] != null ? ov[k] : base[k]; const cur = at[k] != null ? at[k] : max; out[k] = Math.max(0, Math.min(cur, max)); out[k + 'Max'] = max; });
     return out;
   }
@@ -3049,15 +3075,15 @@ class Component extends DCLogic {
     let ch = null;
     if (email === s.email) { const lc = this.allCamps().find((x) => x.c.codigo === codigo), me = lc && (lc.c.membros || []).find((m) => m.email === email); ch = me && s.chars.find((c) => c.id === me.charId); }
     else { const x = this.rede && this.rede.fichaDe(codigo, email); ch = x && x.char; }
-    const st = this.statusFicha(f) || {}, attrs = Object.assign({ agi: 1, for: 1, int: 1, pre: 1, vig: 1 }, f.attrs || {}), daOrigem = OP.origens[f.origem] || [], ov = f.over || {}, graus = {}, outros = {};
-    OP.pericias.forEach(([n]) => { const g = Math.max(daOrigem.indexOf(n) >= 0 ? 1 : 0, (f.pericias || {})[n] || 0), o = parseInt((f.outrosPer || {})[n], 10) || 0; if (g) graus[n] = g; if (o) outros[n] = o; });
+    const st = this.statusFicha(f) || {}, attrs = Object.assign({ agi: 1, for: 1, int: 1, pre: 1, vig: 1 }, f.attrs || {}), ori = origemAuto(f), ov = f.over || {}, graus = {}, outros = {};
+    const pers = periciasDe(f, true); pers.forEach(({ n }) => { const g = grauDe(f, n), o = outrosDe(f, n); if (g) graus[n] = g; if (o) outros[n] = o; });
     const d = {
-      nome: (ch && ch.nome) || '', attrs, graus, outros, pe: st.pe || 0, peMax: st.peMax || 0, pv: st.pv || 0, pvMax: st.pvMax || 0,
-      defesa: 10 + attrs.agi + ((f.defesa && f.defesa.equip) || 0) + ((f.defesa && f.defesa.outros) || 0) + (f.origem === 'Policial' || f.origem === 'Ginasta' ? 2 : 0), armas: armasDeCombate(f, attrs), desl: parseFloat(String(ov.desl != null ? ov.desl : f.origem === 'Ginasta' ? 12 : 9).replace(',', '.')) || 9,
-      classe: f.classe || '', nex: +f.nex || 5, rd: (f.inventario || []).some((i) => i && /^prote[cç][aã]o pesada/i.test(i.nome || '')) ? { 'Balístico': 2, Corte: 2, Impacto: 2, 'Perfuração': 2 } : {},
-      limPe: ov.peT != null ? ov.peT : Math.max(1, Math.round((f.nex || 5) / 5)) + (f.origem === 'Universitário' ? 1 : 0),
-      dt: ov.dtRit != null ? ov.dtRit : 10 + Math.max(1, Math.round((f.nex || 5) / 5)) + (f.origem === 'Universitário' ? 1 : 0) + attrs.pre,
-      rituais: (f.rituais || []).map((x) => ({ nome: x.nome, circ: x.circ, el: x.el, txt: x.txt })), ataques: (f.ataques || []).map((x) => ({ nome: x.nome, per: x.per, dano: x.dano })),
+      nome: (ch && ch.nome) || '', attrs, graus, outros, atrPer: Object.fromEntries(pers.filter((p) => p.attrLivro && p.attr !== p.attrLivro).map((p) => [p.n, p.attr.toLowerCase()])), nomePer: Object.fromEntries(pers.filter((p) => p.nome !== p.n).map((p) => [p.n, p.nome])), foraPer: pers.filter((p) => p.fora).map((p) => p.n), maisPer: pers.filter((p) => p.minha).map((p) => [p.n, p.attr.toLowerCase()]), pe: st.pe || 0, peMax: st.peMax || 0, pv: st.pv || 0, pvMax: st.pvMax || 0,
+      defesa: 10 + attrs.agi + ((f.defesa && f.defesa.equip) || 0) + ((f.defesa && f.defesa.outros) || 0) + (ori === 'Policial' || ori === 'Ginasta' ? 2 : 0), armas: armasDeCombate(f, attrs), desl: parseFloat(String(ov.desl != null ? ov.desl : ori === 'Ginasta' ? 12 : 9).replace(',', '.')) || 9,
+      classe: f.classe || '', nex: +f.nex || 5, rd: (f.inventario || []).some((i) => i && /^prote[cç][aã]o pesada/i.test(i.base || i.nome || '')) ? { 'Balístico': 2, Corte: 2, Impacto: 2, 'Perfuração': 2 } : {},
+      limPe: ov.peT != null ? ov.peT : Math.max(1, Math.round((f.nex || 5) / 5)) + (ori === 'Universitário' ? 1 : 0),
+      dt: ov.dtRit != null ? ov.dtRit : 10 + Math.max(1, Math.round((f.nex || 5) / 5)) + (ori === 'Universitário' ? 1 : 0) + attrs.pre,
+      rituais: (f.rituais || []).map((x) => ({ nome: x.nome, circ: x.circ, el: x.el, txt: x.txt, base: x.base })), ataques: (f.ataques || []).map((x) => ({ nome: x.nome, per: x.per, dano: x.dano })),
       comps: [...new Set((f.inventario || []).filter(ehComponente).map(elDoComponente).filter(Boolean))],
     };
     return Object.assign(d, { versao: this.hash(JSON.stringify(d)), foto: (ch && ch.foto) || '', recorte: (ch && ch.recorte) || '', tokens: (ch && ch.tokens) || null });
@@ -3311,7 +3337,7 @@ class Component extends DCLogic {
   }
   charSnap(ch) {
     const f = ch.ficha;
-    const sub = f ? ['NEX ' + f.nex + '%', f.classe && OP.classes[f.classe] ? OP.classes[f.classe].label : '', f.origem || ''].filter(Boolean).join(' · ') : 'sem ficha ainda';
+    const sub = f ? ['NEX ' + f.nex + '%', f.classe && OP.classes[f.classe] ? OP.classes[f.classe].label : '', (origemDe(f) || {}).nome || ''].filter(Boolean).join(' · ') : 'sem ficha ainda';
     return { charId: ch.id, nome: ch.nome, foto: ch.foto || '', sub: sub };
   }
   joinCamp(e) {
@@ -3592,27 +3618,26 @@ class Component extends DCLogic {
     this.rollDice(label, parseInt(m[1] || '1', 10), parseInt(m[2], 10), m[3] ? parseInt(m[3], 10) : 0, 'sum');
   }
   sheetVals(ch, f, id) {
-    const s = this.state, A = f.attrs, K = OP.classes[f.classe], C = CLASSES.find((c) => c.key === f.classe), O = ORIGENS.find((o) => o.nome === f.origem);
+    const s = this.state, A = f.attrs, K = OP.classes[f.classe], C = CLASSES.find((c) => c.key === f.classe), O = origemDe(f), ED = window.QSMP_EDITOR, FX = { OP, ORIGENS, CLASSES, ITENS, RITUAIS, HABCAT, RIT_EL, ELS_COMP, AUTO_ORIGEM, AUTO_HAB, ATRS_PER, origemDe, habsDaClasse, periciasDe, grauDe, outrosDe };
     const lvl = Math.max(0, OP.nexs.indexOf(f.nex)), set = (patch) => this.setFicha(id, patch);
-    const ori = f.origem;
+    const ori = origemAuto(f);
     const pvMax = (K ? K.pv[0] + A.vig + lvl * (K.pv[1] + A.vig) : 0) + (ori === 'Desgarrado' ? lvl + 1 : 0);
     let sanMax = (K ? K.san[0] + lvl * K.san[1] : 0) + (ori === 'Vítima' ? lvl + 1 : 0); if (ori === 'Cultista Arrependido') sanMax = Math.floor(sanMax / 2);
     const peMax = (K ? K.pe[0] + A.pre + lvl * (K.pe[1] + A.pre) : 0) + (ori === 'Universitário' ? 1 + OP.nexs.slice(0, lvl + 1).filter((n) => (n / 5) % 2 === 1 && n > 5).length : 0);
     const at = f.atual || {}, ov0 = f.over || {}, cur = { pv: at.pv != null ? at.pv : (ov0.pv != null ? ov0.pv : pvMax), san: at.san != null ? at.san : (ov0.san != null ? ov0.san : sanMax), pe: at.pe != null ? at.pe : (ov0.pe != null ? ov0.pe : peMax) };
     const ov = f.over || {}; const max = { pv: ov.pv != null ? ov.pv : pvMax, san: ov.san != null ? ov.san : sanMax, pe: ov.pe != null ? ov.pe : peMax };
     const bump = (k, d) => { const v = Math.max(0, Math.min(max[k], cur[k] + d)); const c2 = this.charDe(id); set({ atual: Object.assign({}, (c2 && c2.ficha && c2.ficha.atual) || {}, { [k]: v }) }); };
-    const oriSk = OP.origens[ori] || [];
-    const grade = (n) => Math.max(oriSk.indexOf(n) >= 0 ? 1 : 0, f.pericias[n] || 0);
-    const maxG = f.nex >= 70 ? 3 : f.nex >= 35 ? 2 : 1;
+    const oriSk = O ? O.per : [];
+    const grade = (n) => grauDe(f, n);
     const eq = (f.defesa && f.defesa.equip) || 0, ou = (f.defesa && f.defesa.outros) || 0;
     const def = 10 + A.agi + eq + ou + (ori === 'Policial' ? 2 : 0) + (ori === 'Ginasta' ? 2 : 0);
     const outros = f.outrosPer || {};
-    const per = (n) => grade(n) * 5 + (parseInt(outros[n], 10) || 0);
+    const per = (n) => grade(n) * 5 + outrosDe(f, n);
     const setOver = (k, v) => { const c2 = this.charDe(id); set({ over: Object.assign({}, (c2 && c2.ficha && c2.ficha.over) || {}, { [k]: v }) }); };
     const ab = { agi: 'AGI', for: 'FOR', int: 'INT', pre: 'PRE', vig: 'VIG' }, lab = { agi: 'Agilidade', for: 'Força', int: 'Intelecto', pre: 'Presença', vig: 'Vigor' };
     const attrRoll = (key, label, bonus) => { const v = A[key]; this.rollDice(label, v > 0 ? v : 2, 20, bonus || 0, v > 0 ? 'hi' : 'lo'); };
     const ang = { agi: -90, int: -18, vig: 54, pre: 126, for: 198 };
-    const ONLY = ['Adestramento', 'Artes', 'Ciências', 'Crime', 'Ocultismo', 'Pilotagem', 'Profissão', 'Religião', 'Tática', 'Tecnologia'], LOAD = ['Acrobacia', 'Crime', 'Furtividade'];
+    const pers = periciasDe(f), rolaPer = (p, extra) => attrRoll(p.attr.toLowerCase(), p.nome + (extra ? ', ' + extra : ''), per(p.n));
     const tab = (s.shTab && s.shTab !== 'combate') ? s.shTab : 'hab';
     const lst = (k) => (f[k] || []);
     const save = (k, v) => set({ [k]: v });
@@ -3623,15 +3648,15 @@ class Component extends DCLogic {
     const icList = icQ ? [].concat(...ITENS.map((t) => t.items)).filter((it) => it.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().indexOf(icQ) >= 0) : icTab.items;
     const nxPE = Math.max(1, Math.round(f.nex / 5)) + (ori === 'Universitário' ? 1 : 0);
     const habs = [];
-    if (O) habs.push({ src: 'ORIGEM', nome: O.poder, txt: O.poderTxt });
-    if (C) C.habs.forEach((h) => habs.push({ src: C.nome.toUpperCase(), nome: h[0], txt: h[1] }));
+    if (O && (O.poder || O.poderTxt)) habs.push({ src: 'ORIGEM', nome: O.poder || 'Habilidade de origem', txt: O.poderTxt, de: 'origem' });
+    if (C) habsDaClasse(f).forEach((h, i) => habs.push({ src: C.nome.toUpperCase(), nome: h.nome, txt: h.txt, de: 'classe', idx: i, hab: h }));
     const extra = f.habilidades || [];
-    extra.forEach((h, i) => habs.push({ src: h.src || 'PRÓPRIA', nome: h.nome, txt: h.txt, idx: i }));
+    extra.forEach((h, i) => habs.push({ src: h.src || 'PRÓPRIA', nome: h.nome, txt: h.txt, de: 'lista', idx: i, hab: h }));
     const catTab = s.catTab || (f.classe === 'especialista' ? 'especialista' : f.classe === 'ocultista' ? 'ocultista' : 'combatente');
     const cT = HABCAT.find((c) => c.key === catTab) || HABCAT[0];
     const subs = cT.subs === 'ORIGENS' ? [{ nome: 'Poderes de Origem', items: ORIGENS.map((o) => ({ nome: o.poder, nex: o.nome, txt: o.poderTxt })) }] : cT.subs;
     const cSub = subs.find((x) => x.nome === s.catSub) || subs[0];
-    const has = (nome) => extra.some((h) => h.nome === nome);
+    const has = (nome) => extra.some((h) => (h.base || h.nome) === nome);
     const nrm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), catQ = nrm((s.catQ || '').trim());
     const subsOf = (t) => t.subs === 'ORIGENS' ? [{ nome: 'Poderes de Origem', items: ORIGENS.map((o) => ({ nome: o.poder, nex: o.nome, txt: o.poderTxt })) }] : t.subs;
     const catList = catQ ? [].concat(...HABCAT.map((t) => [].concat(...subsOf(t).map((sb) => sb.items.filter((it) => nrm(it.nome).indexOf(catQ) >= 0).map((it) => ({ it: it, sub: sb, t: t })))))) : (cSub ? cSub.items.map((it) => ({ it: it, sub: cSub, t: cT })) : []);
@@ -3644,24 +3669,24 @@ class Component extends DCLogic {
     const fd = f.desc || {};
     return {
       shFoto: ch.foto || '', shFotoOn: !!ch.foto, shFotoOff: !ch.foto,
-      shLinha: [ori, C ? C.nome : ''].filter(Boolean).join(' · '), shJogador: 'jogador: ' + ((fd.jogador != null ? fd.jogador : id === 'remoto' ? ((s.fichaRemota || {}).jogador || '') : s.name) || '—'),
+      shOrigem: O ? O.nome : 'escolher origem', shClasse: C ? C.nome : 'escolher classe', editaOrigem: () => ED.origem(this, id, FX), editaPersonagem: () => ED.personagem(this, id, FX), shJogador: 'jogador: ' + ((fd.jogador != null ? fd.jogador : id === 'remoto' ? ((s.fichaRemota || {}).jogador || '') : s.name) || '—'),
       shAttrs: ['agi', 'int', 'vig', 'pre', 'for'].map((k) => { const a = ang[k] * Math.PI / 180; return { val: A[k], ab: ab[k], label: lab[k], roll: () => attrRoll(k, lab[k]), focus: (e) => { try { e.target.select(); } catch (x) {} }, set: (e) => { const d = String(e.target.value || '').replace(/\D/g, ''); if (d === '') return; const c2 = this.charDe(id); const A2 = (c2 && c2.ficha && c2.ficha.attrs) || A; set({ attrs: Object.assign({}, A2, { [k]: Math.min(9, parseInt(d.slice(-1), 10)) }) }); }, pos: 'left:' + (130 + 86 * Math.cos(a)).toFixed(1) + 'px;top:' + (122 + 86 * Math.sin(a)).toFixed(1) + 'px' }; }),
       shNex: f.nex + '%', nexListOpen: !!s.nexListOpen, toggleNexList: () => this.setState({ nexListOpen: !this.state.nexListOpen }),
       nexList: OP.nexs.map((n) => ({ v: n + '%', on: n === f.nex, pick: () => { set({ nex: n }); this.setState({ nexListOpen: false }); }, style: 'display:block;width:100%;min-height:30px;border:0;background:' + (n === f.nex ? '#222' : 'transparent') + ';color:' + (n === f.nex ? '#FFFFFF' : '#9A9A9A') + ';font:inherit;font-size:13px;cursor:pointer' })),
       shPeT: String(ov.peT != null ? ov.peT : nxPE), setPeT: (e) => { const v = parseInt(e.target.value, 10); setOver('peT', isNaN(v) ? null : v); },
       shDesl: ov.desl != null ? ov.desl : (ori === 'Ginasta' ? '12m' : '9m'), setDesl: (e) => setOver('desl', e.target.value),
-      shBars: [['pv', 'VIDA', '#EDEDED'], ['san', 'SANIDADE', '#BDBDBD'], ['pe', 'ESFORÇO', '#8A8A8A']].map((b) => ({ label: b[1], cur: Math.min(cur[b[0]], max[b[0]]), max: String(max[b[0]]), setMax: (e) => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) setOver(b[0], Math.max(0, v)); },
+      shBars: [['pv', 'VIDA', '#EDEDED'], ['san', 'SANIDADE', '#BDBDBD'], ['pe', 'ESFORÇO', '#8A8A8A']].map((b) => ({ label: b[1], cur: Math.min(cur[b[0]], max[b[0]]), max: String(max[b[0]]), setMax: (e) => { const v = parseInt(e.target.value, 10); setOver(b[0], isNaN(v) ? null : Math.max(0, v)); },
         fill: 'height:100%;border-radius:2px;background:' + b[2] + ';transition:width .5s cubic-bezier(.2,.7,.2,1);width:' + (max[b[0]] ? Math.round(cur[b[0]] / max[b[0]] * 100) : 0) + '%',
         m5: () => bump(b[0], -5), m1: () => bump(b[0], -1), p1: () => bump(b[0], 1), p5: () => bump(b[0], 5) })),
       shDef: def, shEquip: String(eq), shOutros: String(ou),
       setEquip: (e) => set({ defesa: Object.assign({}, f.defesa || {}, { equip: parseInt(e.target.value, 10) || 0 }) }),
       setOutros: (e) => set({ defesa: Object.assign({}, f.defesa || {}, { outros: parseInt(e.target.value, 10) || 0 }) }),
-      shEsq: def + per('Reflexos'), shBloq: per('Fortitude'), shProf: C ? C.prof : '—',
-      shPer: OP.pericias.map((p) => { const n = p[0], g = grade(n), k = p[1].toLowerCase(), b = per(n), oth = outros[n] || '';
-        return { nome: n, attr: p[1], mark: (LOAD.indexOf(n) >= 0 ? '+' : '') + (ONLY.indexOf(n) >= 0 ? '*' : ''), bonus: b ? (b > 0 ? '+' + b : String(b)) : '0', grau: ['destreinado', 'treinado', 'veterano', 'expert'][g],
+      shEsq: def + per('Reflexos'), shBloq: per('Fortitude'), shProf: eTxt(f.prof) || (C ? C.prof : '—'), novaPer: () => ED.novaPericia(this, id, FX), persFora: periciasDe(f, true).filter((p) => p.fora).length, verFora: () => ED.foraDaFicha(this, id, FX),
+      shPer: pers.map((p) => { const n = p.n, g = grade(n), b = per(n), oth = outros[n] || '';
+        return { key: n, nome: p.nome, attr: p.attr, mark: (p.carga ? '+' : '') + (p.treinada ? '*' : ''), ver: () => ED.pericia(this, id, FX, n, rolaPer), bonus: b ? (b > 0 ? '+' + b : String(b)) : '0', grau: ['destreinado', 'treinado', 'veterano', 'expert'][g],
           treino: g ? '+' + g * 5 : '—', outros: String(oth),
           style: 'color:' + (g || oth ? '#EDEDED' : '#7A7A7A'),
-          roll: () => attrRoll(k, n, b),
+          roll: () => rolaPer(p),
           setOutros: (e) => { const c2 = this.charDe(id); const o2 = Object.assign({}, (c2 && c2.ficha && c2.ficha.outrosPer) || {}); const v = parseInt(e.target.value, 10); if (isNaN(v)) delete o2[n]; else o2[n] = v; set({ outrosPer: o2 }); },
           cycle: () => { const o = oriSk.indexOf(n) >= 0; const nx = g + 1 > 3 ? (o ? 1 : 0) : g + 1; set({ pericias: Object.assign({}, f.pericias, { [n]: nx }) }); } }; }),
       shTabs: [['hab', 'HABILIDADES'], ['rit', 'RITUAIS'], ['inv', 'INVENTÁRIO'], ['desc', 'DESCRIÇÃO']].map((t) => ({ label: t[1], on: tab === t[0], pick: () => this.setState({ shTab: t[0] }),
@@ -3680,10 +3705,11 @@ class Component extends DCLogic {
         del: () => save('ataques', lst('ataques').filter((_, j) => j !== i)) }; }),
       rollLog: (s.rollLog || []).map((r) => ({ label: r.label, detail: r.detail, total: r.total })),
       rollShow: !!s.rollShow && !!s.roll, rollLabel: s.roll ? String(s.roll.label).toUpperCase() : '', rollDetail: s.roll ? s.roll.detail : '', rollTotal: s.roll ? s.roll.total : '',
-      habs: habs.map((h, i) => { const key = h.src + '·' + h.nome + '·' + i, op = s.habOpen === key; return { srcStyle: elPill(h.src, 'font-size:9px;letter-spacing:.16em;color:#5E5E5E'), nome: h.nome, src: h.src, txt: h.txt, open: op, canDel: h.idx != null,
+      habs: habs.map((h, i) => { const key = h.src + '·' + h.nome + '·' + i, op = s.habOpen === key; return { srcStyle: elPill(h.src, 'font-size:9px;letter-spacing:.16em;color:#5E5E5E'), nome: h.nome, src: h.src, txt: h.txt, open: op,
         chev: 'flex:none;color:#6E6E6E;transition:transform .3s ease;transform:rotate(' + (op ? 180 : 0) + 'deg)',
         toggle: () => this.setState({ habOpen: this.state.habOpen === key ? null : key }),
-        del: () => { set({ habilidades: extra.filter((_, j) => j !== h.idx) }); this.setState({ habOpen: null }); } }; }),
+        edita: () => ED.habilidade(this, id, FX, h),
+        del: () => { ED.tiraHabilidade(this, id, FX, h); this.setState({ habOpen: null }); } }; }),
       openCat: () => this.setState({ catOpen: true, catOpenItem: null }), closeCat: () => this.setState({ catOpen: false }), catOpen: !!s.catOpen,
       catTabs: HABCAT.map((c) => ({ nome: c.nome, on: c.key === catTab, pick: () => this.setState({ catTab: c.key, catSub: null, catOpenItem: null }),
         style: 'padding:0 0 12px;margin-bottom:-1px;border:0;border-bottom:1px solid ' + (c.key === catTab ? '#EDEDED' : 'transparent') + ';background:transparent;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer;color:' + (c.key === catTab ? '#EDEDED' : '#6E6E6E') })),
@@ -3710,17 +3736,18 @@ class Component extends DCLogic {
       ritEl: RIT_EL[s.ritElI || 0][1], cycleRitEl: () => this.setState({ ritElI: ((this.state.ritElI || 0) + 1) % RIT_EL.length }),
       ritCirc: s.ritCirc || 1, cycleRitCirc: () => this.setState({ ritCirc: ((this.state.ritCirc || 1) % 4) + 1 }),
       addRit: (e) => { e.preventDefault(); const n = (this.state.ritNome || '').trim(); if (!n) return; save('rituais', lst('rituais').concat([{ nome: n, circ: this.state.ritCirc || 1, el: RIT_EL[this.state.ritElI || 0][0], txt: (this.state.ritTxt || '').trim() }])); this.setState({ ritNome: '', ritTxt: '', ritForm: false }); },
-      rits: lst('rituais').map((r, i) => { const key = 'rit·' + r.nome + '·' + i, op = s.ritOpen === key; return { img: RIT_IMG[r.nome] || '', imgErro: this.esconderImg, hasImg: !!RIT_IMG[r.nome], nome: r.nome, circ: r.circ, el: r.el || '', elStyle: elPill(r.el, 'font-size:9px;letter-spacing:.16em;color:#6E6E6E'), txt: r.txt || 'sem descrição', open: op,
+      rits: lst('rituais').map((r, i) => { const key = 'rit·' + r.nome + '·' + i, op = s.ritOpen === key; const im = RIT_IMG[r.base || r.nome]; return { img: im || '', imgErro: this.esconderImg, hasImg: !!im, nome: r.nome, circ: r.circ, el: r.el || '', elStyle: elPill(r.el, 'font-size:9px;letter-spacing:.16em;color:#6E6E6E'), txt: r.txt || 'sem descrição', open: op,
         chev: 'flex:none;color:#6E6E6E;transition:transform .3s ease;transform:rotate(' + (op ? 180 : 0) + 'deg)',
         toggle: () => this.setState({ ritOpen: this.state.ritOpen === key ? null : key }),
-        del: () => { save('rituais', lst('rituais').filter((_, j) => j !== i)); this.setState({ ritOpen: null }); } }; }),
+        edita: () => ED.ritual(this, id, FX, i),
+        del: () => { ED.tiraDaLista(this, id, 'rituais', i); this.setState({ ritOpen: null }); } }; }),
       ritCatOpen: !!s.ritCatOpen, openRitCat: () => this.setState({ ritCatOpen: true, rcOpen: null }), closeRitCat: () => this.setState({ ritCatOpen: false }),
       rcEls: RC_TABS.map((x) => ({ nome: x[1], n: RITUAIS.filter((r) => x[0] === 'TODOS' || r.el === x[0]).length, on: x[0] === rcEl, pick: () => this.setState({ rcEl: x[0], rcC: null, rcOpen: null }),
         style: 'padding:0 0 12px;margin-bottom:-1px;border:0;border-bottom:1px solid ' + (x[0] === rcEl ? '#EDEDED' : 'transparent') + ';background:transparent;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer;color:' + (x[0] === rcEl ? '#EDEDED' : '#6E6E6E') })),
       rcQ: s.rcQ || '', setRcQ: (e) => this.setState({ rcQ: e.target.value, rcOpen: null }), rcHasQ: !!rcQ, clearRcQ: () => this.setState({ rcQ: '' }), rcEmpty: !rcList.length,
       rcCircs: [0].concat(rcCs).map((c) => ({ c: c ? c + 'º' : '', lab: c ? 'círculo' : 'todos', n: RITUAIS.filter((r) => inEl(r) && (!c || r.c === c)).length, pick: () => this.setState({ rcC: c, rcOpen: null }),
         style: 'height:30px;padding:0 14px;border-radius:15px;font:inherit;font-size:12px;cursor:pointer;transition:all .2s ease;display:inline-flex;align-items:center;border:1px solid ' + (c === rcC ? '#EDEDED' : '#2E2E2E') + ';background:' + (c === rcC ? '#EDEDED' : 'transparent') + ';color:' + (c === rcC ? '#0A0A0A' : '#9A9A9A') })),
-      rcItems: rcList.map((r, i) => { const key = r.nome, op = s.rcOpen === key, got = lst('rituais').some((q) => q.nome === r.nome);
+      rcItems: rcList.map((r, i) => { const key = r.nome, op = s.rcOpen === key, got = lst('rituais').some((q) => (q.base || q.nome) === r.nome);
         return { img: RIT_IMG[r.nome] || '', imgErro: this.esconderImg, hasImg: !!RIT_IMG[r.nome], nome: r.nome, tag: r.el + ' · ' + r.c + 'º CÍRCULO', tagStyle: elPill(r.el, ''), txt: r.txt, open: op,
           anim: 'animation:fadeUp .35s ease ' + (Math.min(i, 12) * 0.03).toFixed(3) + 's both',
           chev: 'flex:none;color:#6E6E6E;transition:transform .3s ease;transform:rotate(' + (op ? 180 : 0) + 'deg)',
@@ -3738,24 +3765,20 @@ class Component extends DCLogic {
       cargaUsed: cargaUsed, cargaMax: String(cargaMax), cargaColor: cargaUsed > cargaMax ? '#F0565B' : '#EDEDED',
       setCargaMax: (e) => { const v = parseInt(e.target.value, 10); setOver('carga', isNaN(v) ? null : v); },
       cargaFill: 'height:100%;background:' + (cargaUsed > cargaMax ? '#F0565B' : '#EDEDED') + ';transition:width .5s ease;width:' + (cargaMax > 0 ? Math.min(100, Math.round(Math.max(0, cargaUsed) / cargaMax * 100)) : 100) + '%',
-      itemForm: !!s.itemForm, toggleItemForm: () => this.setState({ itemForm: !this.state.itemForm }),
-      itemNome: s.itemNome || '', setItemNome: (e) => this.setState({ itemNome: e.target.value }),
-      itemEsp: s.itemEsp || '', setItemEsp: (e) => this.setState({ itemEsp: e.target.value }),
-      itemTxt: s.itemTxt || '', setItemTxt: (e) => this.setState({ itemTxt: e.target.value }),
-      itemCat: CATS[s.itemCatI || 0], cycleItemCat: () => this.setState({ itemCatI: ((this.state.itemCatI || 0) + 1) % CATS.length }),
-      addItem: (e) => { e.preventDefault(); const n = (this.state.itemNome || '').trim(); if (!n) return; const v = parseInt(this.state.itemEsp, 10); save('inventario', lst('inventario').concat([{ nome: n, esp: isNaN(v) ? 1 : v, cat: CATS[this.state.itemCatI || 0], txt: (this.state.itemTxt || '').trim() }])); this.setState({ itemNome: '', itemEsp: '', itemTxt: '', itemForm: false }); },
+      novoItem: () => ED.item(this, id, FX, null),
       noItems: !invInv.length,
       items: invInv.map((it, i) => { const key = 'inv·' + it.nome + '·' + i, op = s.invOpen === key; return { nome: it.nome, el: it.el || '', elStyle: it.el ? elPill(it.el, '') : 'display:none',
         meta: ['cat ' + it.cat, it.esp + (Math.abs(it.esp) === 1 ? ' espaço' : ' espaços')].join(' · '), stats: (it.stats || []).map((x) => x[0] + ': ' + x[1]).join('   ·   '), txt: it.txt || 'sem descrição', open: op,
         comp: ehComponente(it), els: ELS_COMP.map((e) => { const on = elDoComponente(it) === e.toUpperCase(); return { nome: e, press: on ? 'true' : 'false', cls: 'tr-chip' + (on ? ' on' : ''), poe: () => { save('inventario', lst('inventario').map((x, j) => j !== i ? x : Object.assign({}, x, { nome: 'Componentes Ritualísticos de ' + e, el: e.toUpperCase() }))); this.setState({ invOpen: 'inv·Componentes Ritualísticos de ' + e + '·' + i }); } }; }),
         chev: 'flex:none;color:#6E6E6E;transition:transform .3s ease;transform:rotate(' + (op ? 180 : 0) + 'deg)',
         toggle: () => this.setState({ invOpen: this.state.invOpen === key ? null : key }),
-        del: () => { save('inventario', lst('inventario').filter((_, j) => j !== i)); this.setState({ invOpen: null }); } }; }),
+        edita: () => ED.item(this, id, FX, i),
+        del: () => { ED.tiraDaLista(this, id, 'inventario', i); this.setState({ invOpen: null }); } }; }),
       itemCatOpen: !!s.itemCatOpen, openItemCat: () => this.setState({ itemCatOpen: true, icOpen: null }), closeItemCat: () => this.setState({ itemCatOpen: false }),
       icTabs: ITENS.map((t) => ({ nome: t.nome, n: t.items.length, on: t.key === icTab.key, pick: () => this.setState({ icTab: t.key, icOpen: null }),
         style: 'padding:0 0 12px;margin-bottom:-1px;border:0;border-bottom:1px solid ' + (t.key === icTab.key && !icQ ? '#EDEDED' : 'transparent') + ';background:transparent;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer;color:' + (t.key === icTab.key ? '#EDEDED' : '#6E6E6E') })),
       icQ: s.icQ || '', setIcQ: (e) => this.setState({ icQ: e.target.value, icOpen: null }), icHasQ: !!icQ, clearIcQ: () => this.setState({ icQ: '' }), icEmpty: !icList.length,
-      icItems: icList.map((it, i) => { const key = it.nome, op = s.icOpen === key, got = invInv.filter((x) => x.nome === it.nome).length;
+      icItems: icList.map((it, i) => { const key = it.nome, op = s.icOpen === key, got = invInv.filter((x) => (x.base || x.nome) === it.nome).length;
         return { nome: it.nome, sub: it.sub || '', el: it.el || '', elStyle: it.el ? elPill(it.el, '') : 'display:none', meta: 'cat ' + it.cat + ' · ' + it.esp + ' esp', stats: (it.stats || []).map((x) => x[0] + ': ' + x[1]).join('   ·   '), txt: it.txt, open: op,
           anim: 'animation:fadeUp .35s ease ' + (Math.min(i, 14) * 0.025).toFixed(3) + 's both',
           chev: 'flex:none;color:#6E6E6E;transition:transform .3s ease;transform:rotate(' + (op ? 180 : 0) + 'deg)',
@@ -3800,7 +3823,7 @@ class Component extends DCLogic {
       tfErr: !!s.tfErr,
       wizFinalizar: () => { if (!String(ch.nome || '').trim()) { this.setState({ tfErr: true }); return; } this.goStep(id, 'ficha', 'd', { trName: ch.nome }); },
       ...(etapa === 'ficha' ? this.sheetVals(ch, f, id) : {}),
-      fichaResumo: [f.origem, OP.classes[f.classe] ? OP.classes[f.classe].label : ''].filter(Boolean).join(' · ') + ' · NEX ' + f.nex + '%',
+      fichaResumo: [(origemDe(f) || {}).nome, OP.classes[f.classe] ? OP.classes[f.classe].label : ''].filter(Boolean).join(' · ') + ' · NEX ' + f.nex + '%',
       wizBackClasse: () => { this.setFicha(id, { etapa: 'classe' }); this.setState({ clsPick: null, clsQuick: true }); },
       clsQuick: s.clsQuick && !cd ? 'quick' : '',
       clsGrid: !cd, clsDetail: !!cd, clsHasChoice: !!f.classe && !!OP.classes[f.classe],
@@ -3829,7 +3852,7 @@ class Component extends DCLogic {
         open: () => this.setState({ origPick: o.nome }) })),
       odNome: od ? od.nome : '', odIcon: od ? od.icon : '', odDesc: od ? od.desc : '', odPer: od ? od.perTxt : '', odPoder: od ? od.poder : '', odPoderTxt: od ? od.poderTxt : '',
       odChosen: !!od && od.nome === f.origem, odNotChosen: !!od && od.nome !== f.origem,
-      odChoose: () => od && this.setFicha(id, { origem: od.nome }),
+      odChoose: () => od && this.setFicha(id, { origem: od.nome, origemEd: null }),
       odBack: () => this.setState({ origPick: null }),
       wizAttrs: etapa === 'atributos', wizOrigem: etapa === 'origem',
       wizBack: () => this.setFicha(id, { etapa: 'atributos' }),
@@ -3876,9 +3899,9 @@ class Component extends DCLogic {
     const P = OP.attrs.map((a) => pt(a[2]));
     const star = [0,2,4,1,3,0].map((k, i) => (i ? 'L' : 'M') + P[k][0].toFixed(1) + ' ' + P[k][1].toFixed(1)).join(' ');
     const lvl = Math.max(0, OP.nexs.indexOf(f.nex)), K = OP.classes[f.classe];
-    const oriSk = OP.origens[f.origem] || [];
+    const O = origemDe(f), oriSk = O ? O.per : [];
     const maxG = f.nex >= 70 ? 3 : f.nex >= 35 ? 2 : 1;
-    const grade = (n) => Math.max(oriSk.indexOf(n) >= 0 ? 1 : 0, f.pericias[n] || 0);
+    const grade = (n) => grauDe(f, n);
     const trained = OP.pericias.filter((p) => grade(p[0]) > 0).length;
     const allowed = K ? (oriSk.length + K.per + A.int) : 0;
     const dim = 'opacity:.25;pointer-events:none';
@@ -3887,10 +3910,10 @@ class Component extends DCLogic {
       closeFicha: () => { this.frAtual = null; this.setState({ fichaId: null, fichaRemota: null, origemOpen: false }); },
       fRemota: !!remota, fVoltar: remota ? 'voltar' : 'cartas', fRemotaTxt: remota ? 'ficha de ' + (remota.jogador || 'jogador') + ' · ' + (this.rede && this.rede.jogadorOnline(remota.codigo, remota.email) ? 'mudanças vão na hora' : 'offline: as mudanças chegam quando abrir o site') : '',
       fNome: ch.nome, fFoto: ch.foto || '', fHasFoto: !!ch.foto, fNoFoto: !ch.foto,
-      fOrigem: f.origem || 'escolher', fOrigemColor: f.origem ? '#141414' : '#8C887E',
+      fOrigem: O ? O.nome : 'escolher', fOrigemColor: O ? '#141414' : '#8C887E',
       origemOpen: s.origemOpen,
       toggleOrigem: () => this.setState({ origemOpen: !this.state.origemOpen }),
-      origens: Object.keys(OP.origens).map((o) => ({ nome: o, on: o === f.origem, pick: () => { set({ origem: o }); this.setState({ origemOpen: false }); },
+      origens: Object.keys(OP.origens).map((o) => ({ nome: o, on: o === f.origem, pick: () => { set({ origem: o, origemEd: null }); this.setState({ origemOpen: false }); },
         style: 'min-height:32px;padding:0 6px;border:0;border-radius:6px;background:' + (o === f.origem ? 'rgba(20,20,20,.08)' : 'transparent') + ';text-align:left;cursor:pointer;' + CAV + 'font-size:20px;font-weight:600;color:' + (o === f.origem ? '#141414' : '#5C5A55') })),
       classes: Object.keys(OP.classes).map((k) => ({ label: OP.classes[k].label, on: f.classe === k, pick: () => set({ classe: k }),
         style: 'position:relative;min-height:36px;padding:0 8px;border:0;background:transparent;cursor:pointer;' + CAV + 'font-size:24px;font-weight:600;color:' + (f.classe === k ? '#141414' : '#8C887E') })),
