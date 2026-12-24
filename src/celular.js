@@ -4,6 +4,7 @@
 import { Rede } from './rede.js';
 import { Voz } from './voz.js';
 
+import { criarRedes, NOMES } from './redes.js';
 const BANCO = 'qsmp-celular', VERSAO = 1, GRUPO = 'grupo|todos', LIMITE = 25e6;
 const eu = () => (Rede.eu ? Rede.eu() : '');
 const pede = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -14,29 +15,43 @@ const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(
 const FOTO = /^data:image\/[\w.+-]+;base64,[A-Za-z0-9+/=]+$/, ID = /^[a-z0-9]{4,40}$/, UP = /^up:[a-z0-9]{4,40}$/, SONS = ['sussurro-1', 'respiracao', 'coracao', 'chiado-1', 'chuva'];
 const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : ''), num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
 
+const emoji = (v) => typeof v === 'string' && v.length > 0 && v.length <= 16 && /\p{Extended_Pictographic}/u.test(v) && !/[<>&"']/.test(v);
 // ---------- o que chega pela internet só entra se tiver cara de mensagem ----------
 function limpaMsg(m) {
   if (!m || !ID.test(m.id) || typeof m.de !== 'string' || !['txt', 'img', 'audio', 'local', 'lig', 'sis'].includes(m.tipo)) return null;
   const o = { id: m.id, de: str(m.de, 120), tipo: m.tipo, txt: str(m.txt, 1500), em: num(m.em, Date.now()), vis: {} };
   for (const [k, v] of Object.entries(m.vis || {}).slice(0, 20)) o.vis[k] = num(v, 1);
   if (UP.test(m.midia)) o.midia = m.midia; if (SONS.includes(m.som)) o.som = m.som; if (m.seg) o.seg = Math.max(1, Math.min(600, Math.round(num(m.seg, 9))));
+  if (ID.test(m.resp)) o.resp = m.resp; if (ID.test(m.post) && NOMES[m.rede]) { o.post = m.post; o.rede = m.rede; } if (m.sobre) o.sobre = str(m.sobre, 90); if (m.apag) o.apag = 1;
+  if (m.reag && typeof m.reag === 'object') { const g = {}; for (const [k, v] of Object.entries(m.reag).slice(0, 20)) if (emoji(v)) g[k] = v; if (Object.keys(g).length) o.reag = g; }
   if (m.lugar) o.lugar = str(m.lugar, 90); if (m.some) o.some = true; if (m.pedeConf) o.pedeConf = true; if (m.conf) o.conf = num(m.conf, 1);
   if (m.sumiu && typeof m.sumiu === 'object') { o.sumiu = {}; for (const k of Object.keys(m.sumiu).slice(0, 20)) o.sumiu[k] = 1; }
   return o;
 }
-const limpaPessoa = (p) => (p && typeof p === 'object' ? { nome: str(p.nome, 40) || '?', tipo: ['npc', 'desc', 'ordem'].includes(p.tipo) ? p.tipo : 'npc', foto: UP.test(p.foto) ? p.foto : '', ...(p.era && { era: str(p.era, 40) }) } : null);
-const APARELHO = { bat: 78, sinal: 1, trinca: 0, som: 1, capa: '#1c1c1e', fundo: 'cor:noite' };
+const limpaPessoa = (p) => (p && typeof p === 'object' ? { nome: str(p.nome, 40) || '?', tipo: ['npc', 'desc', 'ordem'].includes(p.tipo) ? p.tipo : 'npc', foto: UP.test(p.foto) ? p.foto : '', ...(p.era && { era: str(p.era, 40) }), ...(p.recado && { recado: str(p.recado, 139) }) } : null);
+// tudo o que dá para mudar no aparelho, e o que vale em cada item
+const OPC = { mat: ['liso', 'fosco', 'couro', 'listras', 'xadrez', 'gasto'], tema: ['escuro', 'claro'], fonte: ['reta', 'larga', 'fina', 'serifa', 'mao', 'maquina'], icones: ['cores', 'mono', 'tinta'], forma: ['quadrado', 'redondo'], toque: ['classico', 'marimba', 'caixinha', 'pulso', 'disco', 'sinistro'], aviso: ['nota', 'gota', 'sino', 'vidro', 'radio', 'grave'], lado: ['dir', 'esq'], balao: ['verde', 'azul', 'vinho', 'roxo', 'grafite', 'ocre'] };
+const LIGA = ['som', 'vib', 'wbat', 'wfoto', 'wrec'], CORES = ['capa', 'cor', 'corRel'], FUNDOS = ['fundo', 'fundo2', 'fundoZap', 'perfil', 'fotoW'];
+const APARELHO = { bat: 78, sinal: 1, trinca: 0, som: 1, vib: 1, vol: 80, brilho: 100, letra: 100, capa: '#1c1c1e', mat: 'liso', tema: 'escuro', cor: '#0a84ff', corRel: '#ffffff', fonte: 'reta', icones: 'cores', forma: 'quadrado', toque: 'classico', aviso: 'nota', lado: 'dir', balao: 'verde', fundo: 'cor:noite', fundo2: '', fundoZap: '', perfil: '', fotoW: '', recado: 'Olá! Eu estou usando WhatsApp.', wbat: 1, wfoto: 0, wrec: 0 };
 function limpaAp(x, soDono) {
   const o = {}; if (!x || typeof x !== 'object') return o;
-  if (/^#[0-9a-f]{6}$/i.test(x.capa)) o.capa = x.capa; if (typeof x.fundo === 'string' && (UP.test(x.fundo) || /^cor:[a-z]{2,10}$/.test(x.fundo))) o.fundo = x.fundo; if ('som' in x) o.som = x.som ? 1 : 0;
+  for (const k of CORES) if (/^#[0-9a-f]{6}$/i.test(x[k])) o[k] = x[k]; for (const [k, l] of Object.entries(OPC)) if (l.includes(x[k])) o[k] = x[k]; for (const k of LIGA) if (k in x) o[k] = x[k] ? 1 : 0;
+  for (const k of FUNDOS) if (x[k] === '' && k !== 'fundo' || UP.test(x[k]) || (!['perfil', 'fotoW'].includes(k) && /^cor:[a-z]{2,10}$/.test(x[k]))) o[k] = x[k];
+  for (const [k, a, b] of [['vol', 0, 100], ['brilho', 25, 100], ['letra', 85, 135]]) if (k in x) o[k] = Math.max(a, Math.min(b, Math.round(num(x[k], APARELHO[k])))); if (typeof x.recado === 'string') o.recado = str(x.recado, 139);
   if (!soDono) { if ('bat' in x) o.bat = Math.max(0, Math.min(100, Math.round(num(x.bat, 78)))); if ('sinal' in x) o.sinal = x.sinal ? 1 : 0; if ('trinca' in x) o.trinca = x.trinca ? 1 : 0; }
   return o;
 }
+function limpaSt(x) {
+  if (!x || !ID.test(x.id) || typeof x.de !== 'string') return null; const o = { id: x.id, de: str(x.de, 120), txt: str(x.txt, 500), cor: /^#[0-9a-f]{6}$/i.test(x.cor) ? x.cor : '#0b5c4b', em: num(x.em, Date.now()), vis: {} };
+  if (UP.test(x.midia)) o.midia = x.midia; if (!o.txt && !o.midia) return null; for (const [k, v] of Object.entries(x.vis || {}).slice(0, 20)) o.vis[k] = num(v, 1); return o;
+}
+// o que o jogador está vendo no aparelho, para o mestre acompanhar
+const limpaTela = (e) => (e && typeof e === 'object' ? { ab: !!e.ab, aceso: !!e.aceso, preso: !!e.preso, app: ['zap', 'fotos', 'ajustes', 'yt', 'tt', 'ig', 'tw'].includes(e.app) ? e.app : '', aba: ['conversas', 'status', 'ligacoes'].includes(e.aba) ? e.aba : 'conversas', th: str(e.th, 200), p: str(e.p, 40) } : null);
 
 // ---------- um núcleo por campanha ----------
 async function criar(codigo, mestre) {
   const dono = eu(), chave = dono + '|' + codigo, midias = new Map(), pedidas = new Map(), ouve = new Set();
-  const S = { d: null, eu: mestre ? 'm' : dono, mestre, dig: {}, lig: null, vendo: null };
+  const S = { d: null, eu: mestre ? 'm' : dono, mestre, dig: {}, lig: null, vendo: null, pres: {}, telas: {} };
   try {
     S.d = await pede((await loja('estado')).get(chave)) || null;
     const faixa = IDBKeyRange.bound(chave + '|', chave + '|\uffff'), m = await loja('midias'), [ks, vs] = await Promise.all([pede(m.getAllKeys(faixa)), pede(m.getAll(faixa))]);
@@ -44,7 +59,7 @@ async function criar(codigo, mestre) {
   } catch (e) { console.error(e); }
   if (!S.d || S.d.v !== VERSAO) S.d = { v: VERSAO, ag: {}, p: { ordem: { nome: 'Ordem', tipo: 'ordem', foto: '' } }, th: {}, prontas: [], notif: [], hora: '', fila: [] };
 
-  S.d.apagadas = S.d.apagadas || []; S.d.como = S.d.como || {}; const rascunho = {};
+  S.d.apagadas = S.d.apagadas || []; S.d.como = S.d.como || {}; S.d.st = S.d.st || []; S.d.rasc = S.d.rasc || {}; for (const a of Object.values(S.d.ag)) for (const k in APARELHO) if (!(k in a)) a[k] = APARELHO[k]; const rascunho = S.d.rasc;
   // número criado e nunca usado não fica na lista
   if (mestre) for (const [k, p] of Object.entries(S.d.p)) if (p.tipo === 'desc' && !S.d.prontas.some((x) => x.de === k) && !Object.entries(S.d.th).some(([t, l]) => t.startsWith(k + '|') || l.some((m) => m.de === k))) delete S.d.p[k];
 
@@ -57,7 +72,7 @@ async function criar(codigo, mestre) {
   }
   gente();
   const ags = () => Object.keys(S.d.ag).filter((k) => !S.d.ag[k].fora);
-  const ehAg = (x) => !!S.d.ag[x], quem = (x) => S.d.ag[x] || S.d.p[x] || { nome: '?' };
+  const ehAg = (x) => !!S.d.ag[x], quem = (x) => { const a = S.d.ag[x]; return a ? (a.perfil && midias.has(a.perfil) ? { ...a, foto: a.perfil } : a) : S.d.p[x] || { nome: '?' }; };
   const partes = (th) => { const i = th.indexOf('|'); return [th.slice(0, i), th.slice(i + 1)]; }, agsDe = (th) => (th === GRUPO ? ags() : [partes(th)[1]]);
   const nomeTh = (th) => (th === GRUPO ? 'Equipe' : quem(partes(th)[0]).nome), primeiro = (n) => (/^[(+]/.test(n) || /^(o|a|os|as|tia|tio|dona|seu|padre|madre|irmã|irmão|frei|dr\.?|dra\.?|doutora?|delegad[oa]|agente|capitão|sargento|senhora?|sra?\.?|vov[óô]) /i.test(n) ? n : n.split(' ')[0]);
   const linha = (th) => S.d.th[th] || [], conheco = (th) => mestre || th === GRUPO || partes(th)[1] === dono;
@@ -67,12 +82,13 @@ async function criar(codigo, mestre) {
   const novas = (th, ag) => chegaram(th, ag).filter((m) => m.de !== ag && m.tipo !== 'sis' && m.tipo !== 'lig' && !m.vis[ag]).length;
   const novasMestre = (th) => linha(th).filter((m) => ehAg(m.de) && m.tipo !== 'lig' && !m.vis.m).length;
   const tipoDe = (m) => (midias.get(m) || {}).tipo || 'image', capaDe = (m) => (FOTO.test(m || '') ? m : (midias.get(m) || {}).url || ''), tem = (m) => !m || FOTO.test(m) || midias.has(m);
-  const resumo = (m) => (!m ? '' : m.tipo === 'txt' ? m.txt : m.tipo === 'img' ? (tipoDe(m.midia) === 'video' ? 'Vídeo' : 'Foto') + (m.txt ? ': ' + m.txt : '') : m.tipo === 'audio' ? 'Mensagem de voz' : m.tipo === 'local' ? 'Localização: ' + m.txt : m.txt);
+  const resumo = (m) => (!m ? '' : m.apag ? 'Mensagem apagada' : m.post ? 'Publicação do ' + NOMES[m.rede] + (m.txt ? ': ' + m.txt : '') : m.tipo === 'txt' ? m.txt : m.tipo === 'img' ? (tipoDe(m.midia) === 'video' ? 'Vídeo' : 'Foto') + (m.txt ? ': ' + m.txt : '') : m.tipo === 'audio' ? 'Mensagem de voz' : m.tipo === 'local' ? 'Localização: ' + m.txt : m.txt);
 
   // ---------- avisar as telas e guardar ----------
   let tG = 0;
   const gravar = async () => { clearTimeout(tG); tG = 0; try { await pede((await loja('estado', 'readwrite')).put(S.d, chave)); } catch (e) { console.error(e); if (window.QSMP_ESPACO) window.QSMP_ESPACO.cheio(); } };
-  const mudou = (t, x) => { const e = { t, ...x }; for (const f of [...ouve]) { try { f(e); } catch (er) { console.error(er); } } if (!['dig', 'efeito'].includes(t)) { clearTimeout(tG); tG = setTimeout(gravar, 250); } aoMudar(N, e); };
+  const guarda = () => { clearTimeout(tG); tG = setTimeout(gravar, 400); };
+  const mudou = (t, x) => { const e = { t, ...x }; for (const f of [...ouve]) { try { f(e); } catch (er) { console.error(er); } } if (!['dig', 'efeito', 'tela', 'pres'].includes(t)) { clearTimeout(tG); tG = setTimeout(gravar, 250); } aoMudar(N, e); };
   const escuta = (f) => { ouve.add(f); return () => ouve.delete(f); };
 
   // ---------- mídias ----------
@@ -83,11 +99,12 @@ async function criar(codigo, mestre) {
     if (b.size > LIMITE) throw new Error('Esse arquivo passa de 25 MB. Use um menor.');
     const n = 'up:' + novoId(); await por(n, tipo, b); return n;
   }
+  const statusDe = (ag) => S.d.st.filter((x) => x.de === ag || !x.para || x.para.includes(ag));
   // o que esta pessoa pode receber: só mídias das conversas dela
-  const midiasDe = (ag) => { const s = new Set(); const a = S.d.ag[ag]; if (a) s.add(a.fundo); for (const th of Object.keys(S.d.th)) if (agsDe(th).includes(ag)) for (const m of chegaram(th, ag)) { if (!(m.sumiu && m.sumiu[ag])) s.add(m.midia); const p = S.d.p[m.de]; if (p) s.add(p.foto); const q = S.d.p[partes(th)[0]]; if (q) s.add(q.foto); } return s; };
+  const midiasDe = (ag) => { const s = new Set(); const a = S.d.ag[ag]; if (a) for (const k of FUNDOS) if (UP.test(a[k] || '')) s.add(a[k]); for (const x of statusDe(ag)) { s.add(x.midia); const p = S.d.p[x.de]; if (p) s.add(p.foto); } redes.midias().forEach((x) => s.add(x)); for (const x of ags()) if (S.d.ag[x].perfil) s.add(S.d.ag[x].perfil); for (const th of Object.keys(S.d.th)) if (agsDe(th).includes(ag)) for (const m of chegaram(th, ag)) { if (!(m.sumiu && m.sumiu[ag])) s.add(m.midia); const p = S.d.p[m.de]; if (p) s.add(p.foto); const q = S.d.p[partes(th)[0]]; if (q) s.add(q.foto); } return s; };
   // pede o que falta a quem mandou. Se a resposta não vier, pede de novo mais tarde
   function faltam(email) {
-    const quero = new Set(); if (mestre) { for (const [th, l] of Object.entries(S.d.th)) if (agsDe(th).includes(email)) l.forEach((m) => m.de === email && quero.add(m.midia)); quero.add((S.d.ag[email] || {}).fundo); } else midiasDe(dono).forEach((m) => quero.add(m));
+    const quero = new Set(); if (mestre) { for (const [th, l] of Object.entries(S.d.th)) if (agsDe(th).includes(email)) l.forEach((m) => m.de === email && quero.add(m.midia)); for (const k of FUNDOS) quero.add((S.d.ag[email] || {})[k]); S.d.st.forEach((x) => x.de === email && quero.add(x.midia)); redes.minhas(email).forEach((x) => quero.add(x)); } else midiasDe(dono).forEach((m) => quero.add(m));
     for (const n of quero) if (UP.test(n || '') && !midias.has(n) && Date.now() - (pedidas.get(n) || 0) > 40000) { pedidas.set(n, Date.now()); envia(email, { t: 'quero', n }); }
   }
   async function manda(email, n) { const x = midias.get(n); if (!x) return; Rede.celular(codigo, mestre ? email : null, new Uint8Array(await x.b.arrayBuffer()), { n, tipo: x.tipo, mime: x.b.type }); }
@@ -101,14 +118,16 @@ async function criar(codigo, mestre) {
   const online = (ag) => Rede.jogadorOnline(codigo, ag), envia = (email, d) => Rede.celular(codigo, mestre ? email : null, d);
   const alcanca = (ag) => !!(S.d.ag[ag] && S.d.ag[ag].sinal && online(ag));
   const ligado = () => (mestre ? true : Rede.online(codigo) && !!meu().sinal), meu = () => S.d.ag[dono] || APARELHO;
-  const paraLa = (m, ag) => { const { preso, pend, ...x } = m; if (x.sumiu && x.sumiu[ag]) { x.txt = ''; delete x.midia; delete x.lugar; } return x; };
+  const paraLa = (m, ag) => { const { preso, pend, ...x } = m; if (x.sumiu && x.sumiu[ag]) { x.txt = ''; delete x.midia; delete x.lugar; } if (x.apag) { x.txt = ''; delete x.midia; delete x.lugar; delete x.reag; x.tipo = 'txt'; } return x; };
   // (jogador) toda mudança minha entra na fila, e só sai dela quando o mestre confirma
   function propoe(op) { S.d.fila.push({ n: novoId(), op }); escoa(); }
   function escoa() { if (!mestre && ligado()) S.d.fila.forEach((x) => { if (Date.now() - (x.foi || 0) > 6000) { x.foi = Date.now(); envia(null, { t: 'op', n: x.n, op: x.op }); } }); }
+  // foto e recado de cada jogador, para os outros verem no perfil
+  const perfis = () => Object.fromEntries(ags().map((x) => [x, { perfil: S.d.ag[x].perfil, recado: S.d.ag[x].recado }]));
   // (mestre) o que é desta pessoa
   function fatia(ag) {
     const th = {}, p = {}; for (const [k, l] of Object.entries(S.d.th)) if (agsDe(k).includes(ag)) { const v = chegaram(k, ag).slice(-600); if (!v.length) continue; th[k] = v.map((m) => paraLa(m, ag)); if (k !== GRUPO) p[partes(k)[0]] = S.d.p[partes(k)[0]]; v.forEach((m) => { if (S.d.p[m.de]) p[m.de] = S.d.p[m.de]; }); }
-    const { nome, foto, fora, ...a } = S.d.ag[ag] || APARELHO; return { t: 'tudo', th, p, ap: a, hora: S.d.hora, fora: S.d.apagadas };
+    const { nome, foto, fora, ...a } = S.d.ag[ag] || APARELHO; return { t: 'tudo', th, p, ap: a, hora: S.d.hora, fora: S.d.apagadas, st: statusDe(ag).slice(-60).map(({ para, ...x }) => (x.de === ag ? x : { ...x, vis: x.vis[ag] ? { [ag]: x.vis[ag] } : {} })), perf: perfis(), ...redes.fatia(ag) };
   }
   function solta(ag) { let n = 0; for (const [th, l] of Object.entries(S.d.th)) for (const m of l) if ((m.preso || []).includes(ag)) { m.preso = m.preso.filter((x) => x !== ag); if (!m.preso.length) delete m.preso; n++; mudou('msg', { th, m, velha: true }); } return n; }
   const levaMsg = (ag, th, m) => { const q = {}; for (const k of [partes(th)[0], m.de]) if (S.d.p[k]) q[k] = S.d.p[k]; envia(ag, { t: 'msg', th, m: paraLa(m, ag), p: q }); };
@@ -116,7 +135,7 @@ async function criar(codigo, mestre) {
   // ---------- mensagens ----------
   function notifica(th, m) {
     if (m.de === dono || m.vis[dono] || m.tipo === 'sis' || m.tipo === 'lig') return; if (S.vendo === th) { ler(th, dono); return; }
-    const p = quem(m.de), n = { id: novoId(), m: m.id, em: Date.now(), th, de: m.de, tit: th === GRUPO ? primeiro(p.nome) + ' em Equipe' : p.nome, txt: m.some ? 'Mensagem que some ao ler' : p.tipo === 'ordem' && th !== GRUPO ? 'Nova ordem para você' : resumo(m) }; S.d.notif.unshift(n); S.d.notif.length = Math.min(12, S.d.notif.length); mudou('notif', { n });
+    const p = quem(m.de), n = { id: novoId(), m: m.id, em: Date.now(), th, de: m.de, tit: th === GRUPO ? primeiro(p.nome) + ' em Equipe' : p.nome, mid: m.tipo === 'img' && !m.some ? m.midia : '', txt: m.some ? 'Mensagem que some ao ler' : p.tipo === 'ordem' && th !== GRUPO ? 'Nova ordem para você' : resumo(m) }; S.d.notif.unshift(n); S.d.notif.length = Math.min(12, S.d.notif.length); mudou('notif', { n });
   }
   const limpaNotif = (f) => { const a = S.d.notif.length; S.d.notif = S.d.notif.filter((n) => !f(n)); if (a !== S.d.notif.length) mudou('notif', {}); };
   function mandar(th, de, x) {
@@ -135,6 +154,37 @@ async function criar(codigo, mestre) {
   // (mestre) tira uma mensagem que mandou errado, também do celular de quem já recebeu
   const some = (th, ids) => { const s = new Set(ids), l = linha(th), n = l.length; S.d.th[th] = l.filter((m) => !s.has(m.id)); return n !== S.d.th[th].length; };
   function apagar(th, m) { some(th, [m.id]); S.d.apagadas = [...S.d.apagadas, m.id].slice(-400); mudou('apagou', { th }); agsDe(th).filter(online).forEach((a) => envia(a, { t: 'apaga', th, id: m.id })); }
+  // reagir com um emoji; o mesmo de novo tira
+  function poeReag(m, q, e) { const g = { ...m.reag }; if (!e || g[q] === e) delete g[q]; else g[q] = e; if (Object.keys(g).length) m.reag = g; else delete m.reag; }
+  function reagir(th, m, q, e) { if (e && !emoji(e)) return; const novo = (m.reag || {})[q] === e ? '' : e; poeReag(m, q, novo); mudou('reag', { th, m, q }); if (mestre) agsDe(th).filter(alcanca).forEach((a) => envia(a, { t: 'reag', th, id: m.id, q, e: novo })); else propoe({ o: 'reag', th, id: m.id, e: novo }); }
+  // o jogador apaga para todos: some para quem lê, mas o mestre ainda enxerga o que era
+  function apagarMinha(th, m) { m.apag = 1; m.txt = ''; delete m.midia; delete m.reag; mudou('apag', { th, m }); propoe({ o: 'apag', th, id: m.id }); }
+
+  // ---------- redes sociais ----------
+  // na tela da própria rede, o aviso não precisa aparecer
+  const avisaNotif = (n) => { if (S.noApp === n.app) return; Object.assign(n, { id: novoId(), em: Date.now(), m: '' }); S.d.notif.unshift(n); S.d.notif.length = Math.min(14, S.d.notif.length); mudou('notif', { n }); };
+  const redes = criarRedes({ S, mestre, dono, mudou, propoe, envia, ags, alcanca: (a) => alcanca(a), online: (a) => online(a), novoId, quem, faltam, avisaNotif, guarda });
+  // quanto espaço o celular ocupa, por tipo
+  const uso = () => { const u = { image: [0, 0], video: [0, 0], audio: [0, 0] }; for (const x of midias.values()) if (u[x.tipo]) { u[x.tipo][0]++; u[x.tipo][1] += x.b.size; } return { ...u, msgs: Object.values(S.d.th).reduce((n, l) => n + l.length, 0), posts: S.d.posts.length, hist: S.d.mem.hist.length }; };
+
+  // ---------- status ----------
+  function postar(x) {
+    const o = { id: novoId(), de: x.de, txt: x.txt || '', cor: x.cor || '#0b5c4b', em: Date.now(), vis: {}, ...(x.midia && { midia: x.midia }), ...(mestre && x.para && { para: x.para }) }; S.d.st = [...S.d.st, o].slice(-80); mudou('st', { s: o });
+    if (mestre) espalhaSt(o); else propoe({ o: 'st', s: o }); return o;
+  }
+  const espalhaSt = (o) => { const { para, ...y } = o, x = { ...y, vis: {} }; ags().filter((a) => a !== o.de && alcanca(a) && (!para || para.includes(a))).forEach((a) => { const p = S.d.p[o.de]; envia(a, { t: 'st', s: x, p: p ? { [o.de]: p } : {} }); }); };
+  const viram = (o) => Object.keys(o.vis).filter((x) => ehAg(x) && x !== o.de);
+  function viuSt(o) { if (o.de === S.eu || o.vis[S.eu] || (mestre && !ehAg(o.de))) return; o.vis[S.eu] = Date.now(); mudou('stviu', { s: o }); if (!mestre) propoe({ o: 'stviu', id: o.id }); }
+  function tirarSt(o) { S.d.st = S.d.st.filter((y) => y !== o); mudou('st', {}); if (mestre) { S.d.apagadas = [...S.d.apagadas, o.id].slice(-400); ags().filter(online).forEach((a) => envia(a, { t: 'stfora', id: o.id })); } else propoe({ o: 'stfora', id: o.id }); }
+
+  // ---------- presença: quem está com a conversa aberta ----------
+  let naConversa = '';
+  function presente(th) { if (!mestre || naConversa === th) return; const sai = naConversa; naConversa = th; for (const [t, on] of [[sai, 0], [th, 1]]) if (t && t !== GRUPO) agsDe(t).filter(alcanca).forEach((a) => envia(a, { t: 'pres', th: t, on })); }
+  let ultTela = '', tTela = 0;
+  function mostraTela(e) { if (mestre) return; const j = JSON.stringify(e); if (j === ultTela) return; ultTela = j; clearTimeout(tTela); tTela = setTimeout(() => { if (Rede.online(codigo)) envia(null, { t: 'tela', e }); }, 120); }
+  const repeteTela = () => { if (ultTela && !mestre) envia(null, { t: 'tela', e: JSON.parse(ultTela) }); };
+  // o último sinal de vida de um NPC, para o "visto por último"
+  const vistoEm = (th) => linha(th).reduce((t, m) => Math.max(t, ehAg(m.de) ? m.vis.m || 0 : m.de === partes(th)[0] ? m.em : 0), 0);
   function mostraDig(th, de, sim) { const a = S.dig[th] || (S.dig[th] = {}); if (!!a[de] === !!sim) return false; if (sim) a[de] = Date.now(); else delete a[de]; mudou('dig', { th }); if (sim) setTimeout(() => { if (a[de] && Date.now() - a[de] > 11500) mostraDig(th, de, false); }, 12000); return true; }
   function digitar(th, de, sim) { const a = (S.dig[th] || {})[de]; if (sim && a && Date.now() - a > 5000) S.dig[th][de] = Date.now(); else if (!mostraDig(th, de, sim)) return; if (mestre) agsDe(th).filter((x) => x !== de && alcanca(x)).forEach((x) => envia(x, { t: 'dig', th, de, sim: !!sim })); else if (ligado()) envia(null, { t: 'dig', th, sim: !!sim }); }
   const digita = (th, menos) => Object.keys(S.dig[th] || {}).filter((x) => x !== menos);
@@ -147,9 +197,10 @@ async function criar(codigo, mestre) {
   const novoNumero = () => { const k = 'd' + novoId(); S.d.p[k] = { tipo: 'desc', nome: '(11) 95550-' + (1000 + Math.floor(Math.random() * 8999)), foto: '' }; mudou('gente'); return k; };
   function revelar(p, x) { const a = S.d.p[p], antes = a.nome; Object.assign(a, { nome: x.nome, foto: x.foto || '', tipo: 'npc', era: antes }); conhecem(p).filter(alcanca).forEach((g) => envia(g, { t: 'p', k: p, p: a })); mudou('revelou', { p }); Object.keys(S.d.th).filter((k) => partes(k)[0] === p).forEach((k) => mandar(k, p, { tipo: 'sis', txt: `${antes} agora aparece como ${x.nome}` })); }
   function aparelho(ag, x) {
-    const a = S.d.ag[ag]; Object.assign(a, x); mudou('ap', { ag, x }); if (!mestre) { propoe({ o: 'ap', x }); return; }
+    const a = S.d.ag[ag]; Object.assign(a, x); mudou('ap', { ag, x }); if (mestre && ('perfil' in x || 'recado' in x)) espalhaPerf(); if (!mestre) { propoe({ o: 'ap', x }); return; }
     if (online(ag)) envia(ag, { t: 'ap', x }); if (x.sinal) sincroniza(ag);
   }
+  const espalhaPerf = () => { const l = perfis(); ags().filter(online).forEach((a) => envia(a, { t: 'perf', l })); };
   const efeito = (ag) => { if (alcanca(ag)) envia(ag, { t: 'efeito' }); };
   const hora = (v) => { S.d.hora = v; mudou('hora'); ags().filter(online).forEach((a) => envia(a, { t: 'hora', v })); };
   function sincroniza(ag) { if (!online(ag)) return; if (S.d.ag[ag].sinal) solta(ag); envia(ag, fatia(ag)); faltam(ag); }
@@ -171,22 +222,30 @@ async function criar(codigo, mestre) {
 
   // ---------- o que chega ----------
   function opDoJogador(email, op) {
-    const th = op.th; if (op.o === 'ap') { const x = limpaAp(op.x, true); if (S.d.ag[email]) { Object.assign(S.d.ag[email], x); mudou('ap', { ag: email, x }); faltam(email); } return; }
+    const th = op.th; if (op.o === 'ap') { const x = limpaAp(op.x, true); if (S.d.ag[email]) { Object.assign(S.d.ag[email], x); mudou('ap', { ag: email, x }); if ('perfil' in x || 'recado' in x) espalhaPerf(); faltam(email); } return; }
+    if (redes.op(email, op)) return;
+    if (op.o === 'st') { const x = limpaSt({ ...op.s, de: email }); if (x && !S.d.st.some((y) => y.id === x.id)) { x.vis = {}; S.d.st = [...S.d.st, x].slice(-80); mudou('st', { s: x }); espalhaSt(x); faltam(email); } return; }
+    if (op.o === 'stviu') { const x = statusDe(email).find((y) => y.id === op.id); if (x && x.de !== email) { x.vis[email] = x.vis[email] || Date.now(); mudou('stviu', { s: x }); if (ehAg(x.de)) envia(x.de, { t: 'stviu', id: x.id, q: email }); } return; }
+    if (op.o === 'stfora') { const x = S.d.st.find((y) => y.id === op.id && y.de === email); if (x) tirarSt(x); return; }
     if (typeof th !== 'string' || !(th === GRUPO || (partes(th)[1] === email && S.d.p[partes(th)[0]]))) return;
     if (op.o === 'msg') {
-      const m = limpaMsg({ ...op.m, de: email }); if (!m || m.tipo === 'sis' || m.tipo === 'lig' || linha(th).some((y) => y.id === m.id)) return; m.vis = { [email]: m.em }; m.em = Math.min(m.em, Date.now()); delete m.pedeConf; delete m.conf; delete m.sumiu;
+      const m = limpaMsg({ ...op.m, de: email }); if (!m || m.tipo === 'sis' || m.tipo === 'lig' || linha(th).some((y) => y.id === m.id)) return; m.vis = { [email]: m.em }; m.em = Math.min(m.em, Date.now()); delete m.pedeConf; delete m.conf; delete m.sumiu; delete m.reag; delete m.apag;
       const outros = agsDe(th).filter((a) => a !== email), fora = outros.filter((a) => !alcanca(a)); if (fora.length) m.preso = fora; (S.d.th[th] = S.d.th[th] || []).push(m); mostraDig(th, email, false); mudou('msg', { th, m }); outros.filter((a) => !fora.includes(a)).forEach((a) => levaMsg(a, th, m)); faltam(email); return;
     }
     if (op.o === 'leu' && Array.isArray(op.ids)) { const s = new Set(op.ids.slice(0, 2000)); linha(th).forEach((m) => { if (s.has(m.id) && m.de !== email && !m.vis[email]) m.vis[email] = Date.now(); }); mudou('leu', { th }); return; }
     const m = linha(th).find((y) => y.id === op.id); if (!m) return;
+    if (op.o === 'reag') { if (op.e && !emoji(op.e)) return; if (op.e ? (m.reag || {})[email] !== op.e : (m.reag || {})[email]) poeReag(m, email, op.e); mudou('reag', { th, m, q: email }); agsDe(th).filter((a) => a !== email && alcanca(a)).forEach((a) => envia(a, { t: 'reag', th, id: m.id, q: email, e: op.e || '' })); return; }
+    if (op.o === 'apag') { if (m.de !== email) return; m.apag = 1; mudou('apag', { th, m }); agsDe(th).filter((a) => a !== email && alcanca(a)).forEach((a) => envia(a, { t: 'apag', th, id: m.id })); return; }
     if (op.o === 'sumiu' && m.some) { m.sumiu = { ...m.sumiu, [email]: 1 }; mudou('sumiu', { th, m }); } else if (op.o === 'conf' && m.pedeConf && !m.conf) { m.conf = Date.now(); mudou('conf', { th, m }); }
   }
+  const recebePerf = (l) => { if (l && typeof l === 'object') for (const [k, x] of Object.entries(l).slice(0, 30)) if (S.d.ag[k] && k !== dono) { const y = limpaAp(x, true); if ('perfil' in y) S.d.ag[k].perfil = y.perfil; if ('recado' in y) S.d.ag[k].recado = y.recado; } };
   function recebe(d, { email, doMestre }) {
     if (!d || typeof d.t !== 'string') return;
     if (mestre) {
       gente(); if (!email || !S.d.ag[email] || S.d.ag[email].fora) return;
-      if (d.t === 'oi') { sincroniza(email); if (S.lig && S.lig.st === 'fala' && S.lig.ag !== email) envia(email, { t: 'segredo', de: S.lig.ag }); mudou('linha'); }
+      if (d.t === 'oi') { sincroniza(email); if (naConversa && partes(naConversa)[1] === email && alcanca(email)) envia(email, { t: 'pres', th: naConversa, on: 1 }); if (S.lig && S.lig.st === 'fala' && S.lig.ag !== email) envia(email, { t: 'segredo', de: S.lig.ag }); mudou('linha'); }
       else if (d.t === 'op' && d.op && ID.test(d.n)) { opDoJogador(email, d.op); envia(email, { t: 'ok', n: d.n }); }
+      else if (d.t === 'tela') { const e = limpaTela(d.e); if (e) { S.telas[email] = e; mudou('tela', { ag: email }); } }
       else if (d.t === 'dig' && typeof d.th === 'string' && (d.th === GRUPO || partes(d.th)[1] === email)) { mostraDig(d.th, email, !!d.sim); if (d.th === GRUPO) ags().filter((a) => a !== email && alcanca(a)).forEach((a) => envia(a, { t: 'dig', th: GRUPO, de: email, sim: !!d.sim })); }
       else if (d.t === 'quero' && midiasDe(email).has(d.n)) manda(email, d.n);
       else if (d.t === 'liga' && typeof d.th === 'string') { if (S.lig || partes(d.th)[1] !== email || !S.d.p[partes(d.th)[0]]) envia(email, { t: 'lig', l: null }); else ligar(d.th, email); }
@@ -203,10 +262,20 @@ async function criar(codigo, mestre) {
         for (const m of veio) { const a = antes.get(m.id); if (!a) novasM.push([k, m]); else { m.vis = { ...m.vis, ...a.vis }; if (a.conf) m.conf = a.conf; if (a.sumiu) { m.sumiu = a.sumiu; m.txt = ''; delete m.midia; } } }
         S.d.th[k] = veio.concat(linha(k).filter((m) => !ids.has(m.id))).sort((a, b) => a.em - b.em); }
       if (Array.isArray(d.fora)) { for (const k of Object.keys(S.d.th)) some(k, d.fora); }
+      if (Array.isArray(d.st)) { const antes = new Map(S.d.st.map((x) => [x.id, x])), veio = d.st.map(limpaSt).filter(Boolean); for (const x of veio) { const a = antes.get(x.id); if (a) x.vis = { ...x.vis, ...a.vis }; } S.d.st = veio.concat(S.d.st.filter((x) => x.de === dono && !veio.some((y) => y.id === x.id) && S.d.fila.some((f) => f.op.o === 'st' && f.op.s.id === x.id))); } recebePerf(d.perf); redes.tudo(d); repeteTela();
       for (const l of Object.values(S.d.th)) l.forEach((m) => { if (m.de === dono && !pend.has(m.id)) delete m.pend; });
+      for (const { op } of S.d.fila) { const m = (op.o === 'reag' || op.o === 'apag') && linha(op.th).find((y) => y.id === op.id); if (!m) continue; if (op.o === 'reag') { if ((m.reag || {})[dono] !== (op.e || undefined)) poeReag(m, dono, op.e); } else { m.apag = 1; m.txt = ''; delete m.midia; } }
       mudou('tudo'); novasM.filter(([, m]) => !m.vis[dono]).slice(-8).forEach(([k, m]) => notifica(k, m)); S.d.fila.forEach((x) => { x.foi = 0; }); escoa(); faltam(null);
     } else if (d.t === 'msg' && minha) { pessoas(d.p); const m = limpaMsg(d.m); if (!m || linha(th).some((x) => x.id === m.id)) return; (S.d.th[th] = S.d.th[th] || []).push(m); mostraDig(th, m.de, false); mudou('msg', { th, m }); notifica(th, m); faltam(null); }
     else if (d.t === 'ok') { const x = S.d.fila.find((y) => y.n === d.n); if (!x) return; S.d.fila = S.d.fila.filter((y) => y !== x); if (x.op.o === 'msg') { const m = linha(x.op.th).find((y) => y.id === x.op.m.id); if (m) { delete m.pend; mudou('msg', { th: x.op.th, m, velha: true }); } } else mudou('fila'); }
+    else if (d.t === 'reag' && minha && typeof d.q === 'string') { const m = linha(th).find((y) => y.id === d.id); if (!m || (d.e && !emoji(d.e))) return; if ((m.reag || {})[d.q] !== d.e) poeReag(m, d.q.slice(0, 120), d.e); mudou('reag', { th, m, q: d.q }); if (d.e && m.de === dono && S.vendo !== th) { const n = { id: novoId(), m: m.id, em: Date.now(), th, de: d.q, tit: quem(d.q).nome, txt: `Reagiu com ${d.e} a: ${resumo(m)}` }; S.d.notif.unshift(n); mudou('notif', { n }); } }
+    else if (d.t === 'apag' && minha) { const m = linha(th).find((y) => y.id === d.id); if (m) { m.apag = 1; m.txt = ''; delete m.midia; delete m.reag; limpaNotif((n) => n.m === d.id); mudou('apag', { th, m }); } }
+    else if (redes.recebe(d)) { /* tratado lá */ }
+    else if (d.t === 'pres' && minha) { S.pres[th] = !!d.on; mudou('pres', { th }); }
+    else if (d.t === 'perf') { recebePerf(d.l); faltam(null); mudou('gente'); }
+    else if (d.t === 'st') { const x = limpaSt(d.s); if (x && !S.d.st.some((y) => y.id === x.id)) { pessoas(d.p); S.d.st = [...S.d.st, x].slice(-80); mudou('st', { s: x }); faltam(null); } }
+    else if (d.t === 'stviu' && typeof d.q === 'string') { const x = S.d.st.find((y) => y.id === d.id && y.de === dono); if (x) { x.vis[d.q.slice(0, 120)] = Date.now(); mudou('stviu', { s: x }); } }
+    else if (d.t === 'stfora') { S.d.st = S.d.st.filter((y) => y.id !== d.id); mudou('st', {}); }
     else if (d.t === 'apaga' && minha) { if (some(th, [d.id])) { limpaNotif((n) => n.m === d.id); mudou('apagou', { th }); } }
     else if (d.t === 'leu' && minha && Array.isArray(d.ids)) { const s = new Set(d.ids); linha(th).forEach((m) => { if (s.has(m.id)) m.vis.m = m.vis.m || Date.now(); }); mudou('leu', { th }); }
     else if (d.t === 'dig' && minha && typeof d.de === 'string') mostraDig(th, d.de.slice(0, 120), !!d.sim);
@@ -217,7 +286,7 @@ async function criar(codigo, mestre) {
     else if (d.t === 'segredo') { if (Voz.segredo) Voz.segredo(typeof d.de === 'string' && d.de ? { mudos: d.de } : null); }
     else if (d.t === 'lig') { clearTimeout(tLig); const l = d.l; S.lig = l && typeof l.th === 'string' && partes(l.th)[1] === dono ? { th: l.th, st: l.st === 'fala' ? 'fala' : 'toca', de: str(l.de, 120), t0: Date.now(), ag: dono } : null; mudou('lig'); }
   }
-  function saiu(email) { if (mestre) { if (S.lig && S.lig.ag === email) desligar(); for (const k of Object.keys(S.dig)) mostraDig(k, email, false); mudou('linha'); } else { if (S.lig) { S.lig = null; mudou('lig'); } if (Voz.segredo) Voz.segredo(null); for (const x of Object.values(S.dig)) for (const k of Object.keys(x)) delete x[k]; mudou('dig', {}); mudou('linha'); } }
+  function saiu(email) { if (mestre) { if (S.lig && S.lig.ag === email) desligar(); delete S.telas[email]; mudou('tela', { ag: email }); for (const k of Object.keys(S.dig)) mostraDig(k, email, false); mudou('linha'); } else { if (S.lig) { S.lig = null; mudou('lig'); } if (Voz.segredo) Voz.segredo(null); for (const x of Object.values(S.dig)) for (const k of Object.keys(x)) delete x[k]; mudou('dig', {}); S.pres = {}; mudou('linha'); } }
 
   // ---------- horas ----------
   const hm = (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }, agora = () => S.d.hora || hm(Date.now());
@@ -228,7 +297,7 @@ async function criar(codigo, mestre) {
   // a conversa que faz sentido abrir: a única com novidade ou, se nada chegou, a última usada
   const melhor = () => { const l = mestre ? Object.keys(S.d.th).filter((t) => novasMestre(t)) : doZap(dono).filter((t) => novas(t, dono)); return l.length === 1 ? l[0] : l.length || !mestre ? null : S.d.th[S.d.ultima] ? S.d.ultima : null; };
 
-  const N = { codigo, chave, rascunho, apagar, editar, melhor, mestre, S, GRUPO, SONS, id: novoId, escuta, mudou, gente, ags, ehAg, quem, partes, agsDe, nomeTh, primeiro, chegaram, noMestre, doZap, novas, novasMestre, naoLidas, tipoDe, capaDe, tem, resumo, subir, mandar, ler, sumir, confirmar, digitar, digita, limpaNotif, novoNpc, novoNumero, revelar, aparelho, efeito, mudaHora: hora, online, alcanca, ligar, atender, desligar, podeLigar, ligado, hora: hm, agora, quando, faz, recebe, arquivo, saiu, escoa, gravarJa: () => tG && gravar() };
+  const N = { ...redes.api, uso, guarda, codigo, chave, viram, OPC, reagir, apagarMinha, statusDe, postar, viuSt, tirarSt, presente, mostraTela, vistoEm, rascunho, apagar, editar, melhor, mestre, S, GRUPO, SONS, id: novoId, escuta, mudou, gente, ags, ehAg, quem, partes, agsDe, nomeTh, primeiro, chegaram, noMestre, doZap, novas, novasMestre, naoLidas, tipoDe, capaDe, tem, resumo, subir, mandar, ler, sumir, confirmar, digitar, digita, limpaNotif, novoNpc, novoNumero, revelar, aparelho, efeito, mudaHora: hora, online, alcanca, ligar, atender, desligar, podeLigar, ligado, hora: hm, agora, quando, faz, recebe, arquivo, saiu, escoa, gravarJa: () => tG && gravar() };
   return N;
 }
 
@@ -237,7 +306,7 @@ let avisar = () => {}; const nucleos = new Map(), prontos = new Map();
 const pega = (codigo) => { const k = eu() + '|' + codigo; if (!nucleos.has(k)) { const p = criar(codigo, !!Rede.campanha(codigo)).then((n) => { prontos.set(k, n); avisar(); return n; }); nucleos.set(k, p); p.catch((e) => { console.error(e); nucleos.delete(k); }); } return nucleos.get(k); };
 const pronto = (codigo) => prontos.get(eu() + '|' + codigo) || null;
 function aoMudar(n, e) {
-  if (['msg', 'leu', 'notif', 'tudo', 'gente', 'apagou'].includes(e.t)) avisar();
+  if (['msg', 'leu', 'notif', 'tudo', 'gente', 'apagou', 'st', 'stviu'].includes(e.t)) avisar();
   if (e.t === 'lig') pilula(n);
   if (!n.mestre) {
     if (e.t === 'notif' && e.n && !(quadro && atual === n)) espiar(n);
@@ -273,21 +342,21 @@ function pilula(n) {
 }
 
 // ---------- o quadro ----------
-let quadro = null, atual = null, aberto = false, tEspia = 0; const ALTO_ESPIA = 236;
+let quadro = null, atual = null, aberto = false, tEspia = 0, seguro = false; const ALTO_ESPIA = 236;
 const larga = () => { const p = C.ponte; if (!p) return; if (p.gravando) p.gravando.cancela(); if (p.larga) p.larga(); };
 function por(n, arg) {
-  larga(); if (quadro) quadro.remove(); atual = n; const q = quadro = document.createElement('iframe'); q.id = 'celular-quadro'; q.title = n.mestre ? 'Tablet do mestre' : 'Celular'; q.allow = 'autoplay';
-  C.ponte = { n, arg, abrir: (th) => { if (atual === n) mostrar(n, th); }, fechar, aberto: () => aberto, altura: () => innerHeight, saida: () => Voz.saidaSom, gravar: () => Voz.gravar(), segura: (sim) => { clearTimeout(tEspia); if (!sim && !aberto) tEspia = setTimeout(fechar, 3500); }, tecla: (t) => window.dispatchEvent(new KeyboardEvent(t, { key: 'v' })) };
+  larga(); seguro = false; if (quadro) quadro.remove(); atual = n; const q = quadro = document.createElement('iframe'); q.id = 'celular-quadro'; q.title = n.mestre ? 'Tablet do mestre' : 'Celular'; q.allow = 'autoplay';
+  C.ponte = { n, arg, abrir: (th) => { if (atual === n) mostrar(n, th); }, fechar, aberto: () => aberto, altura: () => innerHeight, saida: () => Voz.saidaSom, gravar: () => Voz.gravar(), segura: (sim) => { clearTimeout(tEspia); seguro = sim; if (!sim && !aberto) tEspia = setTimeout(fechar, 3500); }, tecla: (t) => window.dispatchEvent(new KeyboardEvent(t, { key: 'v' })) };
   const S = 'position:fixed;border:0;background:transparent;color-scheme:normal;'; q.style.cssText = n.mestre ? S + 'inset:0;width:100%;height:100%;z-index:85;opacity:0;transition:opacity .28s ease' : S + `right:0;bottom:0;width:min(500px,100vw);height:${ALTO_ESPIA}px;z-index:86;transform:translateY(105%);transition:transform .55s cubic-bezier(.2,.95,.25,1),height .55s cubic-bezier(.2,.95,.25,1)`;
   if (n.mestre) { poe(q); C.ponte.mudaLado = () => { try { localStorage.setItem(lugarDo(), C.ponte.lado ? 'cheio' : 'lado'); } catch (e) {} poe(q); return C.ponte.lado; }; }
   q.src = new URL('../celular/index.html', import.meta.url).href; document.body.appendChild(q);
   C.ponte.pronto = () => { if (quadro !== q) return; if (n.mestre) q.style.opacity = 1; else q.style.transform = 'none'; };
 }
 function mostrar(n, arg) { clearTimeout(tEspia); const r = document.getElementById('celular-recados'); if (r) r.remove(); if (!quadro || atual !== n || saindo) por(n, arg); saindo = false; aberto = true; if (!n.mestre) quadro.style.height = '100%'; C.ponte.arg = arg; if (C.ponte.aoAbrir) C.ponte.aoAbrir(arg); pilula(n); try { quadro.contentWindow.focus(); } catch (e) {} avisar(); }
-function espiar(n) { if (quadro && atual !== n && aberto) return; if (!quadro || atual !== n || saindo) por(n); saindo = false; if (aberto) return; clearTimeout(tEspia); tEspia = setTimeout(fechar, 9000); }
+function espiar(n) { if (quadro && atual !== n && aberto) return; if (!quadro || atual !== n || saindo) por(n); saindo = false; if (aberto) return; clearTimeout(tEspia); if (!seguro) tEspia = setTimeout(fechar, 9000); }
 let saindo = false;
 function fechar() {
-  if (!quadro) return; const q = quadro; clearTimeout(tEspia); larga(); aberto = false; saindo = true; const n = atual; if (atual) { atual.S.vendo = null; if (atual.mestre) for (const [th, x] of Object.entries(atual.S.dig)) for (const k of Object.keys(x)) if (!atual.ehAg(k)) atual.digitar(th, k, false); } q.style.pointerEvents = 'none'; if (atual.mestre) q.style.opacity = 0; else q.style.transform = 'translateY(105%)'; window.focus(); if (n) pilula(n); avisar();
+  if (!quadro) return; const q = quadro; clearTimeout(tEspia); larga(); aberto = false; saindo = true; const n = atual; if (n && n.mestre) n.presente(''); if (n && !n.mestre) n.mostraTela({ ab: false }); if (atual) { atual.S.vendo = null; if (atual.mestre) for (const [th, x] of Object.entries(atual.S.dig)) for (const k of Object.keys(x)) if (!atual.ehAg(k)) atual.digitar(th, k, false); } q.style.pointerEvents = 'none'; if (atual.mestre) q.style.opacity = 0; else q.style.transform = 'translateY(105%)'; window.focus(); if (n) pilula(n); avisar();
   setTimeout(() => { if (quadro === q && saindo) { quadro = null; atual = null; C.ponte = null; saindo = false; } if (quadro !== q) q.remove(); }, 600);
 }
 
