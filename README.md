@@ -34,6 +34,7 @@ Sem build. Sirva a pasta com qualquer servidor estático (ex.: `npx serve .`) e 
 - `src/celular.js` — celular dos jogadores e tablet do mestre: guarda as conversas (IndexedDB `qsmp-celular`), manda a cada jogador só o que é dele e cuida das ligações durante a sessão.
 - `celular/` — as telas do celular e do tablet, que abrem num quadro por cima do site. `zap.js` tem as conversas e os ajustes, `celular.js` o aparelho, `tablet.js` o lado do mestre, `conversa.js` os balões e a gravação de voz. Na sessão, o tablet abre estreito, ao lado do mapa.
 - `src/volta.js` — a sessão aguenta queda: quem recarrega a página volta para onde estava, e os jogadores esperam o mestre por 10 minutos.
+- `src/editor-ficha.js` — as janelas que editam, removem e criam qualquer parte da ficha: origem, classe, perícias, habilidades, rituais e itens. Remover sempre dá para desfazer. `src/pericias.js` tem a descrição e os testes de cada perícia.
 - `src/backup.js` — baixa e restaura tudo da conta num arquivo `.qsmp`. `src/espaco.js` avisa quando o navegador fica sem espaço. `src/janela.js` tem as janelas dos três.
 - `src/personagem.js` — exporta e importa um personagem num arquivo `.ficha`. Leva todos os campos do personagem, então o que for dele deve ficar guardado no próprio personagem.
 - `trilhas/` — músicas de Kevin MacLeod (CC BY 4.0) e, em `trilhas/sons/`, gravações do BigSoundBank e do Freesound (CC0). Ver `trilhas/CREDITOS.md`.
