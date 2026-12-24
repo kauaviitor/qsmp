@@ -78,7 +78,7 @@ const base = (modo, codigo) => ({ modo, codigo, fechar, aoMudar: (f) => { ouvint
 // lan e uv são a hora da entrega (0 = não tem) e rc a hora da última recarga; a carga que sobra fica com o jogador.
 const TIPOS = ['lan', 'uv'], NOME = { lan: 'lanterna', uv: 'lanterna ultravioleta' };
 const lerLocal = (k) => { try { return JSON.parse(localStorage.getItem(k + eu()) || '{}') || {}; } catch (e) { return {}; } };
-const gravarLocal = (k, v) => { try { localStorage.setItem(k + eu(), JSON.stringify(v)); } catch (e) {} };
+const gravarLocal = (k, v) => { try { localStorage.setItem(k + eu(), JSON.stringify(v)); } catch (e) { if (window.QSMP_ESPACO) window.QSMP_ESPACO.cheio(); } };
 const MEU = 'qsmp.lanternas.', CARGAS = 'qsmp.lanternasCarga.';
 const bateriaDe = (c) => { const b = (c && c.lanternas && c.lanternas.bat) || {}, n = +b.min; return { liga: !!b.liga, min: n >= 1 && n <= 120 ? n : 5 }; };
 const linhaDe = (c, email) => { const l = c && c.lanternas && c.lanternas.de && c.lanternas.de[email]; return l && typeof l === 'object' ? l : {}; };

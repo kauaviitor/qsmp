@@ -560,6 +560,10 @@ export const Trilha = {
   // o dado do mestre é oculto: os outros ouvem só o giro, sem o som de crítico ou desastre
   dado(r) { if (!Voz.on) return; const d = { tipo: 'dado', r: r === 20 || r === 1 ? r : 0 }; Voz.mandarEfeito(Voz.souMestre ? { tipo: 'dado', r: 0 } : d); efeitoRecebido(d, false); },
 
+  // a página do mestre recarregou no meio da sessão: guarda o que tocava e continua de onde parou
+  guardar() { return st.cena || st.ambs.length ? pacote() : null; },
+  retomar(d) { if (!Voz.souMestre || !d) return; receber(d); Voz.mandarTrilha(pacote(d.pos)); },
+
   // durante uma tela de pausa a trilha some aos poucos e volta sozinha depois
   pausa(on) { emPausa = !!on; aplicarVol(TROCA); if (ouvinteAtm) ouvinteAtm(); },
   // durante uma cinematic também (src/cinematic.js)

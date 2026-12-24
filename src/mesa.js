@@ -105,7 +105,7 @@ Voz.ligarMesa({
       if (d.t === 'oi') { email = typeof d.email === 'string' && membros().some((m) => m.email === d.email) ? d.email : null; if (email) emailDe.set(peerId, email); else emailDe.delete(peerId); }
       entrega(d, peerId, email); return;
     }
-    if (d.t === 'abre') { if (atual === d.n) return; tirar(true); codigo = Voz.codigo; atual = d.n; abrir(); }
+    if (d.t === 'abre') { if (atual === d.n) { if (ouve) Voz.mandarMesa({ t: 'oi', email: eu() }); return; } /* a conexão caiu e voltou: se apresenta de novo */ tirar(true); codigo = Voz.codigo; atual = d.n; abrir(); }
     else if (d.t === 'fecha') { if (d.n === atual) tFora = setTimeout(() => tirar(), 2500); }
     else if (quadro) entrega(d, peerId, null);
   },

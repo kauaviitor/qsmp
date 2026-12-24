@@ -14,6 +14,9 @@ let trilhaAcao = null, efeitoAcao = null, trilha = null;   // trilha = ligação
 let cineAcao = null, cineMusAcao = null, cine = null, cineVol = 1, tCine = 0;   // cine = ligação com src/cinematic.js
 let mesaAcao = null, mesaImgAcao = null, mesa = null, mesaEspera = [], codigoSala = '';   // mesa = ligação com src/mesa.js
 let rolaAcao = null, rolaFn = null;   // dados rolados pela ficha durante a call
+// o mestre caiu sem encerrar: a sala espera em vez de acabar
+const ESPERA = 10 * 60000;
+let esperando = 0, tEspera = 0, tArruma = 0, saindo = null; const veio = { trilha: 0, pausa: 0, mesa: 0 };
 let cam = null, tela = null;
 const pessoas = new Map();   // peerId -> { nome, papel, mic, cam, tela, falando, audio, camStream, telaStream, an }
 let euInfo = { nome: '', papel: '' }, euExtra = null;
@@ -320,7 +323,34 @@ function mandarMesa(acao, d, peerId, metadata) {
   Promise.resolve(acao.send(d, Object.assign(target ? { target } : {}, metadata ? { metadata } : {}))).catch(() => {});
 }
 
+// ---------- queda do mestre ----------
+const temMestre = () => [...pessoas.values()].some((p) => p.papel === 'MESTRE');
+function mestreCaiu() {
+  if (!room || euInfo.papel === 'MESTRE' || esperando || temMestre()) return;
+  esperando = Date.now(); clearTimeout(tEspera); tEspera = setTimeout(() => Voz.desistirDaEspera(), ESPERA); notify();
+}
+// voltou: o que ele não mandou de novo (som, tela de pausa, mapa) era da página que caiu
+function mestreVoltou() {
+  esperando = 0; clearTimeout(tEspera); const desde = performance.now() - 3000;
+  clearTimeout(tArruma); tArruma = setTimeout(() => {
+    if (!room || !temMestre()) return;
+    if (veio.trilha < desde && trilha) trilha.receber(null);
+    if (veio.pausa < desde && pausaAtual) { pausaAtual = null; if (pausaFn) pausaFn(null); }
+    if (veio.mesa < desde && mesa) mesa.acabou();
+  }, 9000);
+}
+function largar(peerId) {
+  const p = pessoas.get(peerId); if (!p) return;
+  secar(p);
+  if (p.audio) { p.audio.pause(); p.audio.srcObject = null; }
+  if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; }
+  pessoas.delete(peerId);
+  if (mesa) mesa.saiu(peerId);
+}
+
 export const Voz = {
+  get esperando() { return esperando; },
+  desistirDaEspera() { if (esperando && room && fimFn) { esperando = 0; fimFn(); } },
   get on() { return !!room; },
   get ruidoIA() { return pipe.ia; },
   get temMic() { return pipe.ok; },
@@ -391,6 +421,7 @@ export const Voz = {
 
   async entrar(codigo, nome, papel, vz) {
     if (room) await Voz.sair();
+    if (saindo) await saindo;
     cfg = normCfg(vz);
     euInfo = { nome, papel }; euExtra = null; micOn = true; deaf = false;
     base_(); avisarTrilha();
@@ -408,12 +439,14 @@ export const Voz = {
     pausaAcao = room.makeAction('pausa');
     pausaAcao.onMessage((d, { peerId }) => {
       const p = pessoas.get(peerId); if (!p || p.papel !== 'MESTRE' || !d) return;
+      veio.pausa = performance.now();
       pausaAtual = d.id ? { id: String(d.id).slice(0, 40), t: typeof d.t === 'number' && isFinite(d.t) ? d.t : Date.now() } : null;
       if (pausaFn) pausaFn(pausaAtual);
     });
     trilhaAcao = room.makeAction('trilha');
     trilhaAcao.onMessage((d, { peerId }) => {
       const p = pessoas.get(peerId); if (!d || euInfo.papel === 'MESTRE') return;
+      veio.trilha = performance.now();
       // chegou antes de eu saber quem é: guarda até o estado dele chegar
       if (!p || !p.papel) { trilhaEspera.set(peerId, d); return; }
       if (p.papel === 'MESTRE' && trilha) trilha.receber(d);
@@ -433,6 +466,7 @@ export const Voz = {
     mesaAcao = room.makeAction('mesa');
     mesaAcao.onMessage((d, { peerId }) => {
       const p = pessoas.get(peerId); if (!d || !mesa) return;
+      veio.mesa = performance.now();
       if (!p || !p.papel) { if (mesaEspera.length < 200) mesaEspera.push([d, peerId]); return; }
       if ((p.papel === 'MESTRE') !== (euInfo.papel === 'MESTRE')) mesa.receber(d, peerId);
     });
@@ -452,16 +486,14 @@ export const Voz = {
     });
     room.onPeerLeave(({ peerId }) => {
       const p = pessoas.get(peerId);
-      if (p && p.papel === 'MESTRE') setTimeout(acabou, 0);
-      if (p) secar(p);
-      if (p && p.audio) { p.audio.pause(); p.audio.srcObject = null; }
-      if (p && p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; }
-      pessoas.delete(peerId);
-      if (mesa) mesa.saiu(peerId);
+      if (p && p.papel === 'MESTRE') setTimeout(mestreCaiu, 0);
+      largar(peerId);
       notify();
     });
     estado.onMessage((d, { peerId }) => {
       const p = pessoas.get(peerId) || {};
+      // a página do mestre recarregou: ele chega como outra pessoa antes de a conexão antiga cair
+      if (d.papel === 'MESTRE' && p.papel !== 'MESTRE' && euInfo.papel !== 'MESTRE') { const velhos = [...pessoas].filter(([id, x]) => id !== peerId && x.papel === 'MESTRE'); velhos.forEach(([id]) => largar(id)); if (velhos.length || esperando) mestreVoltou(); }
       Object.assign(p, { nome: d.nome || '...', papel: d.papel || '', mic: !!d.mic, cam: !!d.cam, tela: !!d.tela, extra: d.extra || null });
       if (!d.cam) p.camStream = null;
       if (!d.tela) p.telaStream = null;
@@ -491,7 +523,8 @@ export const Voz = {
 
   async sair() {
     if (!room) return;
-    clearTimeout(tickFala); clearInterval(tickQual);
+    clearTimeout(tickFala); clearInterval(tickQual); clearTimeout(tEspera); clearTimeout(tArruma); esperando = 0;
+    const eraMestre = euInfo.papel === 'MESTRE';
     if (euInfo.papel === 'MESTRE' && fimAcao) { try { await fimAcao.send({ fim: true }); } catch (e) {} }
     const r = room; room = null; info = null; fimAcao = null; cmdAcao = null; pausaAcao = null; pausaAtual = null; if (pausaFn) pausaFn(null);
     trilhaAcao = null; efeitoAcao = null; trilhaEspera.clear(); if (trilha) trilha.receber(null);
@@ -505,7 +538,9 @@ export const Voz = {
     fecharFrente(); gateAberto = false;
     if (vozFx) trocarVozFx(null);
     if (meOuvir) { meOuvir = false; aplicarAjustes(); }
-    await r.leave();
+    // o aviso de fim precisa chegar antes de a conexão fechar
+    saindo = (async () => { if (eraMestre) await new Promise((ok) => setTimeout(ok, 300)); await r.leave(); })().catch((e) => console.warn(e));
+    await saindo; saindo = null;
     notify();
   },
 

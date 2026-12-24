@@ -16,7 +16,7 @@ const buscas = new Map();  // código -> { resolve, timer }
 const recentes = new Map(); // código -> quando mandei minha linha ao mestre
 
 const ler = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
-const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { if (window.QSMP_ESPACO) window.QSMP_ESPACO.cheio(); } };
 const eu = () => (app ? app.state.email : '');
 
 function avisar(k) {
@@ -197,7 +197,7 @@ function sincronizar() {
 let ultimoMeu = '';
 let tFicha = null;
 export const Rede = {
-  attach(component) { app = component; sincronizar(); },
+  attach(component) { app = component; if (window.QSMP_VOLTA) window.QSMP_VOLTA.attach(component); if (window.QSMP_ESPACO) window.QSMP_ESPACO.app = component; sincronizar(); },
 
   // chamado a cada gravação do app
   onSave(k, v) {
