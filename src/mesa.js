@@ -48,6 +48,9 @@ const ponte = (mestre) => ({
   jogadores: () => membros().map((m) => ({ email: m.email, nome: m.charId != null && m.nome || m.jogador || 'Jogador' })),
   ficha: (email) => (site && site.ficha(codigo, email)) || {},
   pe: (email, v) => { if (site) site.pe(codigo, email, v, mestre ? [...emailDe].filter(([, e]) => e === email).map(([p]) => p)[0] : null); },
+  pv: (email, v) => { if (site) site.pv(codigo, email, v, mestre ? [...emailDe].filter(([, e]) => e === email).map(([p]) => p)[0] : null); },
+  bolsa: (email) => { const p = pistas(); return p ? p.bolsa(codigo, email).pistas : []; }, // as pistas no inventário de alguém
+  abreMinha: async (id) => { const p = pistas(); return !!p && p.verDaFicha(codigo, '', id); }, // o mestre olha uma pista dele
   lanternas: (email) => { const p = pistas(); return p ? p.temDe(codigo, email) : {}; },
   darLanterna: (email, t, tem) => { const p = pistas(); if (p) p.lanterna(codigo, email, t, tem); },
   pistas: async () => { const p = pistas(); return p ? p.minhas(codigo) : []; },
@@ -81,7 +84,7 @@ const Mesa = {
   // alguma coisa mudou no site: ficha, lanterna, volume
   mudou() {
     if (!ouveMudou) return; const m = Voz.souMestre, l = m ? membros().map((x) => x.email) : [eu()];
-    const f = JSON.stringify([Voz.saidaSom, l.map((e) => { const x = Mesa.ponte.ficha(e); return [e, x.versao, x.pe, x.nome]; }), m ? [Mesa.ponte.jogadores(), l.map(Mesa.ponte.lanternas)] : 0]);
+    const f = JSON.stringify([Voz.saidaSom, l.map((e) => { const x = Mesa.ponte.ficha(e); return [e, x.versao, x.pe, x.nome]; }), l.map((e) => Mesa.ponte.bolsa(e).map((p) => p.id)), m ? [Mesa.ponte.jogadores(), l.map(Mesa.ponte.lanternas)] : 0]);
     if (f !== foto) { const antes = foto; foto = f; if (antes) ouveMudou(); }
   },
   // ---------- mestre ----------

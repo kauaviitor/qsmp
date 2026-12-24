@@ -46,7 +46,7 @@ let carrega = {}, tJunta = 0;
 function juntar() {
   clearTimeout(tJunta); tJunta = setTimeout(async () => {
     try {
-      const o = {}, m = eu() + '|', bota = (k, p, quando) => { (o[k] = o[k] || []).push({ id: p.id, nome: p.nome || 'Pista sem nome', mini: p.mini || '', quando: quando || 0 }); };
+      const o = {}, m = eu() + '|', bota = (k, p, quando) => { (o[k] = o[k] || []).push({ id: p.id, nome: p.nome || 'Pista sem nome', modelo: p.modelo || '', mini: p.mini || '', quando: quando || 0 }); };
       (await todas('encontradas')).forEach((x) => { if (x.chave.startsWith(m) && !x.sumiu) bota(x.codigo + '|' + eu(), x.p, x.em); });
       (await todas('minhas')).forEach((x) => { if (x.chave.startsWith(m)) Object.entries(x.envio || {}).forEach(([email, e]) => { if (!((x.feitos || {})[email] || {}).queimou) bota(x.codigo + '|' + email, x.p, e === 'fila' ? 0 : 1); }); });
       Object.values(o).forEach((l) => l.sort((a, b) => b.quando - a.quando)); carrega = o; avisar();
