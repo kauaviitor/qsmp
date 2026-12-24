@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Guia de regras</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="guia.css">
+</head>
+<body>
+<header id="topo">
+  <h1>Guia de regras</h1>
+  <label id="busca"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="q" placeholder="Buscar regra, ritual ou condição" aria-label="Buscar no guia" autocomplete="off" spellcheck="false"></label>
+  <button id="fechar" type="button" aria-label="Fechar o guia" title="Fechar o guia" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="abas" role="tablist" aria-label="Partes do guia">
+    <button role="tab" type="button" id="aba-combate" aria-controls="corpo" data-aba="combate">Combate</button>
+    <button role="tab" type="button" id="aba-rituais" aria-controls="corpo" data-aba="rituais">Rituais</button>
+    <button role="tab" type="button" id="aba-consulta" aria-controls="corpo" data-aba="consulta">Consulta rápida</button>
+  </div>
+</header>
+<main id="corpo" role="tabpanel" tabindex="-1"></main>
+<script type="module" src="guia.js"></script>
+</body>
+</html>
