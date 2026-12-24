@@ -1,5 +1,5 @@
 // Atmosfera do QSMP: a luz das bordas da call muda junto com a cena da trilha.
-// Fica ATRÁS dos quadros e dos botões, então nunca cobre rosto, mapa ou texto.
+// Na call fica ATRÁS dos quadros e dos botões. Com a mesa aberta, passa por cima do mapa, mas nunca dos botões nem dos textos.
 // Nada viaja pela rede além do estado da trilha (cena, nível, silêncio, ligada ou não).
 // Só anima opacity e transform (a placa de vídeo faz tudo) e nada pisca rápido.
 import { Trilha } from './trilha.js';
@@ -112,51 +112,74 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.atm b{display:none}}
 `;
 
-let caixa = null, cena = null, qual = '', nivel = 0;
+// Dois lugares mostram a mesma luz: o fundo da call e, com a mesa aberta, por cima do mapa (e por baixo dos botões da mesa).
+// No mapa ela é mais leve nas partes escuras, e o clique passa direto: dá para ver e mexer em tudo.
+const CSS_MAPA = `
+.atm{z-index:auto;opacity:.92;transition:opacity .8s}
+.atm[data-cena=tensao]{opacity:.62}
+body:not([data-tela=mapa]) .atm,body.entrando .atm{opacity:0}
+.atm.sil .atm-fim{opacity:.6}
+`;
+const lugares = { call: null, mapa: null };   // cada um: { el, cena, qual, nivel }
 let minha = true;
 try { minha = localStorage.getItem('qsmp.atm.minha') !== '0'; } catch (e) {}
 
 function marcarCor(v) {
-  const p = caixa && caixa.parentNode; if (!p) return;
+  const p = lugares.call && lugares.call.el.parentNode; if (!p) return;
   if (v) p.setAttribute('data-atm-cor', v); else p.removeAttribute('data-atm-cor');
 }
 
-function sair() {
-  if (!cena) return;
-  const c = cena; cena = null; qual = ''; nivel = 0;
+function sair(l) {
+  if (!l.cena) return;
+  const c = l.cena; l.cena = null; l.qual = ''; l.nivel = 0;
   c.classList.add('fora'); setTimeout(() => c.remove(), TROCA * 1000 + 300);
 }
 
-function ver() {
-  if (!caixa) return;
-  const st = Trilha.estado, quer = st.atm && minha && CENAS[st.cena] ? st.cena : '', n = Trilha.nivelAtual || 1;
-  if (quer !== qual) {
-    sair();
+function pintar(l, quer, n) {
+  const st = Trilha.estado, caixa = l.el;
+  if (quer !== l.qual) {
+    sair(l);
     if (quer) {
-      cena = document.createElement('div'); cena.className = 'atm-cena fora';
+      const cena = l.cena = caixa.ownerDocument.createElement('div'); cena.className = 'atm-cena fora';
       cena.innerHTML = CENAS[quer].map((c) => `<div class="atm-capa fora">${c[1]}</div>`).join('');
       caixa.insertBefore(cena, caixa.lastChild);
       void cena.offsetWidth;   // sem isto a entrada não é gradual
-      cena.classList.remove('fora'); qual = quer;
+      cena.classList.remove('fora'); l.qual = quer;
     }
   }
-  if (quer && n !== nivel) {
-    nivel = n;
-    CENAS[quer].forEach((c, i) => { const e = cena.children[i], o = c[0][n - 1]; e.classList.toggle('fora', !o); if (o) e.style.opacity = o; });
+  if (quer && n !== l.nivel) {
+    l.nivel = n;
+    CENAS[quer].forEach((c, i) => { const e = l.cena.children[i], o = c[0][n - 1]; e.classList.toggle('fora', !o); if (o) e.style.opacity = o; });
   }
+  caixa.dataset.cena = quer;
   caixa.classList.toggle('sil', !!(quer && st.sil));
   caixa.classList.toggle('para', !!Trilha.pausado);
+}
+
+function ver() {
+  const st = Trilha.estado, quer = st.atm && minha && CENAS[st.cena] ? st.cena : '', n = Trilha.nivelAtual || 1;
+  for (const l of [lugares.call, lugares.mapa]) if (l) pintar(l, quer, n);
   marcarCor(quer && COR[quer] ? COR[quer][n - 1] : 0);
+}
+
+function por(onde, el, extra) {
+  const antes = lugares[onde]; if (el === (antes ? antes.el : null)) return;
+  lugares[onde] = el ? { el, cena: null, qual: '', nivel: 0 } : null; if (!el) return;
+  const d = el.ownerDocument;
+  if (!d.getElementById('atm-css')) { const s = d.createElement('style'); s.id = 'atm-css'; s.textContent = CSS + extra; d.head.appendChild(s); }
+  el.className = 'atm'; el.innerHTML = '<div class="atm-fim"></div>';
+  ver();
 }
 
 export const Atmosfera = {
   // a tela da call entrega aqui o quadro de fundo (null quando a call fecha)
-  montar(el) {
-    if (el === caixa) return;
-    caixa = el; cena = null; qual = ''; nivel = 0; if (!el) return;
-    if (!document.getElementById('atm-css')) { const s = document.createElement('style'); s.id = 'atm-css'; s.textContent = CSS; document.head.appendChild(s); }
-    el.className = 'atm'; el.innerHTML = '<div class="atm-fim"></div>';
-    ver();
+  montar(el) { por('call', el, ''); },
+  // a mesa entrega aqui a página dela quando o mapa aparece (null quando a mesa sai)
+  montarMapa(doc) {
+    if (!doc) { por('mapa', null); return; }
+    let el = doc.getElementById('clima');
+    if (!el) { el = doc.createElement('div'); el.id = 'clima'; el.setAttribute('aria-hidden', 'true'); doc.getElementById('borda').after(el); }
+    por('mapa', el, CSS_MAPA);
   },
   get minha() { return minha; },
   // desliga só na própria tela

@@ -37,6 +37,7 @@ function tirar(ja) {
   fechando = false; clareia(); clearTimeout(tFora); atual = null; if (!quadro) return;
   const q = quadro; quadro = null; ouve = ouveArq = ouveSaiu = ouveMudou = null; guardados = []; emailDe.clear(); Mesa.ponte = null; naChamada = false; fase = '';
   if (window.QSMP_TRILHA) window.QSMP_TRILHA.cinema(false);
+  if (window.QSMP_ATM) window.QSMP_ATM.montarMapa(null);
   q.style.opacity = 0; q.style.pointerEvents = 'none'; setTimeout(() => q.remove(), ja ? 0 : 620); window.focus(); avisar();
 }
 const focar = () => { try { if (quadro && !naChamada) quadro.contentWindow.focus(); } catch (e) {} };
@@ -64,7 +65,7 @@ const ponte = (mestre) => ({
   falando: () => Voz.pessoas().filter((p) => p.falando).map((p) => (p.eu ? eu() : emailDe.get(p.id) || (p.extra && p.extra.como && p.extra.como.email) || '')).filter(Boolean),
   som: () => Voz.saidaSom,
   vendoPista: () => !!document.getElementById('pistas-3d'), pausado: () => naChamada || !!Voz.pausaAtual,
-  tela: (t) => { fase = t; if (t !== 'abrindo') clareia(); avisar(); }, janela: (on) => { janela = !!on; avisar(); }, entrou: () => focar(), pronto: () => {},
+  tela: (t) => { fase = t; if (t !== 'abrindo') clareia(); if (t === 'mapa' && quadro && window.QSMP_ATM) window.QSMP_ATM.montarMapa(quadro.contentDocument); avisar(); }, janela: (on) => { janela = !!on; avisar(); }, entrou: () => focar(), pronto: () => {},
   esperados: () => Voz.pessoas().filter((p) => !p.eu && p.papel === 'JOGADOR').length,
   cinema: (on) => { if (window.QSMP_TRILHA) window.QSMP_TRILHA.cinema(on); },
   tecla: (tipo) => window.dispatchEvent(new KeyboardEvent(tipo, { key: 'v' })),

@@ -3,6 +3,7 @@
 // campanha e manda a versão atual para os jogadores; os jogadores mandam ao mestre
 // só a própria ficha na mesa (entrar, trocar personagem, sair).
 import { joinRoom } from 'trystero';
+import { religar } from './religar.js';
 
 const APP_ID = 'kauaviitor.github.io/qsmp';
 const CAMP = 'qsmp.campanhas.';
@@ -59,13 +60,16 @@ function abrirSala(codigo, host, dono, campId) {
   if (salas.has(codigo)) { const s = salas.get(codigo); s.host = host; s.dono = dono; s.campId = campId; return s; }
   const room = joinRoom({ appId: APP_ID, password: codigo }, 'camp-' + codigo);
   const [ola, camp, op, ficha, fset, pista, cel, celarq] = ['ola', 'camp', 'op', 'ficha', 'fset', 'pista', 'cel', 'celarq'].map((n) => room.makeAction(n));
-  const s = { room, ola, camp, op, ficha, fset, pista, cel, celarq, host, dono, campId, hostPeers: new Set(), emails: new Map() };
+  const volta = religar(room);
+  const s = { room, volta, ola, camp, op, ficha, fset, pista, cel, celarq, host, dono, campId, hostPeers: new Set(), emails: new Map() };
   salas.set(codigo, s);
 
   room.onPeerJoin(({ peerId }) => {
+    volta.voltou(peerId);
     ola.send({ email: eu(), nome: app ? app.state.name : '', host: s.host }, { target: peerId });
   });
   room.onPeerLeave(({ peerId }) => {
+    if (salas.get(codigo) === s) volta.caiu(peerId);
     const eraEmail = s.emails.get(peerId), eraMestre = s.hostPeers.has(peerId);
     s.emails.delete(peerId);
     if (window.QSMP_CELULAR && (s.host ? eraEmail && ![...s.emails.values()].includes(eraEmail) : eraMestre && s.hostPeers.size === 1)) setTimeout(() => window.QSMP_CELULAR.saiu(codigo, eraEmail), 0);
@@ -166,7 +170,7 @@ function fecharSala(codigo) {
   const s = salas.get(codigo);
   if (!s) return;
   salas.delete(codigo);
-  s.room.leave();
+  s.volta.parar(); s.room.leave();
 }
 
 // manda a campanha atual para todo mundo da sala (lado do mestre)

@@ -3,12 +3,13 @@
 //   microfone -> supressão de ruído (IA RNNoise, do navegador ou nenhuma) -> volume -> portão (detecção de voz / apertar para falar) -> envio
 // A mesma cadeia alimenta o medidor e o "ouvir minha voz".
 import { joinRoom } from 'trystero';
+import { religar } from './religar.js';
 import { RnnoiseWorkletNode, loadRnnoise } from '../vendor/noise/index.js';
 
 const APP_ID = 'kauaviitor.github.io/qsmp';
 const base = new URL('../vendor/noise/', import.meta.url).href;
 
-let room = null, info = null, fimAcao = null, listener = null, fimFn = null, cmdAcao = null, cmdFn = null;
+let room = null, volta = null, info = null, fimAcao = null, listener = null, fimFn = null, cmdAcao = null, cmdFn = null;
 let pausaAcao = null, pausaFn = null, pausaAtual = null;
 let trilhaAcao = null, efeitoAcao = null, trilha = null;   // trilha = ligação com src/trilha.js
 let cineAcao = null, cineMusAcao = null, cine = null, cineVol = 1, tCine = 0;   // cine = ligação com src/cinematic.js
@@ -434,7 +435,7 @@ export const Voz = {
     // sem microfone a pessoa ainda entra para ouvir e ver a tela
     let erroMic = null;
     if (!pipe.ok) { try { await abrirMic(); } catch (e) { erroMic = e; micOn = false; } }
-    room = joinRoom({ appId: APP_ID, password: codigo }, 'voz-' + codigo);
+    room = joinRoom({ appId: APP_ID, password: codigo }, 'voz-' + codigo); volta = religar(room);
     const estado = room.makeAction('estado');
     info = estado;
     fimAcao = room.makeAction('fim');
@@ -482,15 +483,17 @@ export const Voz = {
       mesa.arquivo(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d, metadata, peerId);
     });
     room.onPeerJoin(({ peerId }) => {
+      volta.voltou(peerId);
       pessoas.set(peerId, pessoas.get(peerId) || { nome: '...', papel: '', mic: true, cam: false, tela: false, falando: false });
       estado.send(meuEstado(), { target: peerId });
-      if (euInfo.papel === 'MESTRE' && pausaAtual) setTimeout(() => { if (pausaAcao && pausaAtual) pausaAcao.send(pausaAtual, { target: peerId }); }, 1500);
-      if (euInfo.papel === 'MESTRE') setTimeout(() => { const d = trilha && trilha.atual(); if (trilhaAcao && d) trilhaAcao.send(d, { target: peerId }); }, 1200);
+      if (euInfo.papel === 'MESTRE' && pausaAtual) setTimeout(() => { if (pausaAcao && pausaAtual && pessoas.has(peerId)) pausaAcao.send(pausaAtual, { target: peerId }); }, 1500);
+      if (euInfo.papel === 'MESTRE') setTimeout(() => { const d = trilha && trilha.atual(); if (trilhaAcao && d && pessoas.has(peerId)) trilhaAcao.send(d, { target: peerId }); }, 1200);
       if (euInfo.papel === 'MESTRE') setTimeout(() => { if (mesa && pessoas.has(peerId)) mesa.entrou(peerId); }, 1400);
       mandarStreams(peerId);
       notify();
     });
     room.onPeerLeave(({ peerId }) => {
+      if (volta) volta.caiu(peerId);
       const p = pessoas.get(peerId);
       if (p && p.papel === 'MESTRE') setTimeout(mestreCaiu, 0);
       largar(peerId);
@@ -532,7 +535,7 @@ export const Voz = {
     clearTimeout(tickFala); clearInterval(tickQual); clearTimeout(tEspera); clearTimeout(tArruma); esperando = 0;
     const eraMestre = euInfo.papel === 'MESTRE';
     if (euInfo.papel === 'MESTRE' && fimAcao) { try { await fimAcao.send({ fim: true }); } catch (e) {} }
-    const r = room; room = null; info = null; fimAcao = null; cmdAcao = null; pausaAcao = null; pausaAtual = null; if (pausaFn) pausaFn(null);
+    const r = room; room = null; if (volta) volta.parar(); volta = null; info = null; fimAcao = null; cmdAcao = null; pausaAcao = null; pausaAtual = null; if (pausaFn) pausaFn(null);
     trilhaAcao = null; efeitoAcao = null; trilhaEspera.clear(); if (trilha) trilha.receber(null);
     rolaAcao = null; mesaAcao = null; mesaImgAcao = null; mesaEspera = []; if (mesa) mesa.acabou();
     cineAcao = null; cineMusAcao = null; if (cine) cine.acabou(); clearInterval(tCine); cineVol = 1;
