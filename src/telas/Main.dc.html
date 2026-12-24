@@ -2119,6 +2119,7 @@ Lembrar de mim por 30 dias
 <p style="margin: 0; font-size: 12px; color: #8F8F8F">Na sessão, sua foto aparece no seu quadro quando a câmera está desligada. Jogadores podem entrar como o personagem pelo botão de máscara.</p>
 <sc-if value="{{pfHasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 12px; color: #D98C8C">{{pfErr}}</p></sc-if>
 <div style="display: flex; justify-content: flex-end; gap: 8px">
+<button type="button" onClick="{{abrirBackup}}" style="height: 44px; margin-right: auto; padding: 0 14px; border: 1px solid #2A2A2A; border-radius: 10px; background: transparent; color: #D4D4D4; font: inherit; font-size: 14px; cursor: pointer">Backup</button>
 <button type="button" onClick="{{closePerfil}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: #A1A1A1; font: inherit; font-size: 14px; cursor: pointer">Cancelar</button>
 <button type="submit" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #EDEDED; color: #0A0A0A; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Salvar</button>
 </div>
@@ -2316,7 +2317,9 @@ class Component extends DCLogic {
     if (this.focusChar && this.charInput) { this.focusChar = false; setTimeout(() => this.charInput && this.charInput.focus(), 650); }
   }
   load(k, d) { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
-  save(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); if (window.QSMP_REDE) window.QSMP_REDE.onSave(k, v); return true; } catch (e) { return false; } }
+  save(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); if (window.QSMP_REDE) window.QSMP_REDE.onSave(k, v); return true; } catch (e) { if (window.QSMP_ESPACO) window.QSMP_ESPACO.cheio(); return false; } }
+  // depois de liberar espaço, a tela passa a usar o que está guardado (as fotos ficaram menores)
+  relerGuardado() { const e = this.state.email; if (e) this.setState({ camps: this.load('qsmp.campanhas.' + e, []), chars: this.load('qsmp.personagens.' + e, []) }); }
   get rede() { return window.QSMP_REDE; }
   hash(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h >>> 0); }
   login(e) {
@@ -3254,7 +3257,7 @@ class Component extends DCLogic {
   updCamp(dono, id, fn) {
     const k = 'qsmp.campanhas.' + dono;
     const arr = this.load(k, []).map((c) => c.id === id ? fn(Object.assign({}, c)) : c);
-    this.save(k, arr);
+    if (!this.save(k, arr)) { this.forceUpdate(); return; }
     if (dono === this.state.email) this.setState({ camps: arr }); else this.forceUpdate();
   }
   campCode() {
@@ -4370,7 +4373,7 @@ class Component extends DCLogic {
         const pf = s.perfilFoto || '';
         return {
           hasMyFoto: !!mf, noMyFoto: !mf, myFoto: mf,
-          openPerfil: () => this.openPerfil(), closePerfil: () => this.setState({ perfilOpen: false }),
+          openPerfil: () => this.openPerfil(), abrirBackup: () => { this.setState({ perfilOpen: false }); if (window.QSMP_BACKUP) window.QSMP_BACKUP.abrir(this); }, closePerfil: () => this.setState({ perfilOpen: false }),
           perfilOpen: !!s.perfilOpen, savePerfil: (e) => this.savePerfil(e),
           pfHasFoto: !!pf, pfNoFoto: !pf, pfFoto: pf, pfIni: ((s.perfilNome || s.name || '?').charAt(0) || '?').toUpperCase(),
           pfNome: s.perfilNome || '', pfSetNome: (e) => this.setState({ perfilNome: e.target.value, perfilErr: '' }),
