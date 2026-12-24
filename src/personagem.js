@@ -61,7 +61,7 @@ function guardar(app, p, modo) {
 const dia = (t) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 function resumo(p, OP) {
   const f = p.ficha; if (!f) return 'Sem ficha ainda';
-  return [f.classe && OP.classes[f.classe].label, f.origem, 'NEX ' + f.nex + '%'].filter(Boolean).join(' · ');
+  return [f.classe && OP.classes[f.classe].label, (objeto(f.origemEd) && typeof f.origemEd.nome === 'string' && f.origemEd.nome) || f.origem, 'NEX ' + f.nex + '%'].filter(Boolean).join(' · ');
 }
 function abrirImportar(app, OP) {
   const estado = texto('Escolha um arquivo .ficha, baixado pelo botão “exportar” de um personagem.'); estado.setAttribute('role', 'status');

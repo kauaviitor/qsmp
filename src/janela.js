@@ -20,7 +20,7 @@ export function janela(titulo, corpo, aoEsc) {
   const tecla = (e) => {
     if (e.key === 'Escape' && aoEsc) { e.stopPropagation(); aoEsc(); return; }
     if (e.key !== 'Tab') return;
-    const f = [...cx.querySelectorAll('button:not([disabled]),input')], i = f.indexOf(document.activeElement);
+    const f = [...cx.querySelectorAll('button:not([disabled]),input,textarea,select')], i = f.indexOf(document.activeElement);
     if (!f.length) return;
     if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
   };
