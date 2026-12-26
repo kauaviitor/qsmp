@@ -7,7 +7,7 @@ export const liga = (ctx) => { X = ctx; M.quandoFechar((i, forte) => { S.fecha(f
 const E = () => X.est(), quem = () => (X.mestre() ? X.verComo() : X.EU), noMapa = () => X.ativo() && M.EST.foco > .9;
 
 // ---------- portas
-export const portas = () => { const e = E(), k = e.mapa, a = (e.portas ||= {})[k] ||= [], tr = MAPAS[k]?.trancadas || []; M.portas().forEach((_, i) => { a[i] ||= { a: false, t: tr.includes(i) }; }); return a; };
+export const portas = () => { const e = E(), k = e.mapa, a = (e.portas ||= {})[k] ||= [], tr = MAPAS[k]?.trancadas || []; if (M.EST.id && M.EST.id !== k) return a; M.portas().forEach((_, i) => { a[i] ||= { a: false, t: tr.includes(i) }; }); return a; };
 export function poeNoMapa() { portas().forEach((p, i) => { if (i < M.portas().length) M.mexePorta(i, p.a, 'ja'); }); pinos(); recados(); Sg.poeNoMapa(); }
 function mudaPorta(i, d, jeito = '') { const p = portas()[i]; if (!p) return; const antes = p.a; Object.assign(p, d); if (p.a !== antes) { N.todos({ t: 'porta', i, a: p.a, jeito }); gira(i, p.a, jeito); } X.salva(); menuPorta(); }
 function gira(i, a, jeito) { M.mexePorta(i, a, jeito); if (jeito !== 'forte') { if (a) S.trinco(); S.range(a ? 1.2 : .8); } }

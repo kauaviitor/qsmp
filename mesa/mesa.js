@@ -158,7 +158,8 @@ function camera() {
   const a = suave(0, 1, k); cam.position.lerpVectors(pMesa, pMapa, a); alvo.lerpVectors(aMesa, aMapa, suave(0, .8, k)); cam.position.y -= .001; cam.up.set(0, g < 1 ? 0 : 1, g < 1 ? 1 : 0); if (g < 1) cam.up.set(0, suave(.3, 1, g), 1 - suave(.3, 1, g)).normalize(); cam.lookAt(alvo); if (EST.treme > 0) { const f = EST.treme * cam.position.z * .012; cam.position.x += Math.sin(tempo * 91) * f; cam.position.y += Math.cos(tempo * 77) * f; } cam.updateMatrixWorld(); U.foco.value = suave(.5, .97, k); }
 const raio = new T.Raycaster(), plano = new T.Plane(new T.Vector3(0, 0, 1), 0), ndc = new T.Vector2(), pt = new T.Vector3();
 const mira = (sx, sy) => { ndc.set(sx / innerWidth * 2 - 1, 1 - sy / innerHeight * 2); raio.setFromCamera(ndc, cam); };
-export function noChao(sx, sy) { mira(sx, sy); return raio.ray.intersectPlane(plano, pt) ? { x: pt.x + EST.W / 2, y: EST.H / 2 - pt.y } : null; }
+let desvio = null; export const desviaChao = (f) => { desvio = f; }; // no 3D, o chão é o da cena
+export function noChao(sx, sy) { const d = desvio?.(sx, sy); if (d !== undefined) return d; mira(sx, sy); return raio.ray.intersectPlane(plano, pt) ? { x: pt.x + EST.W / 2, y: EST.H / 2 - pt.y } : null; }
 export function noToken(sx, sy) { mira(sx, sy); let m = null, mo = -1; for (const k of tokens.values()) { if (!k.g.visible) continue; for (const h of raio.intersectObjects([k.fig, k.base], false)) { const o = h.object, ok = o === k.fig ? (k.alfa ? k.alfa(h.uv.x, h.uv.y) > .12 : true) : Math.hypot(h.uv.x - .5, h.uv.y - .5) < .48; if (ok && k.fig.renderOrder > mo) { mo = k.fig.renderOrder; m = k; } } } return m; }
 export function naTela(k, topo) { pt.set(k.g.position.x, k.g.position.y, k.g.position.z); if (topo) { const r = k.g.rotation.z, a = k.d.redondo ? k.d.alt * .38 : k.d.alt * 1.02; pt.x -= Math.sin(r) * a; pt.y += Math.cos(r) * a; } pt.project(cam); return { x: (pt.x + 1) / 2 * innerWidth, y: (1 - pt.y) / 2 * innerHeight }; }
 
@@ -176,7 +177,7 @@ export function quadro(dt) {
   [...tokens.values()].sort((a, b) => a.y - b.y).forEach((q, i) => q.quadro(dt, f, i)); Z.quadro(dt, tokens); RT.quadro(dt, tokens, EST); Q.quadro(dt, calmo); for (let i = saindo.length; i--;) { saindo[i].quadro(dt, f, 0); if (saindo[i].surge < .03) { saindo[i].tira(); saindo.splice(i, 1); } }
   if (fogos) for (const o of fogos.children) { const u = o.userData, vivo = u.tipo === 'lareira' || u.tipo === 'caldeira' ? .11 : u.tipo === 'vela' || u.tipo === 'candelabro' ? .06 : u.tipo === 'fechadura' ? .05 : .012, b = calmo ? 0 : Math.sin(tempo * 7.3 + u.f) * .4 + Math.sin(tempo * 13.1 + u.f * 2) * .3 + Math.sin(tempo * 2.1 + u.f) * .3; u.v = mix(u.v ?? 1, aVista(u.x, u.y, .3) ? 1 : 0, 1 - Math.exp(-dt * 8)); o.material.uniforms.o.value = vivo * (1.25 + b) * acesa(u.i) * u.v; }
   if (onda.visible) { onda.userData.v += dt / 2.6; onda.material.uniforms.p.value = onda.userData.v; if (onda.userData.v >= 1) onda.visible = false; }
-  R.render(cena, cam); quadroDados(dt); J.desenha(R, cam, dt, { forca: EST.foco > .5 ? 1 : EST.lampada * 1.2 });
+  if (!EST.cego) R.render(cena, cam); quadroDados(dt); J.desenha(R, cam, dt, { forca: EST.foco > .5 ? 1 : EST.lampada * 1.2 });
 }
 
 // ---------- dados: são objetos do mapa. Caem ao lado do token, sempre com o mesmo tamanho em metros, e ficam onde pararam

@@ -9,6 +9,8 @@ export const NPCS = ['masculina', 'feminina'], PRONTOS = Object.keys(FIGURAS).fi
 export const MAPAS = {
   base: { nome: 'Base da Ordo Realitas', w: 38.462, h: 22.731, img: 'img/base.webp', mini: 'img/base-mini.webp', dados: 'img/base.json', cor: 'img/base-cor.webp', altura: 'img/base-alt.webp', luzes: 'img/base-luzes.webp', som: 'casa', trancadas: [21, 25],
     entrada: [[21.4, 12.7], [23.1, 13.2], [24.8, 12.9], [21.8, 11.4], [26.4, 13.4], [23.4, 11.6], [25.2, 11.5]] },
+  // esta tem relevo: o mestre abre em 3D (tres.js). As paredes de furna.json vêm do chão da cena
+  furna: { nome: 'Furna das Almas', w: 54, h: 76, img: 'furna/tex/planta.webp', mini: 'img/furna-mini.webp', dados: 'img/furna.json', som: 'casa', trancadas: [], entrada: [[27, 53.4], [26, 54.3], [28, 54.3], [27, 55.3], [26.1, 55.6], [27.9, 55.6], [27, 52.2]] },
 };
 export const ATRIBUTOS = [['agi', 'Agilidade'], ['for', 'Força'], ['int', 'Intelecto'], ['pre', 'Presença'], ['vig', 'Vigor']];
 export const PERICIAS = [['Acrobacia', 'agi'], ['Adestramento', 'pre'], ['Artes', 'pre'], ['Atletismo', 'for'], ['Atualidades', 'int'], ['Ciências', 'int'], ['Crime', 'agi'], ['Diplomacia', 'pre'], ['Enganação', 'pre'], ['Fortitude', 'vig'], ['Furtividade', 'agi'], ['Iniciativa', 'agi'], ['Intimidação', 'pre'], ['Intuição', 'pre'], ['Investigação', 'int'], ['Luta', 'for'], ['Medicina', 'int'], ['Ocultismo', 'int'], ['Percepção', 'pre'], ['Pilotagem', 'agi'], ['Pontaria', 'agi'], ['Profissão', 'int'], ['Reflexos', 'agi'], ['Religião', 'pre'], ['Sobrevivência', 'int'], ['Tática', 'int'], ['Tecnologia', 'int'], ['Vontade', 'pre']];
