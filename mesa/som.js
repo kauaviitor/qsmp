@@ -45,6 +45,9 @@ export const clique = () => { ruido(.03, .5, 3400, 1500, 3); tom(900, 420, .035,
 export const chia = () => { [0, 160, 300, 760, 980, 1500, 1720, 2300].forEach((t) => setTimeout(() => { ruido(.05, .3, 5200, 2600, 3); tom(118, 112, .09, .05, 'sawtooth'); }, t)); };
 export const queda = () => { tom(70, 30, 1.6, .4); ruido(1.2, .12, 300, 60, .6, 'lowpass'); };
 // ---------- portas e buscas
+// sangue: bolhas grossas e um chiado molhado; e o símbolo que racha
+export const sangra = (f = 1) => { ruido(1.1, .22 * f, 340, 120, .9, 'lowpass', (t) => Math.sin(Math.PI * t) * (.5 + .5 * Math.random())); for (let i = 0; i < 6; i++) setTimeout(() => { const g = 90 + Math.random() * 110; tom(g, g * 2.1, .07 + Math.random() * .07, .16 * f); }, 60 + i * 130 + Math.random() * 90); };
+export const racha = () => { [0, 70, 120, 260, 330, 520].forEach((t, i) => setTimeout(() => { ruido(.05, .6 - i * .07, 3400 - i * 300, 1100, 2.2); tom(210 - i * 18, 90, .07, .2, 'triangle'); }, t)); setTimeout(() => { tom(72, 26, 1.6, .6); ruido(1, .22, 900, 90, .6, 'lowpass'); }, 140); };
 export const range = (dur = 1.1) => { if (!ac) return; const n = 9 + Math.random() * 6 | 0; let q = 0; const f = 210 + Math.random() * 120; for (let i = 0; i < n; i++) { q += dur * 1000 / n * (.6 + Math.random() * .8); setTimeout(() => { ruido(.05, .22, f * (1 + i * .05), f * 1.1, 11); tom(f * (1 + i * .05) * 1.5, f * 1.4, .06, .035, 'sawtooth'); }, q); } };
 export const trinco = () => { ruido(.03, .45, 2400, 1200, 4); setTimeout(() => ruido(.04, .3, 1500, 800, 3), 60); };
 export const fecha = (forte) => { if (forte) { tom(88, 34, .5, .95); ruido(.22, .95, 900, 110, .5, 'lowpass'); setTimeout(() => ruido(.5, .12, 500, 200, 2), 60); } else { tom(140, 70, .12, .35); ruido(.06, .35, 1100, 400, .9); trinco(); } };
