@@ -15,6 +15,8 @@ import './espaco.js';
 import './volta.js';
 import './backup.js';
 import './personagem.js';
+import './livros.js';
+import './efeitos.js';
 import './editor-ficha.js';
 
 // Link de convite: .../qsmp/#c=QSMP-XXXX guarda o código para depois do login.
