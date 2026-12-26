@@ -430,11 +430,11 @@ export const Voz = {
     if (room) await Voz.sair();
     if (saindo) await saindo;
     cfg = normCfg(vz);
-    euInfo = { nome, papel }; euExtra = null; micOn = true; deaf = false;
+    euInfo = { nome, papel }; euExtra = null; micOn = papel !== 'ESPECTADOR'; deaf = false;
     base_(); avisarTrilha();
     // sem microfone a pessoa ainda entra para ouvir e ver a tela
     let erroMic = null;
-    if (!pipe.ok) { try { await abrirMic(); } catch (e) { erroMic = e; micOn = false; } }
+    if (!pipe.ok && micOn) { try { await abrirMic(); } /* quem só assiste entra calado, e o navegador só pede o microfone se a pessoa apertar o botão */ catch (e) { erroMic = e; micOn = false; } }
     room = joinRoom({ appId: APP_ID, password: codigo }, 'voz-' + codigo); volta = religar(room);
     const estado = room.makeAction('estado');
     info = estado;

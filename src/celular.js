@@ -66,7 +66,7 @@ async function criar(codigo, mestre) {
   // ---------- quem está na campanha ----------
   const camp = () => (mestre ? Rede.campanha(codigo) : Rede.campanhaDeOutro(codigo));
   function gente() {
-    const c = camp(), l = ((c && c.membros) || []).filter((m) => m.email && !(mestre && m.email === dono)), estao = new Set(); if (!c) return;
+    const c = camp(), l = ((c && c.membros) || []).filter((m) => m.email && !(m.espectador && m.charId == null) && !(mestre && m.email === dono)), estao = new Set(); if (!c) return;
     for (const m of l) { estao.add(m.email); const a = S.d.ag[m.email] = S.d.ag[m.email] || { ...APARELHO }; a.nome = str((m.charId != null && m.nome) || m.jogador || m.nome, 60) || 'Jogador'; a.foto = FOTO.test(m.foto || '') ? m.foto : ''; delete a.fora; }
     for (const [k, a] of Object.entries(S.d.ag)) if (!estao.has(k)) a.fora = 1;
   }

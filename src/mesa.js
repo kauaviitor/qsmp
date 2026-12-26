@@ -46,7 +46,8 @@ const entrega = (d, peerId, email) => { if (ouve) ouve(d, peerId, email); else i
 // tudo o que a mesa pode pedir ao site
 const ponte = (mestre) => ({
   mestre, eu: eu(), codigo, completa,
-  jogadores: () => membros().map((m) => ({ email: m.email, nome: m.charId != null && m.nome || m.jogador || 'Jogador' })),
+  espectador: !mestre && ((Rede.campanhaDeOutro(codigo) || {}).membros || []).some((m) => m.email === eu() && m.espectador && m.charId == null), // só assiste: vê o mapa e não mexe em nada
+  jogadores: () => membros().filter((m) => !m.espectador || m.charId != null).map((m) => ({ email: m.email, nome: m.charId != null && m.nome || m.jogador || 'Jogador' })),
   ficha: (email) => (site && site.ficha(codigo, email)) || {},
   pe: (email, v) => { if (site) site.pe(codigo, email, v, mestre ? [...emailDe].filter(([, e]) => e === email).map(([p]) => p)[0] : null); },
   pv: (email, v) => { if (site) site.pv(codigo, email, v, mestre ? [...emailDe].filter(([, e]) => e === email).map(([p]) => p)[0] : null); },

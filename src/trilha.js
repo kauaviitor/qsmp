@@ -351,7 +351,7 @@ function verSus() { if (!ouveVozes()) { clearTimeout(tSus); tSus = 0; } else if 
 
 // quem ouve o próximo efeito e de onde ele vem (só no PC do mestre)
 let alvo = 'todos', dir = 'normal', recado = '', tRec = 0;
-const jogadores = () => Voz.pessoas().filter((p) => !p.eu && p.papel !== 'MESTRE').map((p) => ({ id: p.id, nome: (p.extra && p.extra.como && p.extra.como.nome) || p.nome }));
+const jogadores = () => Voz.pessoas().filter((p) => !p.eu && p.papel !== 'MESTRE' && p.papel !== 'ESPECTADOR').map((p) => ({ id: p.id, nome: (p.extra && p.extra.como && p.extra.como.nome) || p.nome }));
 // quem saiu da call deixa de ser alvo, e o som nunca vai para todos por engano
 const alvoVale = () => alvo === 'todos' || alvo === 'eu' || jogadores().some((j) => j.id === alvo);
 const dizer = (s) => { recado = s; clearTimeout(tRec); tRec = setTimeout(() => { recado = ''; avisar(); }, 5000); avisar(); };

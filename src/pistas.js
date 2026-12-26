@@ -119,7 +119,7 @@ function temDe(codigo, email) {
 
 // ---------- mestre ----------
 const camp = (codigo) => (Rede.campanha ? Rede.campanha(codigo) : null);
-const membros = (codigo) => ((camp(codigo) || {}).membros || []).filter((m) => m.email && m.email !== eu());
+const membros = (codigo) => ((camp(codigo) || {}).membros || []).filter((m) => m.email && m.email !== eu() && !(m.espectador && m.charId == null));
 // uma mudança de cada vez, para uma não apagar a outra
 let fila = Promise.resolve();
 const emFila = (f) => (fila = fila.then(f).catch((e) => console.error(e)));
