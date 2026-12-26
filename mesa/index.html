@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="modos.css">
+<link rel="stylesheet" href="bestiario.css">
 </head>
 <body data-tela="abrindo" data-papel="jogador">
 <canvas id="palco" aria-label="Mapa da sessão com os tokens"></canvas>
@@ -68,6 +69,8 @@
     </div>
   </form>
 </dialog>
+<dialog id="bestiario" aria-labelledby="be-tit"><header><h2 id="be-tit">Bestiário</h2><button type="button" id="be-x" class="ic" aria-label="Fechar"></button></header><div id="be-corpo"></div></dialog>
+<div id="arte" role="dialog" aria-label="Imagem mostrada pelo mestre" hidden><img alt=""><button class="ic" aria-label="Fechar"></button></div>
 <div id="ordem" role="list" aria-label="Ordem dos turnos" hidden></div>
 <p id="agora" role="status" hidden></p>
 <div id="cartaz" aria-hidden="true" hidden></div>
