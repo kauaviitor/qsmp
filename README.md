@@ -47,6 +47,7 @@ Sem build. Sirva a pasta com qualquer servidor estático (ex.: `npx serve .`) e 
 - `src/efeitos.js` — o que cada origem, poder, item, modificação e maldição soma sozinho. As tabelas ligam o nome a uma lista de `[o que, quanto, em quê]`; o formato está explicado no começo do arquivo. Para automatizar algo novo, basta uma linha na tabela certa. A ficha guarda só as escolhas (`mods`, `mald`, `esc`, `ativos`), nunca o resultado da conta.
 - `src/backup.js` — baixa e restaura tudo da conta num arquivo `.qsmp`. `src/espaco.js` avisa quando o navegador fica sem espaço. `src/janela.js` tem as janelas dos três.
 - `src/personagem.js` — exporta e importa um personagem num arquivo `.ficha`. Leva todos os campos do personagem, então o que for dele deve ficar guardado no próprio personagem.
+- `mesa/tres.js` — o mapa em 3D: a planta da mesa ganha relevo na tela de todos quando o mestre abre. O motor da cena fica em `mesa/furna/` (a pedra em `furna.bin`, as texturas em `tex/`, os tokens com relevo em `img/`) e só é baixado no mapa da Furna. As paredes do 2D estão em `mesa/img/furna.json`.
 - `trilhas/` — músicas de Kevin MacLeod (CC BY 4.0) e, em `trilhas/sons/`, gravações do BigSoundBank e do Freesound (CC0). Ver `trilhas/CREDITOS.md`.
 - `vendor/` — cópias locais do React, do Trystero e do RNNoise (assim o site não depende de CDN).
 - `design/Estetica.dc.html` — referência da estética.
