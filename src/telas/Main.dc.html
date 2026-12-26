@@ -655,6 +655,7 @@ Lembrar de mim por 30 dias
 </div>
 <sc-if value="{{pHasCodeErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 4px 0 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 21px; color: #C25B5B">{{pCodeErr}}</p></sc-if>
 <p style="margin: 4px 0 0; font-size: 13px; color: #6E6E6E">{{pJoinHint}}</p>
+<p style="margin: 2px 0 0; font-size: 13px; color: #8F8F8F">Não vai jogar? <button type="button" onClick="{{joinVer}}" style="min-height: 40px; padding: 0 2px; border: 0; background: transparent; color: #EDEDED; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Entrar como espectador</button></p>
 </form>
 
 <div style="margin-top: 56px; display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #1F1F1F; padding-bottom: 10px; animation: fadeUp .6s ease .1s both">
@@ -705,9 +706,17 @@ Lembrar de mim por 30 dias
 </div>
 </sc-if>
 
+<sc-if value="{{pcVer}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 52px; padding: 8px 2px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; animation: fadeUp .6s ease both">
+<span style="font-size: 15px; font-weight: 500; color: #EDEDED">Espectador</span>
+<span style="font-size: 12px; color: #8F8F8F">Você entra na call e vê o mapa, sem personagem.</span>
+<button onClick="{{pcTrocar}}" class="lnk" style="margin-left: auto">jogar com um personagem</button>
+</div>
+</sc-if>
+
 <sc-if value="{{pcChoosing}}" hint-placeholder-val="{{ true }}">
 <div style="padding: 16px 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; animation: fadeUp .5s ease both">
-<span style="font-size: 13px; color: #8F8F8F">Escolha quem vai jogar nesta mesa.</span>
+<span style="font-size: 13px; color: #8F8F8F">Escolha quem vai jogar nesta mesa.<sc-if value="{{pcPodeVer}}" hint-placeholder-val="{{ true }}"> Ou <button onClick="{{pcSoVer}}" style="min-height: 40px; padding: 0 2px; border: 0; background: transparent; color: #EDEDED; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">entre só para assistir</button>.</sc-if></span>
 <sc-if value="{{pcCanCancel}}" hint-placeholder-val="{{ false }}"><button onClick="{{pcCancelTrocar}}" style="min-height: 40px; padding: 0 2px; border: 0; background: transparent; color: #8A8A8A; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; cursor: pointer">cancelar</button></sc-if>
 </div>
 <sc-if value="{{pcNoMyChars}}" hint-placeholder-val="{{ false }}">
@@ -2987,8 +2996,8 @@ class Component extends DCLogic {
   entrarVoz(codigo) {
     if (!window.QSMP_VOZ || !codigo) return;
     this.vozCodigo = codigo;
-    this.setState({ mic: true, deaf: false, vozErro: '' });
-    const papel = this.state.liveKey ? 'JOGADOR' : 'MESTRE';
+    this.setState({ mic: !(this.state.liveKey && this.souEspectador()), deaf: false, vozErro: '' });
+    const papel = this.state.liveKey ? (this.souEspectador() ? 'ESPECTADOR' : 'JOGADOR') : 'MESTRE';
     window.QSMP_VOZ.entrar(codigo, this.state.name, papel, this.state.vz).catch((e) => {
       console.error(e);
       const naMesa = window.QSMP_VOZ.on;
@@ -2997,6 +3006,8 @@ class Component extends DCLogic {
       this.setState({ mic: false, vozErro: naMesa ? motivo + ' Você está na mesa só ouvindo.' : 'A voz não conectou. Confira a internet e tente sair e entrar de novo.' });
     });
   }
+  // quem entrou só para assistir: está na campanha, sem personagem
+  souEspectador(x) { const y = x || this.allCamps().find((k) => k.key === this.state.liveKey), m = y && (y.c.membros || []).find((k) => k.email === this.state.email); return !!(m && m.espectador && m.charId == null); }
   // jogador entra na sessão ao vivo de uma campanha (x = { dono, c, key })
   joinLive(x) {
     const av = x.c.aoVivo; if (!av) return;
@@ -3055,7 +3066,7 @@ class Component extends DCLogic {
   // celular dos jogadores: o mestre abre o tablet, o jogador abre o aparelho dele
   valsCelular(codigo) {
     const CE = window.QSMP_CELULAR, n = CE && codigo ? CE.quantas(codigo) : 0;
-    return { tem: !!(CE && codigo), n: n > 99 ? '99' : n, temN: n > 0, txt: n === 0 ? 'Celular' : n === 1 ? 'Celular, 1 mensagem nova' : 'Celular, ' + n + ' mensagens novas', abrir: () => { if (CE) CE.abrir(codigo); } };
+    const y = codigo && this.allCamps().find((k) => k.c.codigo === codigo); return { tem: !!(CE && codigo && !(y && y.dono !== this.state.email && this.souEspectador(y))), n: n > 99 ? '99' : n, temN: n > 0, txt: n === 0 ? 'Celular' : n === 1 ? 'Celular, 1 mensagem nova' : 'Celular, ' + n + ' mensagens novas', abrir: () => { if (CE) CE.abrir(codigo); } };
   }
   // a aba de pistas dentro do inventário: as lanternas e as pistas que essa pessoa carrega
   valsBolsa(id, naAba) {
@@ -3149,7 +3160,7 @@ class Component extends DCLogic {
     const pistas = !souMestre && this.valsPistas(this.vozCodigo).tem;
     return {
       mesaRef: this.mesaRef || (this.mesaRef = (el) => { if (window.QSMP_MESA) window.QSMP_MESA.lugar(el); }),
-      msTelaCls: noMapa ? 'no-mapa' : '', msLugar: aberta && !noMapa ? 'visibility:hidden' : '', msFora: !noMapa, msTira: noMapa && livre, msVoltar: aberta && !noMapa, msLivro: souMestre && livre, msPistas: pistas && livre, msCel: !!this.vozCodigo && livre, msCelDir: souMestre || pistas ? '76px' : '20px', msGuia: livre, msGuiaDir: 20 + 56 * ((souMestre || pistas ? 1 : 0) + (this.vozCodigo ? 1 : 0)) + 'px', abrirGuia: this.abrirGuia,
+      msTelaCls: noMapa ? 'no-mapa' : '', msLugar: aberta && !noMapa ? 'visibility:hidden' : '', msFora: !noMapa, msTira: noMapa && livre, msVoltar: aberta && !noMapa, msLivro: souMestre && livre, msPistas: pistas && livre, msCel: !!this.vozCodigo && livre && (souMestre || !this.souEspectador()), msCelDir: souMestre || pistas ? '76px' : '20px', msGuia: livre, msGuiaDir: 20 + 56 * ((souMestre || pistas ? 1 : 0) + (this.vozCodigo ? 1 : 0)) + 'px', abrirGuia: this.abrirGuia,
       msRostos: rostos, msSemRostos: !rostos, msEsconde: () => this.setState({ msSemRostos: rostos }), msEscondeTxt: rostos ? 'Esconder os rostos' : 'Mostrar os rostos',
       msMicCls: 'ms-bot' + (s.mic ? '' : ' off'), msChamada: () => M.verChamada(true), msMapa: () => M.verChamada(false),
       abrirMapa: () => this.setState({ livroAba: 'mapa' }), mpFora: !aberta, mpDentro: aberta,
@@ -3382,7 +3393,7 @@ class Component extends DCLogic {
     const sub = f ? ['NEX ' + f.nex + '%', f.classe && OP.classes[f.classe] ? OP.classes[f.classe].label : '', (origemDe(f) || {}).nome || ''].filter(Boolean).join(' · ') : 'sem ficha ainda';
     return { charId: ch.id, nome: ch.nome, foto: ch.foto || '', sub: sub };
   }
-  joinCamp(e) {
+  joinCamp(e, ver) {
     if (e && e.preventDefault) e.preventDefault();
     let code = this.state.pCode.trim().toUpperCase().replace(/\s+/g, '');
     if (!code) { this.setState({ pCodeErr: 'Digite o código que o mestre passou.' }); return; }
@@ -3391,8 +3402,8 @@ class Component extends DCLogic {
     const entrar = (hit) => {
       if (hit.dono === this.state.email) { this.setState({ pBuscando: false, pCodeErr: 'Essa campanha é sua. Abra pelo lado do mestre.' }); return; }
       if (!(hit.c.membros || []).some((m) => m.email === this.state.email)) {
-        this.updCamp(hit.dono, hit.c.id, (c) => Object.assign(c, { membros: (c.membros || []).concat([{ email: this.state.email, jogador: this.state.name, charId: null, entrou: Date.now() }]) }));
-      }
+        this.updCamp(hit.dono, hit.c.id, (c) => Object.assign(c, { membros: (c.membros || []).concat([{ email: this.state.email, jogador: this.state.name, charId: null, espectador: !!ver, entrou: Date.now() }]) }));
+      } else if (ver) this.assistirCamp(hit);
       this.setState({ pBuscando: false, pCode: '', pCodeErr: '', pTab: 'camps', pCampKey: hit.dono + '|' + hit.c.id, pcTrocar: false, pcLeaveAsk: false });
     };
     const local = this.allCamps().find((x) => x.c.codigo === code);
@@ -3411,7 +3422,12 @@ class Component extends DCLogic {
     this.setState({ pCampKey: x.key, pcTrocar: false, pcLeaveAsk: false });
   }
   setPCampChar(x, ch) {
-    this.updCamp(x.dono, x.c.id, (c) => Object.assign(c, { membros: (c.membros || []).map((m) => m.email === this.state.email ? Object.assign({}, m, ch ? this.charSnap(ch) : { charId: null, nome: '', foto: '', sub: '' }) : m) }));
+    this.updCamp(x.dono, x.c.id, (c) => Object.assign(c, { membros: (c.membros || []).map((m) => m.email === this.state.email ? Object.assign({}, m, ch ? this.charSnap(ch) : { charId: null, nome: '', foto: '', sub: '' }, { espectador: false }) : m) }));
+    this.setState({ pcTrocar: false });
+  }
+  // só assistir: quem já tem personagem na mesa continua com ele
+  assistirCamp(x) {
+    this.updCamp(x.dono, x.c.id, (c) => Object.assign(c, { membros: (c.membros || []).map((m) => m.email === this.state.email && m.charId == null ? Object.assign({}, m, { espectador: true }) : m) }));
     this.setState({ pcTrocar: false });
   }
   leavePCamp(x) {
@@ -4106,7 +4122,7 @@ class Component extends DCLogic {
             if (Date.now() - ot.t > 8000 || ['pv', 'san', 'pe'].every((k) => ot[k] == null || ot[k] === como[k])) this.otimista.delete(p.id);
             else { como = Object.assign({}, como); ['pv', 'san', 'pe'].forEach((k) => { if (ot[k] != null) como[k] = ot[k]; }); }
           }
-          const papel = p.eu ? (souMestre ? 'MESTRE' : 'JOGADOR') : (p.papel || 'JOGADOR');
+          const papel = p.eu ? (souMestre ? 'MESTRE' : this.souEspectador() ? 'ESPECTADOR' : 'JOGADOR') : (p.papel || 'JOGADOR');
           const nomeP = p.eu ? s.name : p.nome;
           const face = ex.foto || (como && (como.foto || como.recorte)) || '';
           const pv = como && como.pvMax ? { c: como.pv, m: como.pvMax } : null;
@@ -4302,18 +4318,18 @@ class Component extends DCLogic {
         const cur = s.pTab === 'camps' && s.pCampKey ? ac.find((x) => x.key === s.pCampKey) : null;
         const vivas = mine.filter((x) => x.c.aoVivo && Date.now() - x.c.aoVivo.inicio < 12 * 3600e3 && !(cur && cur.key === x.key)).slice(0, 1);
         const meM = cur ? (cur.c.membros || []).find((m) => m.email === s.email) : null;
-        const hasChar = !!(meM && meM.charId != null);
+        const hasChar = !!(meM && meM.charId != null), vendo = !!(meM && meM.espectador && !hasChar);
         const tabSt = (on) => "position:relative;pointer-events:auto;min-height:44px;padding:0 4px;border:0;background:transparent;font-family:Caveat,'Segoe Print',cursive;font-size:27px;font-weight:700;cursor:pointer;transition:color .3s ease;color:" + (on ? '#EDEDED' : '#6E6E6E');
         const used = {}; mine.forEach((x) => { const m = x.c.membros.find((mm) => mm.email === s.email); if (m && m.charId != null) used[m.charId] = x.c.nome; });
         return {
           pTabs: [['chars', 'personagens'], ['camps', 'campanhas']].map((t) => { const on = (s.pTab || 'chars') === t[0]; return { label: t[1], on: on, cur: on ? 'page' : 'false', style: tabSt(on), pick: () => this.setState({ pTab: t[0], focusId: null, pCampKey: null, pcTrocar: false, pcLeaveAsk: false }) }; }),
           pTabChars: s.pTab !== 'camps', pTabCamps: s.pTab === 'camps',
           pcList: s.pTab === 'camps' && !cur, pcDetail: !!cur,
-          pCode: s.pCode, setPCode: (e) => this.setState({ pCode: e.target.value.toUpperCase(), pCodeErr: '' }), joinCamp: (e) => this.joinCamp(e),
+          pCode: s.pCode, setPCode: (e) => this.setState({ pCode: e.target.value.toUpperCase(), pCodeErr: '' }), joinCamp: (e) => this.joinCamp(e), joinVer: () => this.joinCamp(null, true),
           pHasCodeErr: !!s.pCodeErr, pCodeErr: s.pCodeErr,
           pJoinHint: s.pBuscando ? 'Procurando a mesa do mestre… (até 15 segundos)' : 'Peça o código ou o link ao mestre. Ele aparece em “Convidar jogadores”, dentro da campanha. O mestre precisa estar com o site aberto.',
           pCampCount: mine.length, pNoCamps: mine.length === 0,
-          pCamps: mine.map((x, i) => { const m = x.c.membros.find((mm) => mm.email === s.email); const n = x.c.membros.filter((mm) => mm.charId != null).length; return { nome: x.c.nome, sub: ['mestre: ' + (x.c.mestre || x.dono.split('@')[0]), n === 1 ? '1 personagem na mesa' : n + ' personagens na mesa'].join(' · '), meu: m && m.charId != null ? m.nome : 'sem personagem', meuStyle: (m && m.charId != null) ? "font-family:Caveat,'Segoe Print',cursive;font-size:24px;color:#EDEDED" : "font-family:Caveat,'Segoe Print',cursive;font-size:22px;color:#6E6E6E", open: () => this.openPCamp(x), anim: 'animation:fadeUp .5s ease ' + (0.05 + i * 0.06).toFixed(2) + 's both' }; }),
+          pCamps: mine.map((x, i) => { const m = x.c.membros.find((mm) => mm.email === s.email); const n = x.c.membros.filter((mm) => mm.charId != null).length; return { nome: x.c.nome, sub: ['mestre: ' + (x.c.mestre || x.dono.split('@')[0]), n === 1 ? '1 personagem na mesa' : n + ' personagens na mesa'].join(' · '), meu: m && m.charId != null ? m.nome : m && m.espectador ? 'espectador' : 'sem personagem', meuStyle: (m && m.charId != null) ? "font-family:Caveat,'Segoe Print',cursive;font-size:24px;color:#EDEDED" : "font-family:Caveat,'Segoe Print',cursive;font-size:22px;color:#6E6E6E", open: () => this.openPCamp(x), anim: 'animation:fadeUp .5s ease ' + (0.05 + i * 0.06).toFixed(2) + 's both' }; }),
           pcNome: cur ? cur.c.nome : '', pcDesc: cur ? (cur.c.desc || '') : '', pcHasDesc: !!(cur && cur.c.desc),
           pcMeta: cur ? ('ORDEM PARANORMAL · MESTRE: ' + (cur.c.mestre || cur.dono.split('@')[0]).toUpperCase()) : '',
           pcBack: () => this.setState({ pCampKey: null, pcTrocar: false, pcLeaveAsk: false }),
@@ -4338,7 +4354,7 @@ class Component extends DCLogic {
           pcAoVivo: !!(cur && cur.c.aoVivo && Date.now() - cur.c.aoVivo.inicio < 12 * 3600e3),
           pcLiveTitulo: cur && cur.c.aoVivo ? cur.c.aoVivo.titulo : '',
           pcJoinLive: () => cur && this.joinLive(cur),
-          pcHasChar: hasChar && !s.pcTrocar, pcChoosing: !!cur && (!hasChar || s.pcTrocar), pcCanCancel: hasChar && s.pcTrocar,
+          pcHasChar: hasChar && !s.pcTrocar, pcVer: vendo && !s.pcTrocar, pcPodeVer: !hasChar && !vendo, pcSoVer: () => cur && this.assistirCamp(cur), pcChoosing: !!cur && (!(hasChar || vendo) || s.pcTrocar), pcCanCancel: (hasChar || vendo) && s.pcTrocar,
           pcCharNome: meM ? meM.nome || '' : '', pcCharSub: meM ? meM.sub || '' : '', pcCharFoto: meM ? meM.foto || '' : '', pcCharHasFoto: !!(meM && meM.foto), pcCharNoFoto: !(meM && meM.foto), pcCharIni: ((meM && meM.nome) || '?').charAt(0).toUpperCase(),
           pcOpenFicha: () => { if (!meM) return; const ch = s.chars.find((c) => c.id === meM.charId); if (!ch) return; if (ch.ficha && (!ch.ficha.etapa || ch.ficha.etapa === 'pronta')) this.openFicha(ch.id); else this.startFicha(ch.id); },
           pcTrocar: () => this.setState({ pcTrocar: true }), pcCancelTrocar: () => this.setState({ pcTrocar: false }),
@@ -4364,7 +4380,7 @@ class Component extends DCLogic {
       bookStyle: 'position:relative;width:min(960px,100%);aspect-ratio:960/600;transform-style:preserve-3d;' + (s.bookAnim === 'out' ? 'animation:bookOut .75s cubic-bezier(.5,0,.75,0) both' : s.bookAnim === 'back' ? 'animation:bookBack .8s cubic-bezier(.2,.7,.2,1) both' : 'animation:bookIn 2.5s cubic-bezier(.5,0,.15,1) .35s both'),
       inCamp: s.inCamp && !!oc,
       abrirGuia: this.abrirGuia, campPistas: () => this.abrirPistas(this.campCode()), campCel: this.valsCelular(this.campCode()),
-      campChars: ((oc && oc.membros) || []).map((m) => { const has = m.charId != null, ask = s.mRemove === m.email; return { nome: has ? m.nome : 'sem personagem', foto: has ? (m.foto || '') : '', hasFoto: has && !!m.foto, noFoto: !(has && m.foto), ini: has ? (m.nome || '?').charAt(0).toUpperCase() : '·', sub: has ? (m.sub || 'sem ficha') : 'ainda escolhendo quem vai jogar', jogador: (m.jogador || '').toUpperCase(), temFicha: has, fichaTitle: 'Abrir e editar a ficha de ' + (m.nome || ''), verFicha: () => this.abrirFichaRemota(oc.codigo, m.email, m.jogador || m.nome), rmLabel: ask ? 'confirmar remoção' : 'remover', rmStyle: ask ? 'color:#F0565B' : '', remove: () => { if (!ask) { this.setState({ mRemove: m.email }); return; } this.updCamp(this.state.email, oc.id, (c) => Object.assign(c, { membros: (c.membros || []).filter((x) => x.email !== m.email) })); this.setState({ mRemove: null }); } }; }),
+      campChars: ((oc && oc.membros) || []).map((m) => { const has = m.charId != null, ask = s.mRemove === m.email; return { nome: has ? m.nome : m.espectador ? 'espectador' : 'sem personagem', foto: has ? (m.foto || '') : '', hasFoto: has && !!m.foto, noFoto: !(has && m.foto), ini: has ? (m.nome || '?').charAt(0).toUpperCase() : '·', sub: has ? (m.sub || 'sem ficha') : m.espectador ? 'entra na call só para assistir' : 'ainda escolhendo quem vai jogar', jogador: (m.jogador || '').toUpperCase(), temFicha: has, fichaTitle: 'Abrir e editar a ficha de ' + (m.nome || ''), verFicha: () => this.abrirFichaRemota(oc.codigo, m.email, m.jogador || m.nome), rmLabel: ask ? 'confirmar remoção' : 'remover', rmStyle: ask ? 'color:#F0565B' : '', remove: () => { if (!ask) { this.setState({ mRemove: m.email }); return; } this.updCamp(this.state.email, oc.id, (c) => Object.assign(c, { membros: (c.membros || []).filter((x) => x.email !== m.email) })); this.setState({ mRemove: null }); } }; }),
       campCharCount: ((oc && oc.membros) || []).length, campNoChars: !((oc && oc.membros) || []).length,
       campNome: oc ? oc.nome : '', campDesc: oc ? oc.desc : '', campHasDesc: !!(oc && oc.desc), campCapa: oc ? oc.capa : '', campHasCapa: !!(oc && oc.capa),
       closeCamp: () => this.closeCamp(),
