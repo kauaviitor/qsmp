@@ -1,6 +1,7 @@
 // O que cada ritual faz, em uma linha, com as nossas palavras: [normal, discente, verdadeiro].
 // Nome, elemento, círculo, custo, resistência e requisito vêm de mesa/rituais.js; aqui fica só o resumo.
 export const RESUMOS = {
+  'Oráculo da Gula': ['Dê um bônus, uma penalidade ou uma mudança simples em um ritual, por 3 turnos. Custa também metade da Sanidade atual. Até 1 condição ativa.', 'Também muda o alvo de um ritual, passa uma condição para outra pessoa ou dá resistência. Até 2 condições ativas.', 'Também troca ou anula um efeito que não seja dano, ou muda alguém de lugar. Até 3 condições ativas.', 'Também cria objetos ou invoca criaturas. Até 4 condições ativas.'],
   'Alterar Destino': ['+15 em um teste de resistência seu, ou na sua Defesa contra um ataque.', , 'Vale para um aliado por perto.'],
   'Alterar Memória': ['Muda ou apaga até 1 hora da memória de alguém. A lembrança volta em 1d4 dias.', , 'Alcança até 24 horas.'],
   'Amaldiçoar Arma': ['A arma ou munição causa +1d6 do elemento que você escolheu ao aprender.', '+2d6.', '+4d6.'],

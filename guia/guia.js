@@ -19,15 +19,15 @@ const limite = () => (G.nex >= 99 ? 20 : Math.round(G.nex / 5)), dt = () => 10 +
 
 // ---------- rituais: junta a lista da mesa com o nosso resumo ----------
 const RIT = RITUAIS.map((r) => {
-  const t = r.t.replace(/\s+/g, ' '), m = /^Execução: (.+?) Alcance: (.+?) (?:Alvo|Área|Efeito)/.exec(t) || [], s = RESUMOS[r.n] || [];
+  const t = r.t.replace(/\s+/g, ' '), m = /^Execução: (.+?) Alcance: (.+?) (?:Alvo|Área|Efeito)/.exec(t) || [], p = r.t.split('\n\n').slice(1), s = RESUMOS[r.n] || [p[0], ...['Discente', 'Verdadeiro'].map((q) => (p.find((x) => x.startsWith(q)) || '').replace(/^.*?: /, ''))]; // sem resumo nosso, vale o texto da ficha, que já é curto
   const pede = (v) => { const i = t.search(new RegExp(v + ' ?\\(')), j = v === 'Discente' ? t.search(/Verdadeiro ?\(/) : -1, x = i < 0 ? null : /Requer (\d)º círculo( e afinidade)?|Requer (afinidade)/.exec(t.slice(i, j > i ? j : undefined)); return !x ? '' : x[3] ? 'com afinidade' : `com ${x[1]}º círculo${x[2] ? ' e afinidade' : ''}`; };
-  return { ...r, acao: m[1] || '', alcance: m[2] || '', versoes: r.v.map(([nome, pe]) => ({ nome, pe, txt: s[{ Normal: 0, Discente: 1, Verdadeiro: 2 }[nome]] || '', pede: nome === 'Normal' ? '' : pede(nome) })), acha: plano([r.n, ELEM[r.e], s.join(' '), 'ritual'].join(' ')) };
+  return { ...r, acao: m[1] || '', alcance: m[2] || '', versoes: r.v.map(([nome, pe]) => ({ nome, pe, txt: s[{ Normal: 0, Discente: 1, Verdadeiro: 2 }[nome] ?? r.v.findIndex((x) => x[0] === nome)] || '', pede: nome === 'Normal' ? '' : pede(nome) })), acha: plano([r.n, ELEM[r.e], s.join(' '), 'ritual'].join(' ')) };
 });
 const ritual = (r) => `<details class="rit" name="rit" style="--c:var(--${r.e.toLowerCase()})">
-<summary>${r.s ? `<img src="../rituais/${r.s}.png" alt="" width="44" height="44" loading="lazy">` : '<i class="sem"></i>'}<span><b>${r.n}</b><small><i></i>${ELEM[r.e]}, ${r.c}º círculo</small></span><span class="res">${r.versoes[0].txt}</span></summary>
+<summary>${r.s ? `<img src="../rituais/${r.s}.png" alt="" width="44" height="44" loading="lazy">` : '<i class="sem"></i>'}<span><b>${r.n}</b><small><i></i>${ELEM[r.e]}, ${r.cs ? `${r.cs[0]}º ao ${r.cs[r.cs.length - 1]}` : r.c}º círculo</small></span><span class="res">${r.versoes[0].txt}</span></summary>
 <dl><div><dt>Ação</dt><dd>${r.acao}</dd></div><div><dt>Alcance</dt><dd>${r.alcance}</dd></div><div><dt>Dura</dt><dd>${r.d || 'na hora'}</dd></div><div><dt>Resistência</dt><dd>${r.r ? `${r.r}, DT ${dt()}` : 'não tem'}</dd></div></dl>
 <ol>${r.versoes.map((v) => `<li${v.pe > limite() ? ' class="alto"' : ''}><h4>${v.nome} <em>${v.pe} PE</em></h4><p>${v.txt}</p><small>${[v.pe > limite() ? `Passa do seu limite de ${limite()} PE` : '', v.pede && 'Só ' + v.pede, r.e === 'MEDO' ? `Preço: ${v.pe} de Sanidade, e ${{ Normal: 1, Discente: 2, Verdadeiro: 3 }[v.nome]} para sempre` : `Preço: Ocultismo DT ${20 + v.pe}`].filter(Boolean).join('. ')}</small></li>`).join('')}</ol></details>`;
-const filtrados = () => RIT.filter((r) => (!G.el || r.e === G.el) && (!G.circ || r.c === G.circ)).sort((a, b) => a.c - b.c || a.n.localeCompare(b.n, 'pt'));
+const filtrados = () => RIT.filter((r) => (!G.el || r.e === G.el) && (!G.circ || (r.cs || [r.c]).includes(G.circ))).sort((a, b) => a.c - b.c || a.n.localeCompare(b.n, 'pt'));
 
 // ---------- peças ----------
 const passos = (l) => `<ol class="passos">${l.map((x) => `<li><h3>${x.t}${pag(x.p)}</h3>${x.h}</li>`).join('')}</ol>`;
