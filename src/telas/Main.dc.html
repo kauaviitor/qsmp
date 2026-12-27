@@ -293,6 +293,7 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .livro-tag{flex:none;padding:3px 9px;border:1px solid #3B3426;border-radius:999px;font-size:10px;line-height:1.3;color:#C9AF7C;white-space:nowrap}
 @media(max-width:1240px){.habhead .livro-tag{flex:0 1 auto;min-width:0;white-space:normal;border-radius:9px;text-align:center}}
 .de-livro{display:inline-block;margin-top:10px;font-size:12px;color:#C9AF7C}
+.perde-so{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:#F0A3A3}
 .soma-so{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:#9CC3A5}
 .tr-chips{display:flex;flex-wrap:wrap;gap:6px}
 .tr-chip{min-height:32px;max-width:100%;padding:0 12px;border:1px solid #2A2A2A;border-radius:999px;background:transparent;color:#B0B0B0;font:inherit;font-size:12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:all .2s ease}
@@ -308,6 +309,17 @@ button:focus-visible{outline:2px solid #EDEDED;outline-offset:3px}
 .ms-rosto video,.ms-rosto>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}.ms-rosto.eu video{transform:scaleX(-1)}.ms-rosto .ms-ini{position:absolute;inset:0 0 10px;display:grid;place-items:center;font-family:Caveat,'Segoe Print',cursive;font-size:28px;font-weight:700;color:#BDBDBD}
 .ms-nome{position:absolute;left:0;right:0;bottom:0;padding:12px 7px 5px;text-align:left;font-size:11px;line-height:1.1;color:#EDEDED;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0))}.ms-vida{position:absolute;left:0;bottom:0;height:2px;background:#E0392B;transition:width .45s ease}
 .ms-mudo{position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#D98C8C}
+/* som de uma pessoa: volume só para mim e silenciar para todos (mestre) */
+.ps-card{position:fixed;z-index:73;top:76px;right:16px;width:300px;max-width:calc(100% - 32px);box-sizing:border-box;padding:18px 20px 20px;border-radius:16px;background:#111111;border:1px solid #222222;box-shadow:0 24px 60px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:12px;animation:fpIn .4s cubic-bezier(.2,.8,.2,1) both}
+.ps-som{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;background:#161616;border:1px solid #222222}
+.ps-linha{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:#A1A1A1}
+.ps-linha span{color:#EDEDED;font-variant-numeric:tabular-nums}
+.ps-nota{font-size:11px;color:#6E6E6E}
+.ps-calar{display:flex;align-items:center;justify-content:center;gap:8px;min-height:38px;margin-top:2px;padding:0 12px;border:1px solid #2A2A2A;border-radius:10px;background:#1C1C1C;color:#E6E6E6;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s ease,border-color .2s ease,color .2s ease}
+.ps-calar:hover{background:#242424}
+.ps-calar.on{background:#3A1514;border-color:#7A2A26;color:#FFB4AC}
+.ps-calar:focus-visible{outline:2px solid #EDEDED;outline-offset:2px}
+.ps-aviso{font-size:12px;color:#FFB4AC}
 .ms-bot{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:rgba(12,12,12,.55);color:#D4D4D4;display:grid;place-items:center;cursor:pointer;transition:background .2s ease,color .2s ease}.ms-bot:hover{background:#262626;color:#FFFFFF}.ms-bot.off{color:#D98C8C}.ms-bot svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ms-volta{position:absolute;z-index:3;left:20px;top:18px;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:#EDEDED;color:#0A0A0A;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .ms-mapa{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
@@ -799,9 +811,9 @@ Lembrar de mim por 30 dias
 <div style="min-height: 100%; box-sizing: border-box; padding: 76px 24px 40px; display: flex; align-items: center; justify-content: center; perspective: 2400px">
 <div style="{{bookStyle}}">
 <div aria-hidden="true" style="position: absolute; left: 4%; right: 4%; bottom: -7%; height: 14%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,.75) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,0) 72%); transform: translateZ(-40px)"></div>
-<div aria-hidden="true" style="position: absolute; left: 50%; top: -7px; bottom: -7px; right: -8px; border-radius: 0 14px 14px 0; background: #101010; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); transform: translateZ(-3px)"></div>
+<div aria-hidden="true" style="position: absolute; left: 50%; top: -7px; bottom: -7px; right: -8px; border-radius: 0 14px 14px 0; background: #1C0A0B; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); transform: translateZ(-3px)"></div>
 
-<div style="position: absolute; left: 50%; top: 0; width: 50%; height: 100%; box-sizing: border-box; border-radius: 0 10px 10px 0; background: linear-gradient(to right, rgba(0,0,0,.16) 0%, rgba(0,0,0,0) 9%), #ECEAE4; box-shadow: 1px 1px 0 #D6D3CA, 2px 2px 0 #C8C5BB, 3px 3px 0 #B9B6AC, 4px 4px 0 #A9A69C; color: #141414; overflow: hidden">
+<div style="position: absolute; left: 50%; top: 0; width: 50%; height: 100%; box-sizing: border-box; border-radius: 0 10px 10px 0; background: linear-gradient(to right, rgba(0,0,0,.16) 0%, rgba(0,0,0,0) 9%), var(--caderno-dir) center / 100% 100%, #E9DEC8; box-shadow: 1px 1px 0 #D6D3CA, 2px 2px 0 #C8C5BB, 3px 3px 0 #B9B6AC, 4px 4px 0 #A9A69C; color: #141414; overflow: hidden">
 <div style="height: 100%; box-sizing: border-box; overflow-y: auto; padding: 34px 34px 26px 40px; animation: fadeIn .8s ease 2.7s both">
 
 <sc-if value="{{creating}}" hint-placeholder-val="{{ false }}">
@@ -865,18 +877,16 @@ Lembrar de mim por 30 dias
 </div>
 
 <div style="position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: left center; transform: rotateY(-180deg); transform-style: preserve-3d; animation: coverOpen 1.5s cubic-bezier(.6,0,.2,1) 1.55s both">
-<div aria-hidden="true" style="position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 0 12px 12px 0; background: radial-gradient(circle at 30% 18%, #2A2A2A 0%, #161616 45%, #0C0C0C 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 10px 0 18px rgba(0,0,0,.6); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
-<div style="position: absolute; inset: 16px; border: 1px dashed rgba(255,255,255,.09); border-radius: 0 6px 6px 0"></div>
-<svg aria-hidden="true" viewBox="0 0 100 100" width="70" height="70" style="overflow: visible"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="rgba(237,237,237,.6)" stroke-width="2.4" stroke-linejoin="round"></path></svg>
-<span style="font-size: 13px; font-weight: 600; letter-spacing: .4em; padding-left: .4em; color: rgba(237,237,237,.75)">QSMP</span>
-<span style="font-size: 12px; letter-spacing: .12em; color: rgba(237,237,237,.45)">CADERNO DO MESTRE</span>
+<div aria-hidden="true" style="position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 0 12px 12px 0; background: linear-gradient(to right, rgba(0,0,0,.55) 0%, rgba(255,255,255,.07) 3.5%, rgba(0,0,0,.6) 6.6%, rgba(0,0,0,0) 10%), var(--caderno-frente) right / 93% 100% no-repeat, #1C0A0B; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), inset 0 0 26px rgba(0,0,0,.45)">
 </div>
-<div style="position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg); border-radius: 10px 0 0 10px; background: linear-gradient(to left, rgba(0,0,0,.16) 0%, rgba(0,0,0,0) 9%), #ECEAE4; box-shadow: -1px 1px 0 #D6D3CA, -2px 2px 0 #C8C5BB, -3px 3px 0 #B9B6AC, -8px 0 0 0 #101010, -8px -7px 0 0 #101010, -8px 7px 0 0 #101010, 0 -7px 0 0 #101010, 0 7px 0 0 #101010; color: #141414; box-sizing: border-box; padding: 34px 40px 26px 34px; display: flex; flex-direction: column">
+<div style="position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg); border-radius: 10px 0 0 10px; background: linear-gradient(to left, rgba(0,0,0,.16) 0%, rgba(0,0,0,0) 9%), var(--caderno-esq) center / 100% 100%, #E9DEC8; box-shadow: -1px 1px 0 #D6D3CA, -2px 2px 0 #C8C5BB, -3px 3px 0 #B9B6AC, -8px 0 0 0 #1C0A0B, -8px -7px 0 0 #1C0A0B, -8px 7px 0 0 #1C0A0B, 0 -7px 0 0 #1C0A0B, 0 7px 0 0 #1C0A0B; color: #141414; box-sizing: border-box; padding: 34px 40px 26px 34px; display: flex; flex-direction: column">
 <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; animation: fadeIn .8s ease 2.7s both">
 <span style="font-size: 12px; letter-spacing: .18em; color: #5C5A55">CADERNO DO MESTRE</span>
 <h1 style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 60px; font-weight: 700; line-height: .95; transform: rotate(-2deg); transform-origin: left">Campanhas</h1>
 <span style="font-size: 14px; color: #5C5A55">{{campCount}}</span>
 <button class="ink" onClick="{{newCamp}}" style="margin-top: 14px; align-self: flex-start; min-height: 44px; padding: 0 2px; border: 0; background: transparent; color: #141414; font-family: Caveat, 'Segoe Print', cursive; font-size: 28px; font-weight: 600; cursor: pointer">+ nova campanha</button>
+<label class="arte-cad traz" title="Escolha o arquivo com a arte do livro. Ela fica só neste navegador."><input type="file" accept=".qsmp"><span>usar a arte do livro</span></label>
+<button type="button" class="arte-cad tira">voltar à capa do site</button>
 <span style="margin-top: auto; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; color: #5C5A55">mestre {{name}}</span>
 </div>
 </div>
@@ -964,6 +974,10 @@ Lembrar de mim por 30 dias
 <button onClick="{{m.remove}}" class="lnk" style="{{m.rmStyle}}">{{m.rmLabel}}</button>
 </div>
 </sc-for>
+<section aria-label="Regras opcionais" style="margin-top: 32px; max-width: 460px"><h2 style="margin: 0 0 10px; font-family: Caveat, 'Segoe Print', cursive; font-size: 28px; font-weight: 700; color: #EDEDED">Regras opcionais</h2>
+<div class="tr-linha" style="align-items: center; gap: 12px"><span id="cp-oc">Teste de Ocultismo ao usar ritual</span><button onClick="{{campRegra.troca}}" role="switch" aria-checked="{{campRegra.press}}" aria-labelledby="cp-oc" style="{{campRegra.track}}"><span style="{{campRegra.knob}}"></span></button></div>
+<p class="pz-dica" style="margin: 0">DT 20 mais os PE gastos. Quem falha perde 2 de Sanidade, ou 6 se falhar por 5 ou mais. O ritual acontece de qualquer jeito.</p>
+</section>
 </div>
 </div>
 </div>
@@ -1357,6 +1371,7 @@ Lembrar de mim por 30 dias
 </div>
 </div>
 <div style="height: 3px; border-radius: 2px; background: #1E1E1E; overflow: hidden"><div style="{{br.fill}}"></div></div>
+<sc-if value="{{br.ehVida}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Vida extra" title="O dano gasta primeiro a vida extra. Cura não a recupera." style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 10px; font-weight: 600; letter-spacing: .2em; color: {{shPvxCor}}">VIDA EXTRA</span><div style="display: flex; align-items: center"><button class="barbtn" onClick="{{pvxMenos}}" aria-label="menos 1 de vida extra">‹</button><input aria-label="vida extra" inputmode="numeric" class="maxin" value="{{shPvx}}" onFocus="{{selTudo}}" onChange="{{setPvx}}" style="text-align: center; color: {{shPvxCor}}; font-family: Caveat, 'Segoe Print', cursive; font-size: 20px; font-weight: 700"><button class="barbtn" onClick="{{pvxMais}}" aria-label="mais 1 de vida extra">›</button><button class="barbtn" onClick="{{pvxMais5}}" aria-label="mais 5 de vida extra">»</button></div></div></sc-if>
 </div>
 </sc-for>
 
@@ -1382,7 +1397,7 @@ Lembrar de mim por 30 dias
 <div class="perrow" style="{{pe.style}}">
 <button onClick="{{pe.roll}}" class="pername" title="rolar {{pe.nome}}"><svg aria-hidden="true" viewBox="0 0 100 100" width="12" height="12" style="flex: none"><path d="M50 4 L90 27 L90 73 L50 96 L10 73 L10 27 Z M50 22 L76 66 L24 66 Z M50 22 L50 4 M50 22 L10 27 M50 22 L90 27 M76 66 L90 27 M76 66 L90 73 M76 66 L50 96 M24 66 L10 27 M24 66 L10 73 M24 66 L50 96" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"></path></svg><span>{{pe.nome}}<span style="font-size: 9px; color: #5E5E5E">{{pe.mark}}</span></span></button>
 <button onClick="{{pe.ver}}" class="perver" title="o que {{pe.nome}} faz e os testes" aria-label="ver {{pe.nome}}: descrição e testes"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><circle cx="8" cy="8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.2"></circle><path d="M8 7.2V11.4M8 4.6V5.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg></button>
-<span style="width: 30px; font-size: 10px; letter-spacing: .08em; color: #5E5E5E">{{pe.attr}}</span>
+<span title="{{pe.dadoDica}}" style="{{pe.dadoSt}}">{{pe.attr}}</span>
 <button onClick="{{pe.cycle}}" class="treino" title="{{pe.grau}} · clique para mudar">{{pe.treino}}</button>
 <input aria-label="outros bônus de {{pe.nome}}" class="outin" value="{{pe.outros}}" onChange="{{pe.setOutros}}">
 <span style="width: 34px; text-align: right; font-family: Caveat, 'Segoe Print', cursive; font-size: 20px; font-weight: 700">{{pe.bonus}}</span>
@@ -1394,7 +1409,11 @@ Lembrar de mim por 30 dias
 
 <div style="min-height: 0; display: flex; flex-direction: column; animation: fadeUp .8s ease .4s both">
 <sc-if value="{{usoAviso}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0 0 10px; font-size: 13px; color: #F0A3A3">{{usoAviso}}</p></sc-if>
+<sc-if value="{{shRodada}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Perda por rodada" style="margin: 0 0 14px"><p class="perde-so" style="margin: 0 0 6px">A cada rodada: {{shRodada}}. No combate do mapa, sai no começo da sua vez.</p><button onClick="{{passaRodada}}" class="tr-chip">Passou uma rodada</button></div></sc-if>
 <sc-if value="{{shTemAtivos}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Ligado agora" style="margin: 0 0 14px"><p style="margin: 0 0 6px; font-size: 12px; color: #8F8F8F">Ligado agora. Clique para encerrar.</p><div class="tr-chips"><sc-for list="{{shAtivos}}" as="av" hint-placeholder-count="0"><button onClick="{{av.fim}}" title="{{av.dica}}" class="tr-chip on">{{av.nome}} ×</button></sc-for></div></div></sc-if>
+<sc-if value="{{shMald}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Preço da maldição" style="margin: 0 0 14px"><p class="perde-so" style="margin: 0 0 6px">Preço da maldição. Maldições que você carrega: {{shMald}}</p><div class="tr-chips"><sc-for list="{{shPreco}}" as="pm" hint-placeholder-count="0"><button onClick="{{pm.usa}}" class="tr-chip">{{pm.nome}}</button></sc-for></div></div></sc-if>
+<sc-if value="{{shUsosDia}}" hint-placeholder-val="{{ false }}"><div style="margin: 0 0 14px"><button onClick="{{novoDia}}" class="tr-chip" title="zera os usos do dia dos itens amaldiçoados">Novo dia: zerar os usos dos itens</button></div></sc-if>
+<sc-if value="{{shTemOraculo}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Oráculo da Gula" style="margin: 0 0 14px"><p style="margin: 0 0 6px; font-size: 12px; color: #8F8F8F">Oráculo da Gula. Cancelar não devolve nada. Reverter devolve metade da Sanidade e pede 2 rodadas de espera.</p><sc-for list="{{shOraculo}}" as="oc" hint-placeholder-count="0"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 8px"><span style="flex: 1 1 180px; min-width: 0; font-size: 13px; line-height: 1.45; color: #D4D4D4; overflow-wrap: anywhere">{{oc.nome}}<span style="color: #8F8F8F"> · {{oc.quando}}</span></span><sc-if value="{{oc.minha}}" hint-placeholder-val="{{ false }}"><button onClick="{{oc.cancela}}" class="tr-chip">Cancelar</button><button onClick="{{oc.reverte}}" class="tr-chip">{{oc.volta}}</button></sc-if><sc-if value="{{oc.solta}}" hint-placeholder-val="{{ false }}"><button onClick="{{oc.tira}}" class="tr-chip">Tirar</button></sc-if></div></sc-for><sc-if value="{{shOraConta}}" hint-placeholder-val="{{ false }}"><button onClick="{{passaRodada}}" class="tr-chip">Passou uma rodada</button></sc-if></div></sc-if>
 <div role="tablist" class="noscroll" style="display: flex; gap: 18px; flex-wrap: nowrap; overflow-x: auto; border-bottom: 1px solid #1E1E1E">
 <sc-for list="{{shTabs}}" as="tb" hint-placeholder-count="5"><button role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="{{tb.style}}">{{tb.label}}</button></sc-for>
 </div>
@@ -1459,7 +1478,7 @@ Lembrar de mim por 30 dias
 <button onClick="{{r.edita}}" aria-label="editar {{r.nome}}" title="editar" class="x lapis"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path d="M2.5 13.5l.7-3.2L11 2.5l2.5 2.5-7.8 7.8z M9.6 3.9l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
 <button onClick="{{r.del}}" aria-label="remover {{r.nome}}" title="remover" class="x">×</button>
 </div>
-<sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 42px; overflow: hidden; animation: fadeUp .3s ease both"><sc-if value="{{r.hasImg}}" hint-placeholder-val="{{ false }}"><img onError="{{r.imgErro}}" src="{{r.img}}" alt="Símbolo do ritual {{r.nome}}" style="float: right; width: 150px; height: 150px; object-fit: contain; margin: 0 0 10px 18px"></sc-if><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8; animation: fadeUp .3s ease both">{{r.txt}}</p><sc-if value="{{r.fonte}}" hint-placeholder-val="{{ false }}"><span class="de-livro">{{r.fonte}}</span></sc-if></div></sc-if>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 42px; overflow: hidden; animation: fadeUp .3s ease both"><sc-if value="{{r.hasImg}}" hint-placeholder-val="{{ false }}"><img onError="{{r.imgErro}}" src="{{r.img}}" alt="Símbolo do ritual {{r.nome}}" style="float: right; width: 150px; height: 150px; object-fit: contain; margin: 0 0 10px 18px"></sc-if><div class="tr-chips" style="margin: 0 0 10px"><sc-for list="{{r.formas}}" as="fo" hint-placeholder-count="1"><button onClick="{{fo.usa}}" class="tr-chip">{{fo.nome}}</button></sc-for></div><sc-if value="{{r.regra}}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 10px; font-size: 12px; color: #A1A1A1">Nesta campanha, usar ritual pede Ocultismo, DT 20 mais os PE. Falhar custa Sanidade.</p></sc-if><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8; animation: fadeUp .3s ease both">{{r.txt}}</p><sc-if value="{{r.fonte}}" hint-placeholder-val="{{ false }}"><span class="de-livro">{{r.fonte}}</span></sc-if></div></sc-if>
 </div>
 </sc-for>
 </sc-if>
@@ -1499,7 +1518,7 @@ Lembrar de mim por 30 dias
 <button onClick="{{it.edita}}" aria-label="editar {{it.nome}}" title="editar" class="x lapis"><svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13"><path d="M2.5 13.5l.7-3.2L11 2.5l2.5 2.5-7.8 7.8z M9.6 3.9l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
 <button onClick="{{it.del}}" aria-label="remover {{it.nome}}" title="remover" class="x">×</button>
 </div>
-<sc-if value="{{it.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 31px; animation: fadeUp .3s ease both"><p style="margin: 0 0 6px; font-size: 12px; line-height: 1.7; color: #6E6E6E">{{it.stats}}</p><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8">{{it.txt}}</p><sc-if value="{{it.posto}}" hint-placeholder-val="{{ false }}"><p class="soma-so" style="white-space: pre-line">{{it.posto}}</p></sc-if><sc-if value="{{it.fonte}}" hint-placeholder-val="{{ false }}"><span class="de-livro">{{it.fonte}}</span></sc-if><sc-if value="{{it.som}}" hint-placeholder-val="{{ false }}"><p class="soma-so">Soma sozinho: {{it.som}}</p></sc-if><sc-for list="{{it.grupos}}" as="g" hint-placeholder-count="0"><p style="margin: 12px 0 6px; font-size: 12px; color: #8F8F8F">{{g.titulo}}</p><div class="tr-chips"><sc-for list="{{g.chips}}" as="e" hint-placeholder-count="2"><button onClick="{{e.poe}}" aria-pressed="{{e.press}}" title="{{e.dica}}" class="{{e.cls}}">{{e.nome}}</button></sc-for></div></sc-for><sc-if value="{{it.podeMod}}" hint-placeholder-val="{{ false }}"><button onClick="{{it.modifica}}" class="troca" style="min-height: 36px; margin-top: 8px; font-size: 13px">{{it.modLab}}</button></sc-if><sc-if value="{{it.comp}}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0 6px; font-size: 12px; color: #8F8F8F">De qual elemento?</p><div class="tr-chips"><sc-for list="{{it.els}}" as="e" hint-placeholder-count="4"><button onClick="{{e.poe}}" aria-pressed="{{e.press}}" class="{{e.cls}}">{{e.nome}}</button></sc-for></div></sc-if></div></sc-if>
+<sc-if value="{{it.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 31px; animation: fadeUp .3s ease both"><p style="margin: 0 0 6px; font-size: 12px; line-height: 1.7; color: #6E6E6E">{{it.stats}}</p><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8">{{it.txt}}</p><sc-if value="{{it.posto}}" hint-placeholder-val="{{ false }}"><p class="soma-so" style="white-space: pre-line">{{it.posto}}</p></sc-if><sc-if value="{{it.fonte}}" hint-placeholder-val="{{ false }}"><span class="de-livro">{{it.fonte}}</span></sc-if><sc-if value="{{it.som}}" hint-placeholder-val="{{ false }}"><p class="soma-so">Soma sozinho: {{it.som}}</p></sc-if><sc-if value="{{it.semProf}}" hint-placeholder-val="{{ false }}"><p class="perde-so">{{it.semProf}}</p></sc-if><sc-for list="{{it.penas}}" as="pn" hint-placeholder-count="0"><p class="perde-so">{{pn}}</p></sc-for><sc-if value="{{it.perde}}" hint-placeholder-val="{{ false }}"><p class="perde-so">Penalidade, desconta sozinha: {{it.perde}}</p></sc-if><sc-for list="{{it.grupos}}" as="g" hint-placeholder-count="0"><p style="margin: 12px 0 6px; font-size: 12px; color: #8F8F8F">{{g.titulo}}</p><div class="tr-chips"><sc-for list="{{g.chips}}" as="e" hint-placeholder-count="2"><button onClick="{{e.poe}}" aria-pressed="{{e.press}}" title="{{e.dica}}" class="{{e.cls}}">{{e.nome}}</button></sc-for></div></sc-for><sc-if value="{{it.podeMod}}" hint-placeholder-val="{{ false }}"><button onClick="{{it.modifica}}" class="troca" style="min-height: 36px; margin-top: 8px; font-size: 13px">{{it.modLab}}</button></sc-if><sc-if value="{{it.comp}}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0 6px; font-size: 12px; color: #8F8F8F">De qual elemento?</p><div class="tr-chips"><sc-for list="{{it.els}}" as="e" hint-placeholder-count="4"><button onClick="{{e.poe}}" aria-pressed="{{e.press}}" class="{{e.cls}}">{{e.nome}}</button></sc-for></div></sc-if></div></sc-if>
 </div>
 </sc-for>
 </sc-if>
@@ -1535,7 +1554,7 @@ Lembrar de mim por 30 dias
 <button onClick="{{ci.toggle}}" aria-expanded="{{ci.open}}" class="habhead" style="flex: 1"><svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11" style="{{ci.chev}}"><path d="M2 4L6 8L10 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex: 1; text-align: left">{{ci.nome}}</span><sc-if value="{{ci.fonte}}" hint-placeholder-val="{{ false }}"><span class="livro-tag" title="{{ci.fonte}}">{{ci.livro}}</span></sc-if><span style="{{ci.nexStyle}}">{{ci.nex}}</span></button>
 <button onClick="{{ci.add}}" class="chip" style="{{ci.addStyle}}">{{ci.addLabel}}</button>
 </div>
-<sc-if value="{{ci.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 31px; animation: fadeUp .3s ease both"><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8">{{ci.txt}}</p><sc-if value="{{ci.fonte}}" hint-placeholder-val="{{ false }}"><span class="de-livro">{{ci.fonte}}</span></sc-if><sc-if value="{{ci.som}}" hint-placeholder-val="{{ false }}"><p class="soma-so">Soma sozinho: {{ci.som}}</p></sc-if></div></sc-if>
+<sc-if value="{{ci.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 31px; animation: fadeUp .3s ease both"><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8">{{ci.txt}}</p><sc-if value="{{ci.fonte}}" hint-placeholder-val="{{ false }}"><span class="de-livro">{{ci.fonte}}</span></sc-if><sc-if value="{{ci.som}}" hint-placeholder-val="{{ false }}"><p class="soma-so">Soma sozinho: {{ci.som}}</p></sc-if><sc-if value="{{ci.perde}}" hint-placeholder-val="{{ false }}"><p class="perde-so">Penalidade, desconta sozinha: {{ci.perde}}</p></sc-if></div></sc-if>
 </div>
 </sc-for>
 </div>
@@ -1561,7 +1580,7 @@ Lembrar de mim por 30 dias
 <button onClick="{{ci.toggle}}" aria-expanded="{{ci.open}}" class="habhead" style="flex: 1"><svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11" style="{{ci.chev}}"><path d="M2 4L6 8L10 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><sc-if value="{{ci.hasImg}}" hint-placeholder-val="{{ false }}"><img onError="{{ci.imgErro}}" src="{{ci.img}}" alt="" style="flex: none; width: 30px; height: 30px; object-fit: contain; opacity: .9"></sc-if><span style="flex: 1; text-align: left">{{ci.nome}}</span><sc-if value="{{ci.fonte}}" hint-placeholder-val="{{ false }}"><span class="livro-tag" title="{{ci.fonte}}">{{ci.livro}}</span></sc-if><span style="{{ci.tagStyle}}">{{ci.tag}}</span></button>
 <button onClick="{{ci.add}}" class="chip" style="{{ci.addStyle}}">{{ci.addLabel}}</button>
 </div>
-<sc-if value="{{ci.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 31px; overflow: hidden; animation: fadeUp .3s ease both"><sc-if value="{{ci.hasImg}}" hint-placeholder-val="{{ false }}"><img onError="{{ci.imgErro}}" src="{{ci.img}}" alt="Símbolo do ritual {{ci.nome}}" style="float: right; width: 150px; height: 150px; object-fit: contain; margin: 0 0 10px 18px"></sc-if><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8">{{ci.txt}}</p><sc-if value="{{ci.fonte}}" hint-placeholder-val="{{ false }}"><span class="de-livro">{{ci.fonte}}</span></sc-if><sc-if value="{{ci.som}}" hint-placeholder-val="{{ false }}"><p class="soma-so">Soma sozinho: {{ci.som}}</p></sc-if></div></sc-if>
+<sc-if value="{{ci.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 31px; overflow: hidden; animation: fadeUp .3s ease both"><sc-if value="{{ci.hasImg}}" hint-placeholder-val="{{ false }}"><img onError="{{ci.imgErro}}" src="{{ci.img}}" alt="Símbolo do ritual {{ci.nome}}" style="float: right; width: 150px; height: 150px; object-fit: contain; margin: 0 0 10px 18px"></sc-if><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8">{{ci.txt}}</p><sc-if value="{{ci.fonte}}" hint-placeholder-val="{{ false }}"><span class="de-livro">{{ci.fonte}}</span></sc-if><sc-if value="{{ci.som}}" hint-placeholder-val="{{ false }}"><p class="soma-so">Soma sozinho: {{ci.som}}</p></sc-if><sc-if value="{{ci.perde}}" hint-placeholder-val="{{ false }}"><p class="perde-so">Penalidade, desconta sozinha: {{ci.perde}}</p></sc-if></div></sc-if>
 </div>
 </sc-for>
 </div>
@@ -1575,17 +1594,19 @@ Lembrar de mim por 30 dias
 <div role="tablist" class="noscroll" style="margin-top: 18px; display: flex; gap: 26px; overflow-x: auto; border-bottom: 1px solid #1E1E1E">
 <sc-for list="{{icTabs}}" as="t" hint-placeholder-count="5"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.nome}} <span style="font-size: 10px; color: #4A4A4A">{{t.n}}</span></button></sc-for>
 </div>
+<div role="group" aria-label="Categoria" class="noscroll" style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{icCats}}" as="c" hint-placeholder-count="6"><button onClick="{{c.pick}}" aria-pressed="{{c.press}}" class="{{c.cls}}">{{c.nome}}</button></sc-for></div>
 <div style="margin-top: 16px; display: flex; align-items: center; gap: 10px"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" style="flex: none; color: #6E6E6E"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M11 11L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg><input aria-label="Pesquisar item" class="pencil" spellcheck="false" autocomplete="off" value="{{icQ}}" onChange="{{setIcQ}}" placeholder="pesquisar item pelo nome..." style="flex: 1; height: 36px; padding: 0 2px; border: 0; border-bottom: 1px solid #2E2E2E; color: #EDEDED; font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; outline: none; min-width: 0"><sc-if value="{{icHasQ}}" hint-placeholder-val="{{ false }}"><button onClick="{{clearIcQ}}" aria-label="Limpar pesquisa" class="x">×</button></sc-if></div>
-<sc-if value="{{icHasQ}}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 20px; color: #7A7A7A">procurando em todas as abas</p></sc-if>
+<sc-if value="{{icHasQ}}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 20px; color: #7A7A7A">{{icOnde}}</p></sc-if>
 <div class="clsscroll" style="margin-top: 14px; flex: 1; min-height: 0; overflow-y: auto">
-<sc-if value="{{icEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 50px 0 0; text-align: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; color: #5E5E5E">nenhum item com esse nome</p></sc-if>
+<sc-if value="{{icEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 50px 0 0; text-align: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; color: #5E5E5E">{{icVazio}}</p></sc-if>
 <sc-for list="{{icItems}}" as="ci" hint-placeholder-count="6">
+<sc-if value="{{ci.grupo}}" hint-placeholder-val="{{ false }}"><h3 style="margin: 20px 0 6px; font-family: Caveat, 'Segoe Print', cursive; font-size: 26px; font-weight: 700; color: #EDEDED">{{ci.grupo}}<span style="margin-left: 8px; font-family: Inter, sans-serif; font-size: 11px; font-weight: 400; color: #8F8F8F">{{ci.grupoN}}</span></h3></sc-if>
 <div class="habrow" style="{{ci.anim}}">
 <div style="display: flex; align-items: center">
 <button onClick="{{ci.toggle}}" aria-expanded="{{ci.open}}" class="habhead" style="flex: 1"><svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11" style="{{ci.chev}}"><path d="M2 4L6 8L10 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="text-align: left">{{ci.nome}}</span><sc-if value="{{ci.fonte}}" hint-placeholder-val="{{ false }}"><span class="livro-tag" title="{{ci.fonte}}">{{ci.livro}}</span></sc-if><span style="flex: 1; text-align: left; font-size: 11px; font-weight: 400; font-style: italic; color: #5E5E5E">{{ci.sub}}</span><span style="{{ci.elStyle}}">{{ci.el}}</span><span style="font-size: 10px; letter-spacing: .08em; color: #6E6E6E; white-space: nowrap">{{ci.meta}}</span></button>
 <button onClick="{{ci.add}}" class="chip" style="{{ci.addStyle}}">{{ci.addLabel}}</button>
 </div>
-<sc-if value="{{ci.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 31px; animation: fadeUp .3s ease both"><p style="margin: 0 0 8px; font-size: 12px; line-height: 1.7; color: #CFCFCF; word-spacing: 2px">{{ci.stats}}</p><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8">{{ci.txt}}</p><sc-if value="{{ci.fonte}}" hint-placeholder-val="{{ false }}"><span class="de-livro">{{ci.fonte}}</span></sc-if><sc-if value="{{ci.som}}" hint-placeholder-val="{{ false }}"><p class="soma-so">Soma sozinho: {{ci.som}}</p></sc-if></div></sc-if>
+<sc-if value="{{ci.open}}" hint-placeholder-val="{{ false }}"><div style="padding: 0 14px 14px 31px; animation: fadeUp .3s ease both"><p style="margin: 0 0 8px; font-size: 12px; line-height: 1.7; color: #CFCFCF; word-spacing: 2px">{{ci.stats}}</p><p style="margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.6; color: #A8A8A8">{{ci.txt}}</p><sc-if value="{{ci.fonte}}" hint-placeholder-val="{{ false }}"><span class="de-livro">{{ci.fonte}}</span></sc-if><sc-if value="{{ci.som}}" hint-placeholder-val="{{ false }}"><p class="soma-so">Soma sozinho: {{ci.som}}</p></sc-if><sc-if value="{{ci.semProf}}" hint-placeholder-val="{{ false }}"><p class="perde-so">{{ci.semProf}}</p></sc-if><sc-for list="{{ci.penas}}" as="pn" hint-placeholder-count="0"><p class="perde-so">{{pn}}</p></sc-for><sc-if value="{{ci.perde}}" hint-placeholder-val="{{ false }}"><p class="perde-so">Penalidade, desconta sozinha: {{ci.perde}}</p></sc-if></div></sc-if>
 </div>
 </sc-for>
 </div>
@@ -1845,6 +1866,7 @@ Lembrar de mim por 30 dias
 <button onClick="{{toggleDeaf}}" aria-label="{{deafLabel}}" title="{{deafLabel}}" style="{{deafBtnStyle}}"><sc-if value="{{hearOn}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"></path><rect x="3.5" y="14" width="4" height="6" rx="1.5"></rect><rect x="16.5" y="14" width="4" height="6" rx="1.5"></rect></svg></sc-if><sc-if value="{{hearOff}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"></path><rect x="3.5" y="14" width="4" height="6" rx="1.5"></rect><rect x="16.5" y="14" width="4" height="6" rx="1.5"></rect><path d="M4 4l16 16"></path></svg></sc-if></button>
 <button onClick="{{toggleCam}}" aria-label="{{camLabel}}" title="{{camLabel}}" aria-pressed="{{camOn}}" style="{{camBtnStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="M16 10.5l5-3v9l-5-3z"></path></svg></button>
 <button onClick="{{toggleScreen}}" aria-label="{{screenLabel}}" title="{{screenLabel}}" aria-pressed="{{screenOn}}" style="{{screenBtnStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></button>
+<sc-if value="{{temMinhaFicha}}" hint-placeholder-val="{{ false }}"><button onClick="{{abrirMinhaFicha}}" aria-label="{{minhaFichaLabel}}" title="{{minhaFichaLabel}}" class="icon-btn" style="width: 44px; height: 44px; border-radius: 50%"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v4h4M9 12h6M9 16h4"></path></svg></button></sc-if>
 <sc-if value="{{canPlayAs}}" hint-placeholder-val="{{ false }}"><button onClick="{{togglePlayAs}}" aria-pressed="{{playAsOn}}" aria-label="{{playAsLabel}}" title="{{playAsLabel}}" style="{{playAsBtnStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3 1.5 13 1.5 16 0v6c0 5-4 9-8 9s-8-4-8-9z"></path><path d="M8.5 11c.8-.6 1.7-.6 2.5 0M13 11c.8-.6 1.7-.6 2.5 0M9.5 15c1.5 1 3.5 1 5 0"></path></svg></button></sc-if>
 <sc-if value="{{isLiveMestre}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleLayout}}" aria-label="{{layoutLabel}}" title="{{layoutLabel}}" style="{{layoutBtnStyle}}"><sc-if value="{{layoutTela}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="16" rx="1.5"></rect><rect x="18" y="4" width="3" height="4.5" rx="1"></rect><rect x="18" y="10" width="3" height="4.5" rx="1"></rect><rect x="18" y="16" width="3" height="4" rx="1"></rect></svg></sc-if><sc-if value="{{layoutMesa}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="7" rx="1.5"></rect><rect x="13" y="4" width="8" height="7" rx="1.5"></rect><rect x="3" y="13" width="8" height="7" rx="1.5"></rect><rect x="13" y="13" width="8" height="7" rx="1.5"></rect></svg></sc-if></button></sc-if>
 <button onClick="{{openSettings}}" aria-label="Configurações de voz" title="Configurações de voz" class="icon-btn" style="width: 44px; height: 44px; border-radius: 50%"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
@@ -1875,6 +1897,12 @@ Lembrar de mim por 30 dias
 </div>
 <button onClick="{{fpFechar}}" aria-label="Fechar ficha" style="align-self: flex-start; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #8F8F8F; font: inherit; font-size: 20px; cursor: pointer">×</button>
 </div>
+<div class="ps-som">
+<div class="ps-linha"><label for="fp-vol">Volume de {{fpSomNome}}</label><span>{{fpSomVolTxt}}</span></div>
+<input id="fp-vol" type="range" min="0" max="100" value="{{fpSomVol}}" onChange="{{fpSomSetVol}}" aria-label="{{fpSomVolLabel}}" class="rng">
+<span class="ps-nota">só muda no seu PC</span>
+<sc-if value="{{fpSomPodeCalar}}" hint-placeholder-val="{{ false }}"><button onClick="{{fpSomCalar}}" class="{{fpSomCalarCls}}" aria-pressed="{{fpSomCalado}}" title="{{fpSomCalarDica}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path><path d="M4 4l16 16"></path></svg>{{fpSomCalarTxt}}</button></sc-if>
+</div>
 <sc-for list="{{fpStats}}" as="st" hint-placeholder-count="3">
 <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: #161616; border: 1px solid #222222">
 <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 11px; font-weight: 600; letter-spacing: .2em; color: #A1A1A1">{{st.label}}</span><span style="{{st.valStyle}}">{{st.val}}</span></div>
@@ -1895,6 +1923,24 @@ Lembrar de mim por 30 dias
 </div>
 </sc-if>
 <sc-if value="{{fpPodeLivro}}" hint-placeholder-val="{{ false }}"><button onClick="{{fpAbrirLivro}}" class="mini-livro" aria-label="Abrir a ficha completa" title="Ficha completa"><span class="ml-pag" aria-hidden="true"></span><span class="ml-capa" aria-hidden="true"><span class="ml-sela"></span></span><span class="ml-txt">ficha completa</span></button></sc-if>
+</aside>
+</sc-if>
+
+<sc-if value="{{hasPessoaSom}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{psFechar}}" style="position: fixed; inset: 0; z-index: 72; background: rgba(0,0,0,.3); animation: fadeIn .2s ease both"></div>
+<aside role="dialog" aria-modal="true" aria-labelledby="ps-t" class="ps-card">
+<div style="display: flex; align-items: center; gap: 10px">
+<h2 id="ps-t" style="flex: 1; min-width: 0; margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: 30px; font-weight: 700; line-height: 1; color: #EDEDED; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{psNome}}</h2>
+<button onClick="{{psFechar}}" aria-label="Fechar" style="width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #8F8F8F; font: inherit; font-size: 20px; cursor: pointer">×</button>
+</div>
+<sc-if value="{{psCalado}}" hint-placeholder-val="{{ false }}"><span class="ps-aviso">{{psAviso}}</span></sc-if>
+<div class="ps-som">
+<div class="ps-linha"><label for="ps-vol">Volume</label><span>{{psVolTxt}}</span></div>
+<input id="ps-vol" type="range" min="0" max="100" value="{{psVol}}" onChange="{{psSetVol}}" aria-label="{{psVolLabel}}" class="rng">
+<span class="ps-nota">só muda no seu PC</span>
+<button onClick="{{psZerar}}" class="ps-calar">{{psZerarTxt}}</button>
+<sc-if value="{{psPodeCalar}}" hint-placeholder-val="{{ false }}"><button onClick="{{psCalar}}" class="{{psCalarCls}}" aria-pressed="{{psCalado}}" title="{{psCalarDica}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path><path d="M4 4l16 16"></path></svg>{{psCalarTxt}}</button></sc-if>
+</div>
 </aside>
 </sc-if>
 
@@ -1949,6 +1995,8 @@ Lembrar de mim por 30 dias
 <div class="pz-menu" style="gap: 12px">
 <button onClick="{{livroVoltar}}" class="pz-volta">← o livro</button>
 <img src="mesa/img/base-mini.webp" alt="Mapa da base visto de cima" class="ms-mapa">
+<div class="tr-linha" style="align-items: center; gap: 12px"><span id="mp-oc">Teste de Ocultismo ao usar ritual</span><button onClick="{{mpRegra.troca}}" role="switch" aria-checked="{{mpRegra.press}}" aria-labelledby="mp-oc" style="{{mpRegra.track}}"><span style="{{mpRegra.knob}}"></span></button></div>
+<p class="pz-dica" style="margin: 0">DT 20 mais os PE gastos. Quem falha perde 2 de Sanidade, ou 6 se falhar por 5 ou mais. O ritual acontece de qualquer jeito.</p>
 <sc-if value="{{mpFora}}" hint-placeholder-val="{{ true }}">
 <div class="tr-linha" style="align-items: center; gap: 12px"><span id="mp-ab">Começar com a abertura</span><button onClick="{{mpAbre}}" role="switch" aria-checked="{{mpAbreP}}" aria-labelledby="mp-ab" style="{{mpAbreTrack}}"><span style="{{mpAbreKnob}}"></span></button></div>
 <button onClick="{{mpColocar}}" class="pz-tirar" style="min-height: 46px; margin-top: 0">Colocar a mesa</button>
@@ -2190,7 +2238,7 @@ function armasDeCombate(f, attrs) {
   const livro = ITENS.find((g) => g.key === 'armas').items, st = (x, n) => ((x && x.stats || []).find((q) => q[0] === n) || [])[1], acha = (n) => { const a = semAcentos(n); return livro.filter((i) => a.includes(semAcentos(i.nome))).sort((x, y) => y.nome.length - x.nome.length)[0]; };
   const tem = (n) => (f.habilidades || []).some((h) => h && semAcentos(h.base || h.nome) === semAcentos(n)), F = attrs.for || 0, A = attrs.agi || 0, nex = +f.nex || 5, marcial = tem('Artista Marcial');
   // quem não sabe usar a arma ataca com dois dados a menos
-  const sabe = (x) => { if (!x) return true; const s = semAcentos(x.sub), fogo = /fogo/.test(s); if (/pesada/.test(s)) return tem('Armamento Pesado'); if (/tatica/.test(s)) return f.classe === 'combatente' || (fogo ? tem('Balística Avançada') : tem('Ninja Urbano')); return true; };
+  const sabe = (x) => !x || !EFE.faltaProf(f, x);
   const faz = (nome, per, dano, x, duas, it, jogada) => {
     const s = semAcentos(x && x.sub), c = String(st(x, 'Crítico') || ''), perto = per !== 'Pontaria', escrito = /[+-]\s*\d+\s*$/.test(dano), mao = semAcentos(nome) === 'desarmado', chave = semAcentos(x && x.nome || nome), agil = perto && (AGEIS.includes(chave) || mao && marcial), fogo = !perto && (/fogo/.test(s) || !x);
     let d = String(dano).split('/'), b = 0; d = (duas && d[1] || d[0]).trim();
@@ -2218,6 +2266,11 @@ const HABCAT = [{"key": "combatente", "nome": "Combatente", "subs": [{"nome": "P
 const CLASSES = [{"key": "combatente", "nome": "Combatente", "desc": ["Treinado para lutar com todo tipo de armas, e com a força e a coragem para encarar os perigos de frente, É o tipo de agente que prefere abordagens mais diretas e costuma atirar primeiro e perguntar depois.", "Do mercenário especialista em armas de fogo até o perito em espadas, combatentes apresentam uma gama enorme de habilidades e técnicas especiais que aprimoram sua eficiência no campo de batalha, tornando-os membros essenciais em qualquer missão de extermínio.", "Além de treinar seu corpo, o combatente também é perito em liderar seus aliados em batalha e cuidar de seu equipamento de combate, sempre preparado para assumir a linha de frente quando a coisa fica feia."], "famosos": "Combatentes Famosos: Senhor Veríssimo, Joui Jouki, Gal, Antônio “Balu” Pontevedra, Tristan Monteiro e Ryder Staten.", "pv": "20+VIGOR", "pvN": "4 PV (+Vig)", "pe": "2+PRESENÇA", "peN": "2 PE (+Pre)", "san": "12", "sanN": "3 SAN", "per": "Luta ou Pontaria (uma das duas) e Fortitude ou Reflexos (uma das duas), mais uma quantidade de perícias à sua escolha igual a 1 + Intelecto.", "prof": "Armas simples, táticas e proteções leves.", "habT": "HABILIDADE DE COMBATENTE INICIAL", "habs": [["Ataque Especial", "Quando faz um ataque, você pode gastar 2 PE para receber +5 no teste de ataque ou na rolagem de dano. Conforme avança de NEX, você pode gastar +1 PE para receber mais bônus de +5. Você pode aplicar cada bônus de +5 em ataque ou dano. Por exemplo, em NEX 55%, você pode gastar 4 PE para receber +5 no teste de ataque e +10 na rolagem de dano."]], "nex": [["5%", "Ataque especial (2 PE, +5)"], ["10%", "Habilidade de trilha"], ["15%", "Poder de combatente"], ["20%", "Aumento de atributo"], ["25%", "Ataque especial (3 PE, +10)"], ["30%", "Poder de combatente"], ["35%", "Grau de treinamento"], ["40%", "Habilidade de trilha"], ["45%", "Poder de combatente"], ["50%", "Aumento de atributo, versatilidade"], ["55%", "Ataque especial (4 PE, +15)"], ["60%", "Poder de combatente"], ["65%", "Habilidade de trilha"], ["70%", "Grau de treinamento"], ["75%", "Poder de combatente"], ["80%", "Aumento de atributo"], ["85%", "Ataque especial (5 PE, +20)"], ["90%", "Poder de combatente"], ["95%", "Aumento de atributo"], ["99%", "Habilidade de trilha"]], "icon": "M31.8 71.8 L78.5 25.1 L82.0 18 L74.9 21.5 L28.2 68.2 M22 64L38 80 M30 72L18 84 M12 87a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M68.2 71.8 L21.5 25.1 L18.0 18 L25.1 21.5 L71.8 68.2 M78 64L62 80 M70 72L82 84 M82 87a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"}, {"key": "especialista", "nome": "Especialista", "desc": ["Um agente que confia mais em esperteza do que em força bruta. Um especialista se vale de conhecimento técnico, raciocínio rápido ou mesmo lábia para resolver mistérios e enfrentar o paranormal.", "Cientistas, inventores, pesquisadores e técnicos de vários tipos são exemplos de especialistas, que são tão variados quanto as áreas do conhecimento e da tecnologia. Alguns ainda preferem estudar engenharia social e se tornam excelentes espiões infiltrados, ou mesmo estudam técnicas especiais de combate como artes marciais e tiro a distância, aliando conhecimento técnico e habilidade.", "O que une todos os especialistas é sua incrível capacidade de aprender e improvisar usando seu intelecto e conhecimento avançado, que pode tirar o grupo todo dos mais diversos tipos de enrascadas."], "famosos": "Especialistas Famosos: Aaron, Arthur Cervero, Rubens Naluti, Elizabeth Webber, Samuel Norte, Chizue Akechi.", "pv": "16+VIGOR", "pvN": "3 PV (+Vig)", "pe": "3+PRESENÇA", "peN": "3 PE (+Pre)", "san": "16", "sanN": "4 SAN", "per": "Uma quantidade de perícias à sua escolha igual a 7 + Intelecto.", "prof": "Armas simples e proteções leves.", "habT": "HABILIDADE DE ESPECIALISTA INICIAL", "habs": [["Eclético", "Quando faz um teste de uma perícia, você pode gastar 2 PE para receber os benefícios de ser treinado nesta perícia."], ["Perito", "Escolha duas perícias nas quais você é treinado (exceto Luta e Pontaria). Quando faz um teste de uma dessas perícias, você pode gastar 2 PE para somar +1d6 no resultado do teste. Conforme avança de NEX, você pode gastar +1 PE para aumentar o dado de bônus. Por exemplo, em NEX 55%, pode gastar 4 PE para receber +1d10 no teste."]], "nex": [["5%", "Eclético, perito (2 PE, +1d6)"], ["10%", "Habilidade de trilha"], ["15%", "Poder de especialista"], ["20%", "Aumento de atributo"], ["25%", "Perito (3 PE, +1d8)"], ["30%", "Poder de especialista"], ["35%", "Grau de treinamento"], ["40%", "Engenhosidade (veterano), habilidade de trilha"], ["45%", "Poder de especialista"], ["50%", "Aumento de atributo, versatilidade"], ["55%", "Perito (4 PE, +1d10)"], ["60%", "Poder de especialista"], ["65%", "Habilidade de trilha"], ["70%", "Grau de treinamento"], ["75%", "Engenhosidade (expert), poder de especialista"], ["80%", "Aumento de atributo"], ["85%", "Perito (5 PE, +1d12)"], ["90%", "Poder de especialista"], ["95%", "Aumento de atributo"], ["99%", "Habilidade de trilha"]], "icon": "M45 20a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M47 24L26 84 M53 24L74 84 M26 84L24 90 M74 84L76 90 M33 64Q50 56 67 64 M50 15V6 M36 46H64"}, {"key": "ocultista", "nome": "Ocultista", "desc": ["O Outro Lado é misterioso, perigoso e, de certa forma, cativante. Muitos estudiosos das entidades se perdem em seus reinos obscuros em busca de poder, mas existem aqueles que visam compreender e dominar os mistérios paranormais para usá-los para combater o próprio Outro Lado. Esse tipo de agente não é apenas um conhecedor do oculto, como também possui talento para se conectar com elementos paranormais.", "Ao contrário da crendice popular, ocultistas não são intrinsecamente malignos. Seria como dizer que o cientista que inventou a pólvora é culpado pelo assassino que disparou o revólver. Para a Ordem, o Paranormal é uma força que pode ser usada para os mais diversos propósitos, de acordo com a intenção de seu usuário.", "Ocultistas aplicam seu conhecimento acadêmico e suas capacidades de conjuração de rituais em missões para investigar e combater o Paranormal em todas as suas formas, principalmente quando munição convencional não é o suficiente para lidar com a tarefa."], "famosos": "Ocultistas Famosos: Agatha Volkomenn, Dante, Arnaldo Fritz, Marc Menet, Kian.", "pv": "12+VIGOR", "pvN": "2 PV (+Vig)", "pe": "4+PRESENÇA", "peN": "4 PE (+Pre)", "san": "20", "sanN": "5 SAN", "per": "Ocultismo e Vontade, mais uma quantidade de perícias a sua escolha igual a 3 + Intelecto.", "prof": "Armas simples.", "habT": "HABILIDADE DE OCULTISTA INICIAL", "habs": [["Escolhido pelo Outro Lado", "Você teve uma experiência paranormal e foi marcado pelo Outro Lado, absorvendo o conhecimento e poder necessários para realizar rituais. Você pode lançar rituais de 1º círculo. À medida que aumenta seu NEX, pode lançar rituais de círculos maiores (2º círculo em NEX 25%, 3º círculo em NEX 55% e 4º círculo em NEX 85%). Você começa com três rituais de 1º círculo. Sempre que avança de NEX, aprende um ritual de qualquer círculo que possa lançar. Esses rituais não contam no seu limite de rituais conhecidos."]], "nex": [["5%", "Escolhido pelo Outro Lado (1º círculo)"], ["10%", "Habilidade de trilha"], ["15%", "Poder de ocultista"], ["20%", "Aumento de atributo"], ["25%", "Escolhido pelo Outro Lado (2º círculo)"], ["30%", "Poder de ocultista"], ["35%", "Grau de treinamento"], ["40%", "Habilidade de trilha"], ["45%", "Poder de ocultista"], ["50%", "Aumento de atributo, versatilidade"], ["55%", "Escolhido pelo Outro Lado (3º círculo)"], ["60%", "Poder de ocultista"], ["65%", "Habilidade de trilha"], ["70%", "Grau de treinamento"], ["75%", "Poder de ocultista"], ["80%", "Aumento de atributo"], ["85%", "Escolhido pelo Outro Lado (4º círculo)"], ["90%", "Poder de ocultista"], ["95%", "Aumento de atributo"], ["99%", "Habilidade de trilha"]], "icon": "M20 52a30 30 0 1 0 60 0a30 30 0 1 0 -60 0 M50 22L76 67L24 67Z M36 52Q50 40 64 52Q50 64 36 52Z M46 52a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M47 22a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M73 67a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M21 67a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M50 6V14 M50 90V98"}];
 const siglaDe = (f) => String(f || '').replace(/, p\..*/, ''); // só o nome do livro, sem a página
 const fonteDe = LIV.junta({ ORIGENS, ITENS, HABCAT });
+const ORA = window.QSMP_ORACULO; // o ritual da campanha que liga condições por alguns turnos (src/oraculo.js)
+// vida extra: f.atual.pvx, por cima do PV. O dano gasta primeiro ela, e a cura não a recupera. at é o "atual" que vai ser guardado, de é o PV de antes
+const pvxDe = (f) => Math.max(0, Math.min(999, Math.round(+((f && f.atual) || {}).pvx || 0)));
+const gastaExtra = (at, de, pvx) => { const usa = at.pv != null ? Math.min(pvx, de - at.pv) : 0; if (usa > 0) { at.pv += usa; at.pvx = pvx - usa; } return at; };
+const circsDe = (r) => r.cs || [r.c]; // quase todo ritual é de um círculo só
 RITUAIS.push(...LIV.RITUAIS); RITUAIS.sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
 const OP = {
   nexs: [5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,99],
@@ -2255,7 +2308,8 @@ function grauDe(f, n) { const e = eObj(f.perEd) && f.perEd[n]; if (e && e.fora) 
 const outrosDe = (f, n) => { const e = eObj(f.perEd) && f.perEd[n]; return e && e.fora ? 0 : (parseInt((f.outrosPer || {})[n], 10) || 0) + EFE.perSoma(f, n); };
 // com penalidade que passa do atributo, rola a mais e fica com o pior (p. 11)
 const dadosDe = (v, mais) => { const n = v + (mais || 0); return n >= 1 ? [n, 'hi'] : [v >= 1 ? v + Math.abs(mais || 0) : 2 + Math.max(0, -(mais || 0)), 'lo']; };
-EFE.liga({ OP, ITENS, origemDe, periciasDe });
+EFE.liga({ OP, ITENS, CLASSES, origemDe, periciasDe });
+ITENS.find((g) => g.key === 'amald').items.forEach((i) => { const x = EFE.ESPECIAIS[i.nome]; if (x && !i.el) i.el = x.el ? x.el.toUpperCase() : 'VARIA'; }); // o elemento dos itens amaldiçoados do livro básico
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -2352,7 +2406,7 @@ class Component extends DCLogic {
     if (window.QSMP_VOZ) { window.QSMP_VOZ.aoRolagem((d, p) => this.rolagemDeFora(d, p)); window.QSMP_VOZ.ouvir(() => this.forceUpdate()); window.QSMP_VOZ.aoFim(() => { if (this.state.liveKey) { const lc = this.allCamps().find((x) => x.key === this.state.liveKey); this.leaveLive(); this.setState({ fimAviso: { mestre: lc ? (lc.c.mestre || 'O mestre') : 'O mestre', titulo: lc && lc.c.aoVivo ? lc.c.aoVivo.titulo : '', camp: lc ? lc.c.nome : '' } }); } }); window.QSMP_VOZ.aoComando((d) => { if (d && d.tipo === 'ajuste') this.ajusteSessao(d.k, d.d, d.v); }); if (window.QSMP_VOZ.aoPausa) window.QSMP_VOZ.aoPausa((pz) => this.aoPausa(pz)); }
     window.addEventListener('paste', (e) => { if (!this.state.recPrev || !e.clipboardData) return; const f = [...e.clipboardData.files].find((x) => /^image\//.test(x.type)); if (f) { e.preventDefault(); this.importarRecorte(f); } });
     if (window.QSMP_TRILHA) window.QSMP_TRILHA.ouvir(() => this.forceUpdate());
-    if (window.QSMP_MESA) window.QSMP_MESA.attach(() => this.forceUpdate(), { ficha: (codigo, email) => this.fichaParaMesa(codigo, email), pe: (...a) => this.statNaMesa('pe', ...a), pv: (...a) => this.statNaMesa('pv', ...a), san: (...a) => this.statNaMesa('san', ...a), testou: (codigo, email, per) => this.testouNaMesa(codigo, email, per), ganha: (codigo, email, a) => this.ganhaNaMesa(codigo, email, a), tokens: (codigo, o) => this.tokensDoChar(codigo, o) });
+    if (window.QSMP_MESA) window.QSMP_MESA.attach(() => this.forceUpdate(), { ficha: (codigo, email) => this.fichaParaMesa(codigo, email), pe: (...a) => this.statNaMesa('pe', ...a), pv: (...a) => this.statNaMesa('pv', ...a), pvx: (...a) => this.statNaMesa('pvx', ...a), san: (...a) => this.statNaMesa('san', ...a), testou: (codigo, email, per) => this.testouNaMesa(codigo, email, per), ganha: (codigo, email, a) => this.ganhaNaMesa(codigo, email, a), oraculo: (...a) => this.oraculoNaMesa(...a), passou: (codigo, email, todos) => this.passouNaMesa(codigo, email, todos), tokens: (codigo, o) => this.tokensDoChar(codigo, o) });
     this.fit();
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.draw(0);
@@ -2660,6 +2714,15 @@ class Component extends DCLogic {
     if (c && !c.ficha) this.setFicha(id, OP.novaFicha());
     this.setState({ fichaId: id, origemOpen: false });
   }
+  // (jogador) abre a própria ficha durante a call, por cima da sessão; fechar volta para a call
+  abrirMinhaFicha() {
+    const mc = this.meuCharNaSessao(); if (!mc) return;
+    const c = mc.ch;
+    this.som('clique');
+    if (c.ficha && (!c.ficha.etapa || c.ficha.etapa === 'pronta')) { this.openFicha(c.id); return; }
+    if (!c.ficha) this.setFicha(c.id, Object.assign(OP.novaFicha(), { etapa: 'atributos' }));
+    this.setState({ wizId: c.id, origPick: null, focusId: null, attrNote: '', blankAttr: null, touched: false, pessoaSom: null });
+  }
   startFicha(id) {
     const c = this.state.chars.find((x) => x.id === id);
     if (!c) return;
@@ -2818,7 +2881,7 @@ class Component extends DCLogic {
     const K = OP.classes[f.classe], N = EFE.numeros(f), A = N.attrs;
     const at = f.atual || {}, out = { classe: K.label, origem: (origemDe(f) || {}).nome || '', nex: f.nex, attrs: A };
     ['pv', 'san', 'pe'].forEach((k) => { const max = N[k + 'Max']; const cur = at[k] != null ? at[k] : max; out[k] = Math.max(0, Math.min(cur, max)); out[k + 'Max'] = max; });
-    return out;
+    out.pvx = pvxDe(f); return out;
   }
   // guarda o último valor de vida/sanidade de cada quadro para animar quando mudar
   efeitos(id, pv, san, nome, eu) {
@@ -2919,19 +2982,19 @@ class Component extends DCLogic {
     const st = this.statusFicha(ch.ficha);
     return { ch: ch, info: {
       email: s.email, charId: ch.id, nome: ch.nome, foto: this.thumb(ch.foto), recorte: ch.recorte ? this.thumb(ch.recorte) : '',
-      pv: st ? st.pv : null, pvMax: st ? st.pvMax : null, san: st ? st.san : null, sanMax: st ? st.sanMax : null, pe: st ? st.pe : null, peMax: st ? st.peMax : null,
+      pv: st ? st.pv : null, pvMax: st ? st.pvMax : null, san: st ? st.san : null, sanMax: st ? st.sanMax : null, pe: st ? st.pe : null, peMax: st ? st.peMax : null, pvx: st ? st.pvx : 0,
       nex: ch.ficha && ch.ficha.nex != null ? ch.ficha.nex : null, classe: st ? st.classe : '', origem: st ? st.origem : '', attrs: st ? st.attrs : null,
     } };
   }
   // só o mestre manda mudar vida/sanidade; o jogador aplica na própria ficha
   ajusteSessao(k, d, v) {
     const temV = typeof v === 'number' && isFinite(v), temD = typeof d === 'number' && isFinite(d);
-    if (['pv', 'san', 'pe'].indexOf(k) < 0 || (!temV && !temD)) return;
+    if (['pv', 'san', 'pe', 'pvx'].indexOf(k) < 0 || (!temV && !temD)) return;
     const mc = this.meuCharNaSessao(); if (!mc) return;
     // o mestre manda o valor final; aplicar duas vezes dá no mesmo, então nada some nem volta sozinho
     this.setFicha(mc.ch.id, (f) => {
       const st = this.statusFicha(f); if (!st) return {};
-      const alvo = temV ? v : st[k] + d;
+      const alvo = temV ? v : st[k] + d; if (k === 'pvx') return { atual: Object.assign({}, f.atual || {}, { pvx: Math.max(0, Math.min(999, Math.round(alvo))) }) };
       return { atual: Object.assign({}, f.atual || {}, { [k]: Math.max(0, Math.min(st[k + 'Max'], Math.round(alvo))) }) };
     });
   }
@@ -2998,7 +3061,7 @@ class Component extends DCLogic {
     this.vozCodigo = codigo;
     this.setState({ mic: !(this.state.liveKey && this.souEspectador()), deaf: false, vozErro: '' });
     const papel = this.state.liveKey ? (this.souEspectador() ? 'ESPECTADOR' : 'JOGADOR') : 'MESTRE';
-    window.QSMP_VOZ.entrar(codigo, this.state.name, papel, this.state.vz).catch((e) => {
+    window.QSMP_VOZ.entrar(codigo, this.state.name, papel, this.state.vz, this.state.email).catch((e) => {
       console.error(e);
       const naMesa = window.QSMP_VOZ.on;
       const negado = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
@@ -3089,10 +3152,10 @@ class Component extends DCLogic {
     const st = this.statusFicha(f) || {}, N = EFE.numeros(f), S = EFE.soma(f), attrs = N.attrs, ov = f.over || {}, graus = {}, outros = {}, dados = {};
     const pers = periciasDe(f, true); pers.forEach(({ n }) => { const g = grauDe(f, n), o = outrosDe(f, n); const x = EFE.dadoSoma(f, n); if (g) graus[n] = g; if (o) outros[n] = o; if (x) dados[n] = x; });
     const d = {
-      nome: (ch && ch.nome) || '', attrs, graus, outros, dados, atrPer: Object.fromEntries(pers.filter((p) => p.attrLivro && p.attr !== p.attrLivro).map((p) => [p.n, p.attr.toLowerCase()])), nomePer: Object.fromEntries(pers.filter((p) => p.nome !== p.n).map((p) => [p.n, p.nome])), foraPer: pers.filter((p) => p.fora).map((p) => p.n), maisPer: pers.filter((p) => p.minha).map((p) => [p.n, p.attr.toLowerCase()]), pe: st.pe || 0, peMax: st.peMax || 0, pv: st.pv || 0, pvMax: st.pvMax || 0, san: st.san || 0, sanMax: st.sanMax || 0,
-      defesa: N.defesa, armas: armasDeCombate(f, attrs), desl: parseFloat(String(ov.desl != null ? ov.desl : N.desl).replace(',', '.')) || 9,
-      classe: f.classe || '', nex: +f.nex || 5, rd: S.rd, vul: S.vul, fort: S.fort, limPe: ov.peT != null ? ov.peT : N.limPe, dt: ov.dtRit != null ? ov.dtRit : N.dt, dtEl: S.dtEl, ritual: S.ritual,
-      rituais: (f.rituais || []).map((x) => ({ nome: x.nome, circ: x.circ, el: x.el, txt: x.txt, base: x.base, ...(x.det ? { det: x.det } : {}) })), ataques: (f.ataques || []).map((x) => ({ nome: x.nome, per: x.per, dano: x.dano })),
+      nome: (ch && ch.nome) || '', attrs, graus, outros, dados, atrPer: Object.fromEntries(pers.filter((p) => p.attrLivro && p.attr !== p.attrLivro).map((p) => [p.n, p.attr.toLowerCase()])), nomePer: Object.fromEntries(pers.filter((p) => p.nome !== p.n).map((p) => [p.n, p.nome])), foraPer: pers.filter((p) => p.fora).map((p) => p.n), maisPer: pers.filter((p) => p.minha).map((p) => [p.n, p.attr.toLowerCase()]), pe: st.pe || 0, peMax: st.peMax || 0, pv: st.pv || 0, pvMax: st.pvMax || 0, pvx: st.pvx || 0, san: st.san || 0, sanMax: st.sanMax || 0,
+      defesa: N.defesa, defPartes: [['', 10], ['de Agilidade', attrs.agi], ['da proteção', N.equip], ['de outros', (+(f.defesa || {}).outros || 0) + S.def]].filter((x) => x[1]), armas: armasDeCombate(f, attrs), desl: parseFloat(String(ov.desl != null ? ov.desl : N.desl).replace(',', '.')) || 9,
+      classe: f.classe || '', nex: +f.nex || 5, rd: S.rd, vul: S.vul, fort: S.fort, limPe: ov.peT != null ? ov.peT : N.limPe, dt: ov.dtRit != null ? ov.dtRit : N.dt, dtEl: S.dtEl, ritual: S.ritual, rodada: S.rodada, preco: EFE.preco(f), marcas: S.marcas,
+      limRit: S.limRit, oraculo: ORA.daFicha(f).map((a) => ({ oid: a.or.alvo ? '' : a.or.oid || '', n: a.n, para: a.or.para || '', falta: ORA.faltam(a), volta: Math.floor((a.or.pago || 0) / 2) })), rituais: (f.rituais || []).map((x) => ({ ...(EFE.menosNoRitual(f, x) ? { menos: EFE.menosNoRitual(f, x) } : {}), nome: x.nome, circ: x.circ, el: x.el, txt: x.txt, base: x.base, ...(x.det ? { det: x.det } : {}) })), ataques: (f.ataques || []).map((x) => ({ nome: x.nome, per: x.per, dano: x.dano })),
       comps: [...new Set((f.inventario || []).filter(ehComponente).map(elDoComponente).filter(Boolean))],
     };
     return Object.assign(d, { versao: this.hash(JSON.stringify(d)), foto: (ch && ch.foto) || '', recorte: (ch && ch.recorte) || '', tokens: (ch && ch.tokens) || null });
@@ -3118,6 +3181,23 @@ class Component extends DCLogic {
   }
   testouNaMesa(codigo, email, per) { this.mudaDaMesa(codigo, email, (f) => this.gastou(f, per)); }
   ganhaNaMesa(codigo, email, a) { this.mudaDaMesa(codigo, email, (f) => this.liga(f, { n: a.n, dur: 'cena', ef: a.ef })); }
+  // o Oráculo da Gula na mesa. faz: 'impede' e 'escolhe' no PC de quem usa, 'liga' no do mestre, 'fim' em qualquer um
+  oraculoNaMesa(faz, codigo, email, d) {
+    const f = this.fichaNaMesa(codigo, email); if (!f) return null;
+    if (faz === 'impede') return ORA.impede(f, d.circ);
+    if (faz === 'escolhe') return this.janelaOraculo(f, d.circ, d.pe, d.regra);
+    if (faz === 'fim') { const e = ORA.encerra(f, d.oid, d.reverte), st = this.statusFicha(f); if (!e) return null; this.mudaDaMesa(codigo, email, (q) => { const x = ORA.encerra(q, d.oid, d.reverte); return x && { ativos: x.ativos }; }); return e.volta ? Math.min(st.sanMax, st.san + e.volta) : null; }
+    // liga: devolve { san, fala }, ou nada se a escolha não vale
+    if (ORA.erroDe(d.e) || ORA.impede(f, d.e.circ)) return null; const san = ORA.custoSan(this.statusFicha(f).san), m = ORA.monta(d.e), oid = ORA.novoId();
+    this.mudaDaMesa(codigo, email, (q) => ({ ativos: ORA.poe(q, d.e, m, san, oid) })); if (d.alvo && d.e.em === 'outro' && m.ef.length) this.mudaDaMesa(codigo, d.alvo, (q) => ({ ativos: ORA.poeNoAlvo(q, m, oid) }));
+    return { san, fala: m.n + (d.e.em === 'outro' ? ', em ' + d.e.nome : ''), noAlvo: !!d.alvo || !m.ef.length };
+  }
+  // (mestre) começou a vez de alguém: um turno a menos, e sai o que ficou na ficha dos outros sem dono. Devolve o que acabou
+  passouNaMesa(codigo, email, todos) {
+    const f = this.fichaNaMesa(codigo, email), r = f && ORA.passa(f); if (r) this.mudaDaMesa(codigo, email, (q) => { const x = ORA.passa(q); return x && { ativos: x.ativos }; });
+    const fs = todos.map((e) => [e, e === email && r ? Object.assign({}, f, { ativos: r.ativos }) : this.fichaNaMesa(codigo, e)]), vale = new Set(fs.flatMap(([, q]) => ORA.condicoes(q).map((a) => a.or.oid)));
+    fs.forEach(([e, q]) => { if (ORA.limpa(q, vale)) this.mudaDaMesa(codigo, e, (x) => ORA.limpa(x, vale)); }); return r ? r.acabou : [];
+  }
   // ---------- efeitos ligados por um botão (src/efeitos.js): f.ativos [{ id, n, dur, ef }]
   gastou(f, per) { const l = f.ativos || [], r = l.filter((a) => !(a.dur === 'teste' && EFE.muda(a.ef, per))); return r.length < l.length ? { ativos: r } : null; }
   liga(f, a) {
@@ -3127,27 +3207,108 @@ class Component extends DCLogic {
   }
   desliga(f, id) { const l = (f.ativos || []).filter((x) => x.id !== id), N = EFE.numeros(Object.assign({}, f, { ativos: l })), at = Object.assign({}, f.atual || {}); ['pv', 'pe'].forEach((k) => { if (at[k] != null) at[k] = Math.min(at[k], N[k + 'Max']); }); return { ativos: l, atual: at }; }
   // aperta um botão de habilidade, origem ou item: cobra, rola, soma o que durar e gasta o item se for o caso
+  // rola uma perícia fora da lista de perícias, já com os bônus dela
+  rolaPericia(f, n, rotulo) { const st = this.statusFicha(f), p = periciasDe(f, true).find((q) => q.n === n), d = dadosDe(st.attrs[p.attr.toLowerCase()], EFE.dadoSoma(f, n)); return { total: this.rollDice(p.nome + rotulo, d[0], 20, grauDe(f, n) * 5 + outrosDe(f, n), d[1]), nome: p.nome, attr: p.attr.toLowerCase() }; }
+  // item amaldiçoado que pede teste, sorte ou custo que cresce no dia (src/efeitos.js, ESPECIAIS). f.usosDia: { 'item: botão': vezes }
+  contaDe(item, u) { return (u.segue ? '*' : '') + (item || {}).nome + ': ' + (u.conta || u.n); }
+  usaMaldito(id, u, esc, item) {
+    const c = this.charDe(id), f = c && c.ficha, st = f && this.statusFicha(f); if (!st) return; const k = this.contaDe(item, u), foi = (f.usosDia || {})[k] || 0;
+    if (foi >= 90) return this.avisaUso(item.nome + ' só volta no outro dia. Se o dia virou, aperte "Novo dia".');
+    const pe = (+u.pe || 0) + (u.maisPe || 0) * foi, tira = u.metadePv ? Math.ceil(st.pvMax / 2) : 0; if (pe > st.pe) return this.avisaUso('Faltam PE: isso custa ' + pe + ' e você tem ' + st.pe + '.');
+    if (pe || u.pv || u.san || u.rola || u.tira || u.ef.length) this.usaEfeito(id, Object.assign({}, u, { pe: pe, prova: null, sorte: null, maisPe: 0 }), esc, item);
+    const dado = (x, n) => { const m = /^(\d*)d(\d+)([+-]\d+)?$/.exec(x); return m ? this.rollDice(item.nome + ', ' + n, +m[1] || 1, +m[2], +(m[3] || 0), 'sum') : +x || 0; }, S = EFE.soma(f), fala = [item.nome + '.']; let r = null, san = 0;
+    if (u.prova) {
+      const dt = u.prova.dt + u.prova.mais * foi, t = this.rolaPericia(f, u.prova.per, ', DT ' + dt), falta = dt - t.total; fala.push('Tirou ' + t.total + ' em ' + t.nome + ', DT ' + dt + ': ' + (falta > 0 ? 'falhou.' : 'passou.'));
+      r = falta > 0 ? (falta >= 5 && u.prova.pior) || u.prova.falha : u.prova.passou; if (falta > 0) { const p = EFE.preco(f)[t.attr] || 0; if (p) { san += p; fala.push('Preço da maldição: −' + p + ' de Sanidade.'); } }
+    } else if (u.sorte) { const n = this.rollDice(item.nome + ', sorte', 1, u.sorte.d, 0, 'sum'); fala.push('Saiu ' + n + ' no d' + u.sorte.d + '.'); r = u.sorte.da(n); }
+    r = r || {}; if (r.txt) fala.push(r.txt);
+    const reduz = (v) => Math.max(0, v * (S.vul.indexOf(r.tipo) >= 0 ? 2 : 1) - (S.rd[r.tipo] || 0)); let pv = tira;
+    if (tira) fala.push('Perde ' + tira + ' PV.'); if (pe && u.maisPe) fala.push('Custou ' + pe + ' PE. O próximo custa ' + (pe + u.maisPe) + '.');
+    if (r.pv) { const v = reduz(dado(r.pv, 'dano')); pv += v; fala.push('Perde ' + v + ' PV.'); } if (r.san) { const v = reduz(dado(r.san, 'dano mental')); san += v; fala.push('Perde ' + v + ' de Sanidade.'); }
+    if (r.cura) { const v = dado(r.cura, 'cura') + S.cura; pv -= v; fala.push('Recupera ' + v + ' PV.'); } if (r.dano) fala.push(r.dano + ': ' + dado(r.dano, 'dano') + ' de dano.'); if (r.anos) fala.push('Envelheceu ' + dado(r.anos, 'anos') + ' ano(s).');
+    const ef = r.ef ? EFE.fecha({ ef: r.ef }, esc, f, () => 0) : null;
+    this.setFicha(id, (q) => {
+      const p = r.amanha || r.zera || u.maisPe || (u.prova && u.prova.mais) ? { usosDia: Object.assign({}, q.usosDia, { [k]: r.amanha ? 99 : r.zera ? 0 : foi + 1 }) } : {}, g = Object.assign({}, q), s0 = this.statusFicha(g) || st, at = Object.assign({}, g.atual || {});
+      if (r.zero) at.pv = 0; else if (pv) { at.pv = Math.min(s0.pvMax, s0.pv - pv); gastaExtra(at, s0.pv, tira ? 0 : s0.pvx); at.pv = Math.max(0, at.pv); } if (san) at.san = Math.max(0, s0.san - san); g.atual = at; p.atual = at; if (ef) Object.assign(p, this.liga(g, { n: r.n, dur: 'cena', ef: ef }));
+      if (r.gasta) { const l = g.inventario || [], i = l.findIndex((x) => JSON.stringify(x) === JSON.stringify(item)); if (i >= 0) p.inventario = l.filter((_, j) => j !== i); } return p;
+    });
+    this.avisaUso(fala.join(' '));
+  }
+  // o preço da maldição quando a pessoa diz que falhou em um teste
+  pagaPreco(id, atr) { this.setFicha(id, (f) => { const st = this.statusFicha(f), v = EFE.preco(f)[atr] || 0; return st && v ? { atual: Object.assign({}, f.atual || {}, { san: Math.max(0, st.san - v) }) } : {}; }); }
   usaEfeito(id, u, esc, item) {
+    if (item && (u.prova || u.sorte || u.maisPe || u.metadePv)) return this.usaMaldito(id, u, esc, item);
     const c = this.charDe(id), f = c && c.ficha; if (!f) return;
-    const st = this.statusFicha(f) || { pv: 0, pe: 0, san: 0, pvMax: 0, peMax: 0, sanMax: 0 }, falta = [['pe', 'PE'], ['pv', 'PV'], ['san', 'de Sanidade']].find((x) => (+u[x[0]] || 0) > st[x[0]]);
+    const st = this.statusFicha(f) || { pv: 0, pe: 0, san: 0, pvMax: 0, peMax: 0, sanMax: 0 }, falta = !u.perde && [['pe', 'PE'], ['pv', 'PV'], ['san', 'de Sanidade']].find((x) => (+u[x[0]] || 0) > st[x[0]]);
     if (falta) { this.setState({ usoAviso: 'Faltam ' + falta[1] + ': isso custa ' + u[falta[0]] + ' e você tem ' + st[falta[0]] + '.' }); clearTimeout(this.usoT); this.usoT = setTimeout(() => this.setState({ usoAviso: '' }), 4000); return; }
-    const r = u.rola, expr = r && (typeof r.d === 'function' ? r.d({ nex: +f.nex || 5, attrs: st.attrs }) : r.d), m = expr && /^(\d*)d(\d+)([+-]\d+)?$/.exec(expr), saiu = m ? this.rollDice(u.n, +m[1] || 1, +m[2], +(m[3] || 0), 'sum') : +expr || 0;
+    const r = u.rola, expr = r && (typeof r.d === 'function' ? r.d({ nex: +f.nex || 5, attrs: st.attrs }) : r.d), m = expr && /^(\d*)d(\d+)([+-]\d+)?$/.exec(expr), saiu = (m ? this.rollDice(u.n, +m[1] || 1, +m[2], +(m[3] || 0), 'sum') : +expr || 0) + (u.cura ? EFE.soma(f).cura : 0);
     const ef = EFE.fecha(u, esc, f, (q) => { const k = /^(\d*)d(\d+)([+-]\d+)?$/.exec(q); return k ? this.rollDice(u.n, +k[1] || 1, +k[2], +(k[3] || 0), 'sum') : 0; });
     this.setFicha(id, (f0) => {
       let g = Object.assign({}, f0), at = Object.assign({}, g.atual || {}); const s0 = this.statusFicha(g) || st;
-      ['pe', 'pv', 'san'].forEach((k) => { let v = s0[k] - (+u[k] || 0); if (r && r.k === k) v += r.perde ? -saiu : saiu; if (u.poe && u.poe[k] != null) v = u.poe[k]; v = Math.max(0, Math.min(s0[k + 'Max'], v)); if (v !== s0[k]) at[k] = v; });
-      g.atual = at; const p = { atual: at }; if (ef.length || (u.dur === 'cena' && !r)) Object.assign(p, this.liga(g, { n: u.n, dur: u.dur || 'teste', ef: ef }));
+      ['pe', 'pv', 'san'].forEach((k) => { let v = s0[k] - (+u[k] || 0); if (r && r.k === k) v += r.perde ? -saiu : saiu; if (u.poe && u.poe[k] != null) v = u.poe[k]; else if (k === 'pv' && r && r.perde && r.k === k && v < s0.pv) { const x = gastaExtra({ pv: v }, s0.pv, s0.pvx); v = x.pv; if (x.pvx != null) at.pvx = x.pvx; } v = Math.max(0, Math.min(s0[k + 'Max'], v)); if (v !== s0[k]) at[k] = v; });
+      g.atual = at; const p = { atual: at }; if (u.rit) { const r0 = RITUAIS.find((q) => q.nome === u.rit), l = g.rituais || []; if (r0 && !l.some((q) => (q.base || q.nome) === u.rit)) p.rituais = l.concat([{ nome: r0.nome, circ: r0.c, el: r0.el, txt: r0.txt }]); }
+      if (ef.length || (u.dur === 'cena' && !r)) Object.assign(p, this.liga(g, { n: u.junta ? u.n + ' (' + (1 + (g.ativos || []).filter((q) => q.n.indexOf(u.n) === 0).length) + ')' : u.n, dur: u.dur || 'teste', ef: ef }));
       if (u.tira && item) { const l = g.inventario || [], i = l.findIndex((x) => JSON.stringify(x) === JSON.stringify(item)); if (i >= 0) p.inventario = l.filter((_, j) => j !== i); }
       return p;
     });
   }
+  // ---------- regra opcional: Ocultismo ao usar ritual. Fica em campanha.regras.ocultismo, e a conta em EFE.custoRitual
+  regraOcultismo(c) {
+    const on = !!(c && c.regras && c.regras.ocultismo);
+    return { press: on ? 'true' : 'false', track: this.swTrack(on), knob: this.swKnob(on), troca: () => { if (c) this.updCamp(this.state.email, c.id, (x) => Object.assign(x, { regras: Object.assign({}, x.regras, { ocultismo: !on }) })); } };
+  }
+  // vale para o personagem que está em uma campanha com a regra ligada
+  cobraOcultismo(id) {
+    const s = this.state, fr = id === 'remoto' && (this.frAtual || s.fichaRemota); if (fr) return this.regraOcultismo(s.camps.find((c) => c.codigo === fr.codigo)).press === 'true';
+    return this.allCamps().some((x) => x.c.regras && x.c.regras.ocultismo && (x.c.membros || []).some((m) => m.email === s.email && m.charId === id));
+  }
+  // as formas de um ritual com o custo em PE, já com os poderes que barateiam
+  formasDoRitual(f, r) {
+    const c = [1, 1, 3, 6, 10][Math.min(4, Math.max(1, +r.circ || 1))], menos = EFE.menosNoRitual(f, r), l = ORA.eh(r) ? ORA.PE.map((pe, i) => [(i + 1) + 'º círculo', pe]) : [['Usar', c]];
+    String(r.txt || '').replace(/^(Discente|Verdadeiro) \(\+ ?(\d+) PE\)/gm, (q, n, pe) => { l.push([n, c + +pe]); return q; });
+    return l.map((x) => ({ nome: x[0], pe: menos ? Math.max(1, x[1] - menos) : x[1] }));
+  }
+  // usar um ritual pela ficha: gasta os PE e, com a regra ligada, testa Ocultismo e tira a Sanidade
+  usaRitual(id, r, forma) { if (ORA.eh(r)) this.usaOraculo(id, r, forma); else this.pagaRitual(id, r, forma); }
+  // o Oráculo da Gula pergunta o que muda, cobra também metade da Sanidade e liga a condição por 3 turnos
+  avisaUso(t) { this.setState({ usoAviso: t }); clearTimeout(this.usoT); this.usoT = setTimeout(() => this.setState({ usoAviso: '' }), 9000); }
+  janelaOraculo(f, circ, pe, regra) { const st = this.statusFicha(f); return ORA.escolhe({ circ, pe, san: st.san, ficha: f, regra, tipos: EFE.TIPOS, pericias: periciasDe(f, true).map((p) => [p.n, p.nome]) }); }
+  async usaOraculo(id, r, forma) {
+    const c = this.charDe(id), f = c && c.ficha, st = f && this.statusFicha(f), circ = parseInt(forma.nome, 10); if (!st) return;
+    const nao = ORA.impede(f, circ) || (st.pe < forma.pe ? 'Faltam PE: ' + r.nome + ' custa ' + forma.pe + ' e você tem ' + st.pe + '.' : ''); if (nao) return this.avisaUso(nao);
+    const e = await this.janelaOraculo(f, circ, forma.pe, this.cobraOcultismo(id)), c2 = this.charDe(id); if (!e || !c2 || c2.id !== c.id) return;
+    const st2 = this.statusFicha(c2.ficha), san = ORA.custoSan(st2.san), m = ORA.monta(e), oid = ORA.novoId(); if (st2.pe < forma.pe || ORA.impede(c2.ficha, circ)) return;
+    this.pagaRitual(id, r, forma, { san, fala: m.n + (e.nome ? ', em ' + e.nome : '') + '.', poe: (q) => ORA.poe(q, e, m, san, oid) });
+  }
+  fimOraculo(id, oid, reverte) { this.setFicha(id, (f) => { const e = ORA.encerra(f, oid, reverte), st = this.statusFicha(f); if (!e) return {}; return Object.assign({ ativos: e.ativos }, e.volta && st ? { atual: Object.assign({}, f.atual || {}, { san: Math.min(st.sanMax, st.san + e.volta) }) } : {}); }); }
+  // mais: { san, fala, poe } de um ritual que cobra Sanidade e deixa algo ligado
+  pagaRitual(id, r, forma, mais) {
+    const c = this.charDe(id), f = c && c.ficha, st = f && this.statusFicha(f); if (!st) return; const n = r.nome + (forma.nome === 'Usar' ? '' : ' (' + forma.nome.toLowerCase() + ')');
+    const diz = (t) => this.avisaUso(t), tira = (mais && mais.san) || 0;
+    if (st.pe < forma.pe) return diz('Faltam PE: ' + n + ' custa ' + forma.pe + ' e você tem ' + st.pe + '.');
+    let perde = 0, fala = n + ': gastou ' + forma.pe + ' PE' + (tira ? ' e ' + tira + ' de Sanidade' : '') + '.' + (mais ? ' ' + mais.fala : '');
+    const testa = this.cobraOcultismo(id); if (testa) {
+      const p = periciasDe(f, true).find((q) => q.n === 'Ocultismo'), d = dadosDe(st.attrs[p.attr.toLowerCase()], EFE.dadoSoma(f, 'Ocultismo')), dt = EFE.custoRitual(forma.pe).dt, total = this.rollDice(p.nome + ', DT ' + dt, d[0], 20, grauDe(f, 'Ocultismo') * 5 + outrosDe(f, 'Ocultismo'), d[1]);
+      perde = EFE.custoRitual(forma.pe, total).perde; fala += ' Tirou ' + total + ' em Ocultismo, DT ' + dt + ': ' + (perde ? 'perde ' + perde + ' de Sanidade.' : 'não perde Sanidade.');
+      const mald = perde ? EFE.preco(f)[p.attr.toLowerCase()] || 0 : 0; if (mald) { perde += mald; fala += ' Preço da maldição: mais ' + mald + '.'; }
+    }
+    this.setFicha(id, (q) => { const s0 = this.statusFicha(q) || st; return Object.assign({ atual: Object.assign({}, q.atual || {}, { pe: Math.max(0, s0.pe - forma.pe) }, perde || tira ? { san: Math.max(0, s0.san - tira - perde) } : {}) }, this.poeDepois(q, testa && this.gastou(q, 'Ocultismo'), mais)); });
+    diz(fala);
+  }
+  poeDepois(q, p, mais) { p = p || {}; return mais ? { ativos: mais.poe(Object.assign({}, q, p)) } : p; }
+  // fora do mapa, quem conta as rodadas é a pessoa: rola e tira o que os itens cobram, e o Oráculo perde um turno
+  passaRodada(id) {
+    const c = this.charDe(id), f = c && c.ficha; if (!f) return; const R = EFE.soma(f).rodada, tira = {};
+    ['pv', 'san'].forEach((k) => R[k].forEach((x) => { const m = /^(\d*)d(\d+)([+-]\d+)?$/.exec(x.v); tira[k] = (tira[k] || 0) + (m ? this.rollDice(x.nome + (k === 'pv' ? ', PV' : ', Sanidade'), +m[1] || 1, +m[2], +(m[3] || 0), 'sum') : +x.v || 0); }));
+    this.setFicha(id, (q) => { const s0 = this.statusFicha(q); if (!s0) return {}; const at = Object.assign({}, q.atual || {}); Object.keys(tira).forEach((k) => { at[k] = s0[k] - Math.max(0, tira[k]); if (k === 'pv') gastaExtra(at, s0.pv, s0.pvx); at[k] = Math.max(0, at[k]); }); const o = ORA.passa(q); return Object.assign({ atual: at }, o ? { ativos: o.ativos } : {}); });
+  }
   // o que aparece dentro de uma linha aberta: livro, o que soma sozinho, escolhas e botões. muda(fn) troca o que é guardado
   extras(id, f, tipo, x, muda, item) {
     const chip = (nome, on, poe, dica) => ({ nome: nome, press: on ? 'true' : 'false', cls: 'tr-chip' + (on ? ' on' : ''), poe: poe, dica: dica || '' }), g = [], esc = tipo === 'origem' ? f.origemEsc || [] : (x && x.esc) || [], alvo = tipo === 'origem' ? (origemDe(f) || {}).base : x;
-    const e = EFE.escDe(tipo, alvo, f); if (e) { const ops = EFE.opcoesEsc(e, f); g.push({ titulo: { pericia: e.n > 1 ? 'Quais perícias? Escolha ' + e.n : 'Qual perícia?', elemento: 'Qual elemento?', arma: ops.length ? 'Qual arma?' : 'Ponha uma arma no inventário para escolher' }[e.t], chips: ops.map((o) => chip((periciasDe(f, true).find((p) => p.n === o) || { nome: o }).nome, esc.indexOf(o) >= 0, () => { let l = esc.indexOf(o) >= 0 ? esc.filter((q) => q !== o) : esc.concat([o]); if (l.length > e.n) l = l.slice(-e.n); const ja = e.t === 'pericia' && l.indexOf(o) >= 0 && grauDe(f, o) > 0; muda((h) => Object.assign({}, h, { esc: l, ja: (h.ja || []).filter((q) => q !== o).concat(ja ? [o] : []) })); })) }); }
+    const e = EFE.escDe(tipo, alvo, f); if (e) { const ops = EFE.opcoesEsc(e, f); g.push({ titulo: { pericia: e.n > 1 ? 'Quais perícias? Escolha ' + e.n : 'Qual perícia?', elemento: 'Qual elemento?', ritual: ops.length ? 'Qual ritual?' : 'Ponha um ritual na ficha para escolher', arma: ops.length ? 'Qual arma?' : 'Ponha uma arma no inventário para escolher', item: ops.length ? 'Qual item?' : 'Ponha no inventário um item que sirva para escolher' }[e.t], chips: ops.map((o) => chip((periciasDe(f, true).find((p) => p.n === o) || { nome: o }).nome, esc.indexOf(o) >= 0, () => { let l = esc.indexOf(o) >= 0 ? esc.filter((q) => q !== o) : esc.concat([o]); if (l.length > e.n) l = l.slice(-e.n); const ja = e.t === 'pericia' && l.indexOf(o) >= 0 && grauDe(f, o) > 0; muda((h) => Object.assign({}, h, { esc: l, ja: (h.ja || []).filter((q) => q !== o).concat(ja ? [o] : []) })); })) }); }
     const d = tipo === 'hab' ? EFE.daHab(x) : null; if (d && (d.af || d.usosAf || d.opAf)) g.push({ titulo: 'Afinidade com o elemento', chips: [chip('Tenho afinidade', !!x.af, () => muda((h) => Object.assign({}, h, { af: !h.af })))] });
     const usos = tipo === 'origem' && !(origemDe(f) || {}).auto && !((f.origemEd || {}).usos || []).length ? [] : EFE.usosDe(tipo, alvo || '', f);
-    if (usos.length) g.push({ titulo: 'Usar', chips: usos.map((u) => { const custo = [u.pe && u.pe + ' PE', u.pv && u.pv + ' PV', u.san && u.san + ' de Sanidade', u.tira && 'gasta o item'].filter(Boolean).join(', '); return Object.assign(chip(u.n + (custo ? ' · ' + custo : ''), false, () => this.usaEfeito(id, u, esc, item), EFE.diz(u.ef, esc)), { press: undefined }); }) });
+    if (usos.length) g.push({ titulo: 'Usar', chips: usos.map((u) => { const custo = [u.pe && u.pe + ' PE', u.pv && u.pv + ' PV', u.san && u.san + ' de Sanidade', u.maisPe && 'sobe a cada uso no dia', u.prova && u.prova.per + ' DT ' + (u.prova.dt + u.prova.mais * Math.min(20, ((f.usosDia || {})[this.contaDe(item, u)] || 0) % 90)), u.sorte && 'rola 1d' + u.sorte.d, u.tira && 'gasta o item'].filter(Boolean).join(', '); return Object.assign(chip(u.n + (custo ? ' · ' + custo : ''), false, () => this.usaEfeito(id, u, esc, item), EFE.diz(u.ef, esc)), { press: undefined }); }) });
     return g;
   }
   dizRd(S) {
@@ -3162,8 +3323,9 @@ class Component extends DCLogic {
       mesaRef: this.mesaRef || (this.mesaRef = (el) => { if (window.QSMP_MESA) window.QSMP_MESA.lugar(el); }),
       msTelaCls: noMapa ? 'no-mapa' : '', msLugar: aberta && !noMapa ? 'visibility:hidden' : '', msFora: !noMapa, msTira: noMapa && livre, msVoltar: aberta && !noMapa, msLivro: souMestre && livre, msPistas: pistas && livre, msCel: !!this.vozCodigo && livre && (souMestre || !this.souEspectador()), msCelDir: souMestre || pistas ? '76px' : '20px', msGuia: livre, msGuiaDir: 20 + 56 * ((souMestre || pistas ? 1 : 0) + (this.vozCodigo ? 1 : 0)) + 'px', abrirGuia: this.abrirGuia,
       msRostos: rostos, msSemRostos: !rostos, msEsconde: () => this.setState({ msSemRostos: rostos }), msEscondeTxt: rostos ? 'Esconder os rostos' : 'Mostrar os rostos',
-      msMicCls: 'ms-bot' + (s.mic ? '' : ' off'), msChamada: () => M.verChamada(true), msMapa: () => M.verChamada(false),
+      msMicCls: 'ms-bot' + (s.mic && !(window.QSMP_VOZ && window.QSMP_VOZ.euCalado) ? '' : ' off'), msChamada: () => M.verChamada(true), msMapa: () => M.verChamada(false),
       abrirMapa: () => this.setState({ livroAba: 'mapa' }), mpFora: !aberta, mpDentro: aberta,
+      mpRegra: this.regraOcultismo(souMestre && this.state.camps.find((c) => c.codigo === this.vozCodigo)),
       mpAbre: () => this.setState({ mpSemAbertura: abre }), mpAbreP: abre ? 'true' : 'false', mpAbreTrack: this.swTrack(abre), mpAbreKnob: this.swKnob(abre),
       mpColocar: () => { this.setState({ livroOpen: false }); if (M) M.colocar(this.vozCodigo, abre); }, mpGuardar: () => { this.setState({ livroOpen: false }); if (M) M.guardar(); },
     };
@@ -3680,7 +3842,8 @@ class Component extends DCLogic {
     const s = this.state, NU = EFE.numeros(f), SO = EFE.soma(f), A = NU.attrs, K = OP.classes[f.classe], C = CLASSES.find((c) => c.key === f.classe), O = origemDe(f), ED = window.QSMP_EDITOR, FX = { OP, ORIGENS, CLASSES, ITENS, RITUAIS, HABCAT, RIT_EL, ELS_COMP, AUTO_ORIGEM, AUTO_HAB, ATRS_PER, EFE, fonteDe, dadosDe, origemDe, habsDaClasse, periciasDe, grauDe, outrosDe };
     const lvl = Math.max(0, OP.nexs.indexOf(f.nex)), set = (patch) => this.setFicha(id, patch);
     const ov = f.over || {}, at = f.atual || {}, max = { pv: NU.pvMax, san: NU.sanMax, pe: NU.peMax }, cur = { pv: at.pv != null ? at.pv : max.pv, san: at.san != null ? at.san : max.san, pe: at.pe != null ? at.pe : max.pe }, temp = { pv: SO.pvt, pe: SO.pet, san: 0 };
-    const bump = (k, d) => { const v = Math.max(0, Math.min(max[k], Math.min(max[k], cur[k]) + d)); const c2 = this.charDe(id); set({ atual: Object.assign({}, (c2 && c2.ficha && c2.ficha.atual) || {}, { [k]: v }) }); };
+    const bump = (k, d) => { const c2 = this.charDe(id), at2 = Object.assign({}, (c2 && c2.ficha && c2.ficha.atual) || {}), de = Math.min(max[k], cur[k]); at2[k] = de + d; if (k === 'pv' && d < 0) gastaExtra(at2, de, pvxDe(c2 && c2.ficha)); at2[k] = Math.max(0, Math.min(max[k], at2[k])); set({ atual: at2 }); };
+    const poePvx = (v) => this.setFicha(id, (q) => ({ atual: Object.assign({}, q.atual || {}, { pvx: Math.max(0, Math.min(999, Math.round(typeof v === 'function' ? v(pvxDe(q)) : v))) }) }));
     const oriSk = O ? O.per : [];
     const grade = (n) => grauDe(f, n);
     const eq = NU.equip, ou = (f.defesa && f.defesa.outros) || 0, def = NU.defesa;
@@ -3688,6 +3851,7 @@ class Component extends DCLogic {
     const per = (n) => grade(n) * 5 + outrosDe(f, n);
     const setOver = (k, v) => { const c2 = this.charDe(id); set({ over: Object.assign({}, (c2 && c2.ficha && c2.ficha.over) || {}, { [k]: v }) }); };
     const ab = { agi: 'AGI', for: 'FOR', int: 'INT', pre: 'PRE', vig: 'VIG' }, lab = { agi: 'Agilidade', for: 'Força', int: 'Intelecto', pre: 'Presença', vig: 'Vigor' };
+    const sinal = (n) => (n > 0 ? '+' : '−') + Math.abs(n);
     const attrRoll = (key, label, bonus, mais) => { const [n, m] = dadosDe(A[key], mais); this.rollDice(label, n, 20, bonus || 0, m); };
     const ang = { agi: -90, int: -18, vig: 54, pre: 126, for: 198 };
     const pers = periciasDe(f), rolaPer = (p, extra) => { const x = EFE.dadoSoma(f, p.n), b = per(p.n); attrRoll(p.attr.toLowerCase(), p.nome + (extra ? ', ' + extra : ''), b, x); if ((f.ativos || []).length) this.setFicha(id, (q) => this.gastou(q, p.n) || {}); };
@@ -3695,10 +3859,11 @@ class Component extends DCLogic {
     const lst = (k) => (f[k] || []);
     const save = (k, v) => set({ [k]: v });
     const pipOn = 'width:7px;height:7px;border-radius:50%;background:#EDEDED', pipOff = 'width:7px;height:7px;border-radius:50%;border:1px solid #3A3A3A;box-sizing:border-box';
-    const invInv = lst('inventario').filter(Boolean).map((x) => { const n = EFE.numerosDoItem(x); return Object.assign({}, x, { cat: n.cat, esp: SO.meio && n.esp === 0.5 ? 0.25 : n.esp, passou: n.passou, orig: x }); }), cargaMax = NU.carga, cargaUsed = Math.round(invInv.reduce((t, i) => t + i.esp, 0) * 100) / 100, virg = (n) => String(n).replace('.', ',');
-    const prest = f.prestigio || 0, pat = PATENTES.find((x) => x[1] === f.patente) || PATENTES.filter((x) => prest >= x[0]).pop(), cred = f.credito || pat[3], CATS = ['0', 'I', 'II', 'III', 'IV'];
-    const icTab = ITENS.find((t) => t.key === s.icTab) || ITENS[0], icQ = (s.icQ || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const icList = icQ ? [].concat(...ITENS.map((t) => t.items)).filter((it) => it.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().indexOf(icQ) >= 0) : icTab.items;
+    const invInv = lst('inventario').filter(Boolean).map((x) => { const n = EFE.numerosDoItem(x, f); return Object.assign({}, x, { cat: n.cat, por: n.por, esp: SO.meio && n.esp === 0.5 ? 0.25 : n.esp, passou: n.passou, orig: x }); }), cargaMax = NU.carga, cargaUsed = Math.round(invInv.reduce((t, i) => t + i.esp, 0) * 100) / 100, virg = (n) => String(n).replace('.', ',');
+    const prest = f.prestigio || 0, pat = PATENTES.find((x) => x[1] === f.patente) || PATENTES.filter((x) => prest >= x[0]).pop(), magnata = O && O.base === 'Magnata' && O.auto, cred = f.credito || (magnata && CREDITOS[Math.min(CREDITOS.length - 1, CREDITOS.indexOf(pat[3]) + 1)]) || pat[3], CATS = ['0', 'I', 'II', 'III', 'IV'];
+    const icC = CATS.indexOf(s.icC) >= 0 ? s.icC : '', IC_TABS = [{ key: 'tudo', nome: 'Tudo', items: [].concat(...ITENS.map((t) => t.items)) }].concat(ITENS), icTab = IC_TABS.find((t) => t.key === s.icTab) || ITENS[0], icQ = (s.icQ || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const icList = (icQ ? IC_TABS[0].items.filter((it) => it.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().indexOf(icQ) >= 0) : icTab.items).filter((it) => !icC || it.cat === icC);
+    const icSep = icQ || icTab.key === 'tudo', icDe = (it) => ITENS.find((t) => t.items.indexOf(it) >= 0); // em Tudo, a lista vem separada por tipo
     const nxPE = NU.limPe;
     const habs = [];
     if (O && (O.poder || O.poderTxt)) habs.push({ src: 'ORIGEM', nome: O.poder || 'Habilidade de origem', txt: O.poderTxt, de: 'origem' });
@@ -3715,30 +3880,36 @@ class Component extends DCLogic {
     const catList = catQ ? [].concat(...HABCAT.map((t) => [].concat(...subsOf(t).map((sb) => sb.items.filter((it) => nrm(it.nome).indexOf(catQ) >= 0).map((it) => ({ it: it, sub: sb, t: t })))))) : (cSub ? cSub.items.map((it) => ({ it: it, sub: cSub, t: cT })) : []);
     const mkSub = (x) => { const on = cSub && x.nome === cSub.nome; return { nome: x.nome, pick: () => this.setState({ catSub: x.nome, catOpenItem: null }),
       style: 'height:30px;padding:0 14px;border-radius:15px;font:inherit;font-size:12px;cursor:pointer;transition:all .2s ease;display:inline-flex;align-items:center;border:1px ' + (x.trilha ? 'dashed ' : 'solid ') + (on ? '#EDEDED' : '#2E2E2E') + ';background:' + (on ? '#EDEDED' : 'transparent') + ';color:' + (on ? '#0A0A0A' : '#9A9A9A') }; };
-    const rcEl = s.rcEl || 'TODOS', inEl = (r) => rcEl === 'TODOS' || r.el === rcEl, rcCs = [1, 2, 3, 4].filter((c) => RITUAIS.some((r) => inEl(r) && r.c === c)), rcC = rcCs.indexOf(s.rcC) >= 0 ? s.rcC : 0;
+    const rcEl = s.rcEl || 'TODOS', inEl = (r) => rcEl === 'TODOS' || r.el === rcEl, rcCs = [1, 2, 3, 4].filter((c) => RITUAIS.some((r) => inEl(r) && circsDe(r).includes(c))), rcC = rcCs.indexOf(s.rcC) >= 0 ? s.rcC : 0;
     const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), rcQ = norm((s.rcQ || '').trim());
-    const rcList = RITUAIS.filter((r) => inEl(r) && (!rcC || r.c === rcC) && (!rcQ || norm(r.nome).indexOf(rcQ) >= 0)).sort((x, y) => x.nome.localeCompare(y.nome));
+    const rcList = RITUAIS.filter((r) => inEl(r) && (!rcC || circsDe(r).includes(rcC)) && (!rcQ || norm(r.nome).indexOf(rcQ) >= 0)).sort((x, y) => x.nome.localeCompare(y.nome));
     const RC_TABS = [['TODOS', 'Todos']].concat(RIT_EL);
     const fd = f.desc || {};
     return {
       shFoto: ch.foto || '', shFotoOn: !!ch.foto, shFotoOff: !ch.foto,
       shOrigem: O ? O.nome : 'escolher origem', shClasse: C ? C.nome : 'escolher classe', editaOrigem: () => ED.origem(this, id, FX), editaPersonagem: () => ED.personagem(this, id, FX), shJogador: 'jogador: ' + ((fd.jogador != null ? fd.jogador : id === 'remoto' ? ((s.fichaRemota || {}).jogador || '') : s.name) || '—'),
-      shAttrs: ['agi', 'int', 'vig', 'pre', 'for'].map((k) => { const a = ang[k] * Math.PI / 180; const mais = A[k] - (f.attrs[k] || 0); return { val: f.attrs[k], ab: ab[k] + (mais ? (mais > 0 ? ' +' : ' −') + Math.abs(mais) : ''), label: lab[k], roll: () => attrRoll(k, lab[k]), focus: (e) => { try { e.target.select(); } catch (x) {} }, set: (e) => { const d = String(e.target.value || '').replace(/\D/g, ''); if (d === '') return; const c2 = this.charDe(id); const A2 = (c2 && c2.ficha && c2.ficha.attrs) || f.attrs; set({ attrs: Object.assign({}, A2, { [k]: Math.min(9, parseInt(d.slice(-1), 10)) }) }); }, pos: 'left:' + (130 + 86 * Math.cos(a)).toFixed(1) + 'px;top:' + (122 + 86 * Math.sin(a)).toFixed(1) + 'px' }; }),
+      shAttrs: ['agi', 'int', 'vig', 'pre', 'for'].map((k) => { const a = ang[k] * Math.PI / 180; const mais = A[k] - (f.attrs[k] || 0); return { val: f.attrs[k], ab: ab[k] + (mais ? (mais > 0 ? ' +' : ' −') + Math.abs(mais) : ''), label: lab[k], roll: () => { attrRoll(k, lab[k], SO.teste[k], SO.dadoTeste[k]); if ((f.ativos || []).length) this.setFicha(id, (q) => this.gastou(q, '@' + k) || {}); }, dica: SO.teste[k] || SO.dadoTeste[k] ? ' ' + [SO.dadoTeste[k] && sinal(SO.dadoTeste[k]) + 'd20', SO.teste[k] && sinal(SO.teste[k])].filter(Boolean).join(' ') : '', focus: (e) => { try { e.target.select(); } catch (x) {} }, set: (e) => { const d = String(e.target.value || '').replace(/\D/g, ''); if (d === '') return; const c2 = this.charDe(id); const A2 = (c2 && c2.ficha && c2.ficha.attrs) || f.attrs; set({ attrs: Object.assign({}, A2, { [k]: Math.min(9, parseInt(d.slice(-1), 10)) }) }); }, pos: 'left:' + (130 + 86 * Math.cos(a)).toFixed(1) + 'px;top:' + (122 + 86 * Math.sin(a)).toFixed(1) + 'px' }; }),
       shNex: f.nex + '%', nexListOpen: !!s.nexListOpen, toggleNexList: () => this.setState({ nexListOpen: !this.state.nexListOpen }),
       nexList: OP.nexs.map((n) => ({ v: n + '%', on: n === f.nex, pick: () => { set({ nex: n }); this.setState({ nexListOpen: false }); }, style: 'display:block;width:100%;min-height:30px;border:0;background:' + (n === f.nex ? '#222' : 'transparent') + ';color:' + (n === f.nex ? '#FFFFFF' : '#9A9A9A') + ';font:inherit;font-size:13px;cursor:pointer' })),
       shPeT: String(ov.peT != null ? ov.peT : nxPE), setPeT: (e) => { const v = parseInt(e.target.value, 10); setOver('peT', isNaN(v) ? null : v); },
       shDesl: ov.desl != null ? ov.desl : String(NU.desl).replace('.', ',') + 'm', setDesl: (e) => setOver('desl', e.target.value),
       shBars: [['pv', 'VIDA', '#EDEDED'], ['san', 'SANIDADE', '#BDBDBD'], ['pe', 'ESFORÇO', '#8A8A8A']].map((b) => ({ label: b[1] + (temp[b[0]] ? ' · ' + temp[b[0]] + ' temporários' : ''), cur: Math.min(cur[b[0]], max[b[0]]), max: String(max[b[0]]), setMax: (e) => { const v = parseInt(e.target.value, 10); setOver(b[0], isNaN(v) ? null : Math.max(0, v - temp[b[0]])); },
         fill: 'height:100%;border-radius:2px;background:' + b[2] + ';transition:width .5s cubic-bezier(.2,.7,.2,1);width:' + (max[b[0]] ? Math.round(cur[b[0]] / max[b[0]] * 100) : 0) + '%',
-        m5: () => bump(b[0], -5), m1: () => bump(b[0], -1), p1: () => bump(b[0], 1), p5: () => bump(b[0], 5) })),
+        ehVida: b[0] === 'pv', m5: () => bump(b[0], -5), m1: () => bump(b[0], -1), p1: () => bump(b[0], 1), p5: () => bump(b[0], 5) })),
+      shPvx: String(pvxDe(f)), shPvxCor: pvxDe(f) ? '#7FD6A4' : '#6E6E6E', setPvx: (e) => poePvx(parseInt(String(e.target.value).replace(/\D/g, '').slice(0, 3), 10) || 0), pvxMenos: () => poePvx((v) => v - 1), pvxMais: () => poePvx((v) => v + 1), pvxMais5: () => poePvx((v) => v + 5),
       shDef: def, shEquip: String(eq), shOutros: String(ou), shDefMais: SO.def ? (SO.def > 0 ? '+ ' : '− ') + Math.abs(SO.def) : '', shDefDe: (SO.fontes.def || []).map((x) => x[0] + ' ' + (x[1] > 0 ? '+' : '−') + Math.abs(x[1])).concat(NU.equipAuto && SO.vestidas.length ? ['equipamento: ' + SO.vestidas.join(' e ')] : []).join(', '), selTudo: (e) => { try { e.target.select(); } catch (x) {} },
       shRd: this.dizRd(SO),
-      shAtivos: (f.ativos || []).map((a) => ({ nome: a.n, dica: (EFE.diz(a.ef) || 'ligado') + (a.dur === 'teste' ? ', no próximo teste' : ', até encerrar'), tag: EFE.diz(a.ef), fim: () => this.setFicha(id, (q) => this.desliga(q, a.id)) })), shTemAtivos: (f.ativos || []).length > 0, usoAviso: s.usoAviso || '',
+      shMald: (() => { const m = EFE.maldicoes(f), l = Object.keys(m); return l.length ? l.map((e) => m[e] + ' de ' + e).join(', ') + '.' + (m.Medo ? ' O preço dos itens de Medo é o mestre quem decide.' : '') : ''; })(),
+      shPreco: Object.entries(EFE.preco(f)).map(([a, v]) => ({ nome: 'Falhei em teste de ' + EFE.ATRIBUTOS[a] + ' · −' + v + ' de Sanidade', usa: () => this.pagaPreco(id, a) })), shUsosDia: Object.keys(f.usosDia || {}).some((k) => k[0] !== '*'), novoDia: () => this.setFicha(id, (q) => ({ usosDia: Object.fromEntries(Object.entries(q.usosDia || {}).filter((x) => x[0][0] === '*')) })),
+      shRodada: [['pv', 'PV'], ['san', 'de Sanidade']].flatMap((q) => SO.rodada[q[0]].map((x) => '−' + x.v + ' ' + q[1] + ' (' + x.nome + ')')).join(', '), passaRodada: () => this.passaRodada(id),
+      shOraculo: ORA.daFicha(f).map((a) => ({ nome: (a.or.para ? 'Em ' + a.or.para + ': ' : a.or.alvo ? 'De outra pessoa: ' : '') + a.n, quando: ORA.faltam(a), minha: !!a.or.oid && !a.or.alvo, solta: !a.or.oid || !!a.or.alvo, cancela: () => this.fimOraculo(id, a.or.oid, false), reverte: () => this.fimOraculo(id, a.or.oid, true), volta: 'Reverter' + (a.or.pago > 1 ? ' (+' + Math.floor(a.or.pago / 2) + ' de Sanidade)' : ''), tira: () => this.setFicha(id, (q) => this.desliga(q, a.id)) })), shTemOraculo: ORA.daFicha(f).length > 0, shOraConta: ORA.daFicha(f).some((a) => a.or.turnos) && !SO.rodada.pv.length && !SO.rodada.san.length,
+      shAtivos: (f.ativos || []).filter((a) => !a.or).map((a) => ({ nome: a.n, dica: (EFE.diz(a.ef) || 'ligado') + (a.dur === 'teste' ? ', no próximo teste' : ', até encerrar'), tag: EFE.diz(a.ef), fim: () => this.setFicha(id, (q) => this.desliga(q, a.id)) })), shTemAtivos: (f.ativos || []).some((a) => !a.or), usoAviso: s.usoAviso || '',
       setEquip: (e) => { const v = parseInt(e.target.value, 10); set({ defesa: Object.assign({}, f.defesa || {}, { equip: isNaN(v) ? 0 : v, man: !isNaN(v) }) }); }, // vazio volta para a proteção do inventário
       setOutros: (e) => set({ defesa: Object.assign({}, f.defesa || {}, { outros: parseInt(e.target.value, 10) || 0 }) }),
-      shEsq: def + per('Reflexos'), shBloq: per('Fortitude'), shProf: eTxt(f.prof) || (C ? C.prof : '—'), novaPer: () => ED.novaPericia(this, id, FX), persFora: periciasDe(f, true).filter((p) => p.fora).length, verFora: () => ED.foraDaFicha(this, id, FX),
+      shEsq: def + per('Reflexos'), shBloq: per('Fortitude'), shProf: EFE.proficiencias(f, eTxt(f.prof) || (C ? C.prof : '')) || '—', novaPer: () => ED.novaPericia(this, id, FX), persFora: periciasDe(f, true).filter((p) => p.fora).length, verFora: () => ED.foraDaFicha(this, id, FX),
       shPer: pers.map((p) => { const n = p.n, g = grade(n), b = per(n), oth = outros[n] || '';
-        return { key: n, nome: p.nome, attr: p.attr, mark: (p.carga ? '+' : '') + (p.treinada ? '*' : ''), ver: () => ED.pericia(this, id, FX, n, rolaPer), bonus: b ? (b > 0 ? '+' + b : String(b)) : '0', grau: ['destreinado', 'treinado', 'veterano', 'expert'][g],
+        const dd = EFE.dadoSoma(f, n);
+        return { key: n, nome: p.nome, attr: p.attr, dadoDica: dd ? sinal(dd) + 'd20: ' + EFE.fontesDe(f, 'per:' + n).filter((x) => /d20$/.test(String(x[1]))).map((x) => x[0]).join(', ') : '', dadoSt: 'width:30px;font-size:10px;letter-spacing:.08em;color:' + (dd < 0 ? '#F0A3A3' : dd ? '#9CC3A5' : '#5E5E5E'), mark: (p.carga ? '+' : '') + (p.treinada ? '*' : ''), ver: () => ED.pericia(this, id, FX, n, rolaPer), bonus: b ? (b > 0 ? '+' + b : String(b)) : '0', grau: ['destreinado', 'treinado', 'veterano', 'expert'][g],
           treino: g ? '+' + g * 5 : '—', outros: String(oth),
           style: 'color:' + (g || oth ? '#EDEDED' : '#7A7A7A'),
           roll: () => rolaPer(p),
@@ -3755,8 +3926,8 @@ class Component extends DCLogic {
       atkPer: s.atkPer || 'Luta', cycleAtkPer: () => this.setState({ atkPer: (this.state.atkPer || 'Luta') === 'Luta' ? 'Pontaria' : 'Luta' }),
       addAtk: (e) => { e.preventDefault(); const n = (this.state.atkNome || '').trim(); if (!n) return; save('ataques', lst('ataques').concat([{ nome: n, per: this.state.atkPer || 'Luta', dano: (this.state.atkDano || '1d4').trim() }])); this.setState({ atkNome: '', atkDano: '', atkForm: false }); },
       noAtk: lst('ataques').length === 0,
-      atks: lst('ataques').map((a, i) => { const k = a.per === 'Pontaria' ? 'agi' : 'for', b = per(a.per); return { nome: a.nome, per: a.per, atkB: b ? '+' + b : '', dano: a.dano,
-        rollAtk: () => attrRoll(k, a.nome + ' · ataque', b), rollDano: () => this.rollExpr(a.nome + ' · dano', a.dano),
+      atks: lst('ataques').map((a, i) => { const k = a.per === 'Pontaria' ? 'agi' : 'for', na = EFE.noAtaque(f, a.per !== 'Pontaria'), b = per(a.per) + na.b; return { nome: a.nome, per: a.per, atkB: b ? sinal(b) : '', dano: a.dano,
+        rollAtk: () => { attrRoll(k, a.nome + ' · ataque', b, na.d + EFE.dadoSoma(f, a.per)); if ((f.ativos || []).length) this.setFicha(id, (q) => this.gastou(q, a.per) || {}); }, rollDano: () => this.rollExpr(a.nome + ' · dano', a.dano),
         del: () => save('ataques', lst('ataques').filter((_, j) => j !== i)) }; }),
       rollLog: (s.rollLog || []).map((r) => ({ label: r.label, detail: r.detail, total: r.total })),
       rollShow: !!s.rollShow && !!s.roll, rollLabel: s.roll ? String(s.roll.label).toUpperCase() : '', rollDetail: s.roll ? s.roll.detail : '', rollTotal: s.roll ? s.roll.total : '',
@@ -3787,7 +3958,7 @@ class Component extends DCLogic {
       ritNote: f.classe === 'ocultista' ? 'você começa com três rituais de 1º círculo' : 'nenhum ritual aprendido ainda',
       noRit: !lst('rituais').length,
       ritDT: String(ov.dtRit != null ? ov.dtRit : NU.dt), novoRitual: () => ED.ritual(this, id, FX, null), setRitDT: (e) => { const v = parseInt(e.target.value, 10); setOver('dtRit', isNaN(v) ? null : v); },
-      rits: lst('rituais').map((r, i) => { const key = 'rit·' + r.nome + '·' + i, op = s.ritOpen === key; const im = RIT_IMG[r.base || r.nome]; return { fonte: fonteDe('r', r.base || r.nome), livro: siglaDe(fonteDe('r', r.base || r.nome)), img: im || '', imgErro: this.esconderImg, hasImg: !!im, nome: r.nome, circ: r.circ, el: r.el || '', elStyle: elPill(r.el, 'font-size:9px;letter-spacing:.16em;color:#6E6E6E'), txt: r.txt || 'sem descrição', open: op,
+      rits: lst('rituais').map((r, i) => { const key = 'rit·' + r.nome + '·' + i, op = s.ritOpen === key; const im = RIT_IMG[r.base || r.nome]; return { fonte: fonteDe('r', r.base || r.nome), livro: siglaDe(fonteDe('r', r.base || r.nome)), img: im || '', imgErro: this.esconderImg, hasImg: !!im, nome: r.nome, circ: r.circ, el: r.el || '', elStyle: elPill(r.el, 'font-size:9px;letter-spacing:.16em;color:#6E6E6E'), txt: r.txt || 'sem descrição', open: op, regra: op && this.cobraOcultismo(id), formas: op ? this.formasDoRitual(f, r).map((q) => ({ nome: q.nome + ' · ' + q.pe + ' PE', usa: () => this.usaRitual(id, r, q) })) : [],
         chev: 'flex:none;color:#6E6E6E;transition:transform .3s ease;transform:rotate(' + (op ? 180 : 0) + 'deg)',
         toggle: () => this.setState({ ritOpen: this.state.ritOpen === key ? null : key }),
         edita: () => ED.ritual(this, id, FX, i),
@@ -3796,10 +3967,10 @@ class Component extends DCLogic {
       rcEls: RC_TABS.map((x) => ({ nome: x[1], n: RITUAIS.filter((r) => x[0] === 'TODOS' || r.el === x[0]).length, on: x[0] === rcEl, pick: () => this.setState({ rcEl: x[0], rcC: null, rcOpen: null }),
         style: 'padding:0 0 12px;margin-bottom:-1px;border:0;border-bottom:1px solid ' + (x[0] === rcEl ? '#EDEDED' : 'transparent') + ';background:transparent;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer;color:' + (x[0] === rcEl ? '#EDEDED' : '#6E6E6E') })),
       rcQ: s.rcQ || '', setRcQ: (e) => this.setState({ rcQ: e.target.value, rcOpen: null }), rcHasQ: !!rcQ, clearRcQ: () => this.setState({ rcQ: '' }), rcEmpty: !rcList.length,
-      rcCircs: [0].concat(rcCs).map((c) => ({ c: c ? c + 'º' : '', lab: c ? 'círculo' : 'todos', n: RITUAIS.filter((r) => inEl(r) && (!c || r.c === c)).length, pick: () => this.setState({ rcC: c, rcOpen: null }),
+      rcCircs: [0].concat(rcCs).map((c) => ({ c: c ? c + 'º' : '', lab: c ? 'círculo' : 'todos', n: RITUAIS.filter((r) => inEl(r) && (!c || circsDe(r).includes(c))).length, pick: () => this.setState({ rcC: c, rcOpen: null }),
         style: 'height:30px;padding:0 14px;border-radius:15px;font:inherit;font-size:12px;cursor:pointer;transition:all .2s ease;display:inline-flex;align-items:center;border:1px solid ' + (c === rcC ? '#EDEDED' : '#2E2E2E') + ';background:' + (c === rcC ? '#EDEDED' : 'transparent') + ';color:' + (c === rcC ? '#0A0A0A' : '#9A9A9A') })),
       rcItems: rcList.map((r, i) => { const key = r.nome, op = s.rcOpen === key, got = lst('rituais').some((q) => (q.base || q.nome) === r.nome);
-        return { fonte: r.fonte || '', livro: siglaDe(r.fonte), img: RIT_IMG[r.nome] || '', imgErro: this.esconderImg, hasImg: !!RIT_IMG[r.nome], nome: r.nome, tag: r.el + ' · ' + r.c + 'º CÍRCULO', tagStyle: elPill(r.el, ''), txt: r.txt, open: op,
+        return { fonte: r.fonte || '', livro: siglaDe(r.fonte), img: RIT_IMG[r.nome] || '', imgErro: this.esconderImg, hasImg: !!RIT_IMG[r.nome], nome: r.nome, tag: r.el + ' · ' + (r.cs ? r.cs[0] + 'º AO ' + r.cs[r.cs.length - 1] : r.c) + 'º CÍRCULO', tagStyle: elPill(r.el, ''), txt: r.txt, open: op,
           anim: 'animation:fadeUp .35s ease ' + (Math.min(i, 12) * 0.03).toFixed(3) + 's both',
           chev: 'flex:none;color:#6E6E6E;transition:transform .3s ease;transform:rotate(' + (op ? 180 : 0) + 'deg)',
           toggle: () => this.setState({ rcOpen: this.state.rcOpen === key ? null : key }),
@@ -3812,29 +3983,32 @@ class Component extends DCLogic {
       credListOpen: !!s.credListOpen, toggleCredList: () => this.setState({ credListOpen: !this.state.credListOpen, patListOpen: false }),
       credList: CREDITOS.map((x) => { const on = x === cred; return { v: x, on: on, pick: () => { set({ credito: x }); this.setState({ credListOpen: false }); }, style: 'display:block;width:100%;min-height:32px;padding:0 16px;text-align:left;border:0;background:' + (on ? '#222' : 'transparent') + ';color:' + (on ? '#FFFFFF' : '#9A9A9A') + ';font:inherit;font-size:13px;white-space:nowrap;cursor:pointer' }; }),
       invCats: ['I', 'II', 'III', 'IV'].map((c, k) => { const u = invInv.filter((x) => x.cat === c).length, l = pat[2][k]; return { c: c, v: u + '/' + l, style: "font-family:Caveat,'Segoe Print',cursive;font-size:22px;font-weight:700;color:" + (u > l ? '#F0565B' : u ? '#EDEDED' : '#5E5E5E') }; }),
-      invWarn: (() => { const w = []; ['I', 'II', 'III', 'IV'].forEach((c, k) => { const u = invInv.filter((x) => x.cat === c).length, l = pat[2][k]; if (u > l) w.push((u - l) + ' ite' + (u - l > 1 ? 'ns' : 'm') + ' de categoria ' + c + ' acima do limite da patente'); }); w.push(...SO.avisos); invInv.filter((x) => x.passou).forEach((x) => w.push(x.nome + ' passou da categoria IV')); if (cargaUsed > cargaMax) w.push(cargaUsed > cargaMax * 2 ? 'carga acima do dobro do limite: não é possível carregar tudo isso' : 'sobrecarregado: −5 na Defesa e em Acrobacia, Crime e Furtividade, −3m de deslocamento'); return w.join(' · '); })(),
+      invWarn: (() => { const w = []; ['I', 'II', 'III', 'IV'].forEach((c, k) => { const u = invInv.filter((x) => x.cat === c).length, l = pat[2][k]; if (u > l) w.push((u - l) + ' ite' + (u - l > 1 ? 'ns' : 'm') + ' de categoria ' + c + ' acima do limite da patente'); }); w.push(...SO.avisos, ...EFE.faltaEscolher(f)); invInv.filter((x) => x.usa !== false).forEach((x) => { const q = EFE.faltaProf(f, x.orig); if (q) w.push(x.nome + ' pede proficiência com ' + q + ', que você não tem: ' + EFE.multaProf(q) + (/^prote/.test(q) ? ', já descontado' : ', e o combate desconta sozinho')); }); invInv.filter((x) => x.passou).forEach((x) => w.push(x.nome + ' passou da categoria IV')); if (cargaUsed > cargaMax) w.push(cargaUsed > cargaMax * 2 ? 'carga acima do dobro do limite: não é possível carregar tudo isso' : 'sobrecarregado: −5 na Defesa e em Acrobacia, Crime e Furtividade e −3 m de deslocamento, já descontados'); return w.join(' · '); })(),
       cargaUsed: virg(cargaUsed), cargaMax: String(cargaMax), cargaColor: cargaUsed > cargaMax ? '#F0565B' : '#EDEDED',
       setCargaMax: (e) => { const v = parseInt(e.target.value, 10); setOver('carga', isNaN(v) ? null : v); },
       cargaFill: 'height:100%;background:' + (cargaUsed > cargaMax ? '#F0565B' : '#EDEDED') + ';transition:width .5s ease;width:' + (cargaMax > 0 ? Math.min(100, Math.round(Math.max(0, cargaUsed) / cargaMax * 100)) : 100) + '%',
       novoItem: () => ED.item(this, id, FX, null),
       noItems: !invInv.length,
-      items: invInv.map((it, i) => { const key = 'inv·' + it.nome + '·' + i, op = s.invOpen === key, cru = it.orig, ix = (f.inventario || []).indexOf(cru), cab = op ? EFE.cabem(cru) : null, tem = (cru.mods || []).length + (cru.mald || []).length, passivo = [EFE.diz([].concat((EFE.doItem(cru) || {}).ef || [], cru.ef || []), cru.esc)].filter(Boolean).join(', '), protege = EFE.classeItem(cru).some((c) => ['leve', 'pesada', 'escudo'].indexOf(c) >= 0), arma = EFE.classeItem(cru).some((c) => ['perto', 'disparo', 'fogo'].indexOf(c) >= 0);
+      items: invInv.map((it, i) => { const key = 'inv·' + it.nome + '·' + i, op = s.invOpen === key, cru = it.orig, ix = (f.inventario || []).indexOf(cru), cab = op ? EFE.cabem(cru) : null, tem = (cru.mods || []).length + (cru.mald || []).length, falta = EFE.faltaProf(f, cru), efs = [].concat((EFE.doItem(cru) || {}).ef || [], cru.ef || []), passivo = EFE.diz(efs.filter((e) => !EFE.ruim(e)), cru.esc), perde = EFE.diz(efs.filter(EFE.ruim), cru.esc), protege = EFE.classeItem(cru).some((c) => ['leve', 'pesada', 'escudo'].indexOf(c) >= 0), arma = EFE.classeItem(cru).some((c) => ['perto', 'disparo', 'fogo'].indexOf(c) >= 0);
         const muda = (fn) => this.setFicha(id, (q) => ({ inventario: (q.inventario || []).map((x, j) => j === ix ? fn(x) : x) })), grupos = !op ? [] : this.extras(id, f, 'item', cru, muda, cru);
-        if (op && (passivo || protege || tem || arma)) grupos.unshift({ titulo: 'No corpo ou na mochila', chips: [['Em uso', true], ['Guardado', false]].map((q) => { const on = (cru.usa !== false) === q[1]; return { nome: q[0], press: on ? 'true' : 'false', cls: 'tr-chip' + (on ? ' on' : ''), dica: q[1] ? 'soma na ficha' : 'não soma nada', poe: () => muda((x) => Object.assign({}, x, { usa: q[1] })) }; }) });
+        if (op && (passivo || perde || protege || tem || arma)) grupos.unshift({ titulo: 'No corpo ou na mochila', chips: [['Em uso', true], ['Guardado', false]].map((q) => { const on = (cru.usa !== false) === q[1]; return { nome: q[0], press: on ? 'true' : 'false', cls: 'tr-chip' + (on ? ' on' : ''), dica: q[1] ? 'soma na ficha' : 'não soma nada', poe: () => muda((x) => Object.assign({}, x, { usa: q[1] })) }; }) });
+        const fj = op && arma ? (f.habilidades || []).findIndex((h) => h && EFE.daHab(h) === EFE.HAB['A Favorita']) : -1; if (fj >= 0) { const eh = ((f.habilidades[fj].esc || [])[0] || '') === cru.nome; grupos.push({ titulo: 'A Favorita', chips: [{ nome: eh ? 'É a minha arma favorita' : 'Tornar minha arma favorita', press: eh ? 'true' : 'false', cls: 'tr-chip' + (eh ? ' on' : ''), dica: 'baixa a categoria desta arma', poe: () => this.setFicha(id, (q) => ({ habilidades: (q.habilidades || []).map((h, j) => j === fj ? Object.assign({}, h, { esc: eh ? [] : [cru.nome] }) : h) })) }] }); }
         const posto = (cru.mods || []).map((n) => n + ': ' + ((EFE.MODS[n] || {}).txt || '')).concat((cru.mald || []).map((m) => 'Maldição ' + m.n + (m.el ? ' (' + m.el + ')' : '') + ': ' + ((EFE.MALD[m.n] || {}).txt || '')));
-        return { fonte: fonteDe('i', cru.base || cru.nome), livro: siglaDe(fonteDe('i', cru.base || cru.nome)), som: passivo, grupos: grupos, posto: posto.join('\n'), podeMod: !!cab && cab.mods.length + cab.mald.length > 0, modifica: () => ED.modifica(this, id, FX, ix), modLab: tem ? 'Mudar modificações e maldições' : 'Pôr modificação ou maldição', guardado: cru.usa === false, nome: it.nome, el: it.el || '', elStyle: it.el ? elPill(it.el, '') : 'display:none',
-        meta: [cru.usa === false ? 'guardado' : '', tem ? tem + (tem > 1 ? ' melhorias' : ' melhoria') : '', 'cat ' + it.cat, virg(it.esp) + (Math.abs(it.esp) <= 1 && it.esp ? ' espaço' : ' espaços')].filter(Boolean).join(' · '), stats: (it.stats || []).map((x) => x[0] + ': ' + x[1]).join('   ·   '), txt: it.txt || 'sem descrição', open: op,
+        return { fonte: fonteDe('i', cru.base || cru.nome), livro: siglaDe(fonteDe('i', cru.base || cru.nome)), semProf: falta ? 'Você não tem proficiência com ' + falta + ': ' + EFE.multaProf(falta) + '.' : '', som: passivo, perde: perde, penas: op ? EFE.penaDe(cru) : [], grupos: grupos, posto: posto.join('\n'), podeMod: !!cab && cab.mods.length + cab.mald.length > 0, modifica: () => ED.modifica(this, id, FX, ix), modLab: tem ? 'Mudar modificações e maldições' : 'Pôr modificação ou maldição', guardado: cru.usa === false, nome: it.nome, el: it.el || '', elStyle: it.el ? elPill(it.el, '') : 'display:none',
+        meta: [cru.usa === false ? 'guardado' : '', falta ? 'sem proficiência' : '', tem ? tem + (tem > 1 ? ' melhorias' : ' melhoria') : '', 'cat ' + it.cat + (it.por && it.por.length ? ' por ' + it.por.join(' e ') : ''), virg(it.esp) + (Math.abs(it.esp) <= 1 && it.esp ? ' espaço' : ' espaços')].filter(Boolean).join(' · '), stats: (it.stats || []).map((x) => x[0] + ': ' + x[1]).join('   ·   '), txt: it.txt || 'sem descrição', open: op,
         comp: ehComponente(it), els: ELS_COMP.map((e) => { const on = elDoComponente(it) === e.toUpperCase(); return { nome: e, press: on ? 'true' : 'false', cls: 'tr-chip' + (on ? ' on' : ''), poe: () => { save('inventario', lst('inventario').map((x, j) => j !== ix ? x : Object.assign({}, x, { nome: 'Componentes Ritualísticos de ' + e, el: e.toUpperCase() }))); this.setState({ invOpen: 'inv·Componentes Ritualísticos de ' + e + '·' + i }); } }; }),
         chev: 'flex:none;color:#6E6E6E;transition:transform .3s ease;transform:rotate(' + (op ? 180 : 0) + 'deg)',
         toggle: () => this.setState({ invOpen: this.state.invOpen === key ? null : key }),
         edita: () => ED.item(this, id, FX, ix),
         del: () => { ED.tiraDaLista(this, id, 'inventario', ix); this.setState({ invOpen: null }); } }; }),
       itemCatOpen: !!s.itemCatOpen, openItemCat: () => this.setState({ itemCatOpen: true, icOpen: null }), closeItemCat: () => this.setState({ itemCatOpen: false }),
-      icTabs: ITENS.map((t) => ({ nome: t.nome, n: t.items.length, on: t.key === icTab.key, pick: () => this.setState({ icTab: t.key, icOpen: null }),
+      icCats: [['', 'Todas as categorias']].concat(CATS.map((c) => [c, 'Categoria ' + c])).map((c) => ({ nome: c[1], press: c[0] === icC ? 'true' : 'false', cls: 'tr-chip' + (c[0] === icC ? ' on' : ''), pick: () => this.setState({ icC: c[0], icOpen: null, ...(c[0] && !icC ? { icTab: 'tudo' } : {}) }) })), icVazio: icQ ? 'nenhum item com esse nome' + (icC ? ' na categoria ' + icC : '') : 'nada de categoria ' + icC + ' aqui', icOnde: 'procurando em todas as abas' + (icC ? ', só na categoria ' + icC : ''),
+      icTabs: IC_TABS.map((t) => ({ nome: t.nome, n: t.items.filter((it) => !icC || it.cat === icC).length, on: t.key === icTab.key, pick: () => this.setState({ icTab: t.key, icOpen: null }),
         style: 'padding:0 0 12px;margin-bottom:-1px;border:0;border-bottom:1px solid ' + (t.key === icTab.key && !icQ ? '#EDEDED' : 'transparent') + ';background:transparent;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer;color:' + (t.key === icTab.key ? '#EDEDED' : '#6E6E6E') })),
       icQ: s.icQ || '', setIcQ: (e) => this.setState({ icQ: e.target.value, icOpen: null }), icHasQ: !!icQ, clearIcQ: () => this.setState({ icQ: '' }), icEmpty: !icList.length,
       icItems: icList.map((it, i) => { const key = it.nome, op = s.icOpen === key, got = invInv.filter((x) => (x.base || x.nome) === it.nome).length;
-        return { fonte: it.fonte || '', livro: siglaDe(it.fonte), som: EFE.diz((EFE.doItem(it) || {}).ef), nome: it.nome, sub: it.sub || '', el: it.el || '', elStyle: it.el ? elPill(it.el, '') : 'display:none', meta: 'cat ' + it.cat + ' · ' + virg(it.esp) + ' esp', stats: (it.stats || []).map((x) => x[0] + ': ' + x[1]).join('   ·   '), txt: it.txt, open: op,
+        const falta = EFE.faltaProf(f, it), g = icSep ? icDe(it) : null, abreG = g && (!i || icDe(icList[i - 1]) !== g);
+        return { grupo: abreG ? g.nome : '', grupoN: abreG ? icList.filter((x) => icDe(x) === g).length : '', fonte: it.fonte || '', livro: siglaDe(it.fonte), som: EFE.diz(((EFE.doItem(it) || {}).ef || []).filter((e) => !EFE.ruim(e))), perde: EFE.diz(((EFE.doItem(it) || {}).ef || []).filter(EFE.ruim)), penas: op ? EFE.penaDe(it) : [], nome: it.nome, sub: it.sub || '', el: it.el || '', elStyle: it.el ? elPill(it.el, '') : 'display:none', semProf: falta ? 'Você não tem proficiência com ' + falta + ': ' + EFE.multaProf(falta) + '.' : '', meta: (falta ? 'sem proficiência · ' : '') + 'cat ' + it.cat + ' · ' + virg(it.esp) + ' esp', stats: (it.stats || []).map((x) => x[0] + ': ' + x[1]).join('   ·   '), txt: it.txt, open: op,
           anim: 'animation:fadeUp .35s ease ' + (Math.min(i, 14) * 0.025).toFixed(3) + 's both',
           chev: 'flex:none;color:#6E6E6E;transition:transform .3s ease;transform:rotate(' + (op ? 180 : 0) + 'deg)',
           toggle: () => this.setState({ icOpen: this.state.icOpen === key ? null : key }),
@@ -3860,7 +4034,7 @@ class Component extends DCLogic {
     return {
       inWiz: true,
       closeWiz: () => { if (remota) this.frAtual = null; this.setState(remota ? { wizId: null, fichaRemota: null } : { wizId: null }); },
-      wizRemota: !!remota, wizVoltar: remota ? 'voltar' : 'cartas',
+      wizRemota: !!remota, wizVoltar: remota ? 'voltar' : s.session === 'live' ? 'voltar à sessão' : 'cartas',
       wizRemotaTxt: remota ? 'ficha de ' + (remota.jogador || 'jogador') + ' · ' + (this.rede && this.rede.jogadorOnline(remota.codigo, remota.email) ? 'mudanças vão na hora' : 'offline: as mudanças chegam quando abrir o site') : '',
       wizStepLabel: etapa === 'atributos' ? 'ETAPA 1 · ATRIBUTOS' : etapa === 'origem' ? 'ETAPA 2 · ORIGENS' : etapa === 'classe' ? 'ETAPA 3 · CLASSES' : etapa === 'final' ? 'ETAPA 4 · TOQUES FINAIS' : '',
       wizClasse: etapa === 'classe',
@@ -4135,14 +4309,23 @@ class Component extends DCLogic {
           const pct = (v) => v ? Math.max(0, Math.min(100, v.c / v.m * 100)) : 0;
           const shake = fx && fx.dano ? ';animation:' + (fx.par ? 'shakeA' : 'shakeB') + ' .55s cubic-bezier(.36,.07,.19,.97) both' : fx ? ';animation:' + (fx.par ? 'popA' : 'popB') + ' .5s ease both' : '';
           const fxCor = fx ? (fx.k === 'san' ? (fx.dano ? '79,141,240' : '150,190,255') : (fx.dano ? '220,38,38' : '120,220,150')) : '';
-          const canClick = souMestre && !p.eu && !!como;
+          // clicar em alguém: o mestre abre a ficha (com o som da pessoa junto); os outros ajustam o volume dela.
+          // clicar em si mesmo: o jogador abre a própria ficha
+          const fichaMestre = souMestre && !p.eu && !!como;
+          const minhaFicha = p.eu && !souMestre && !!meuChar;
+          const canClick = fichaMestre || minhaFicha || !p.eu;
+          const clique = fichaMestre ? () => this.setState({ fichaPeer: p.id, pessoaSom: null })
+            : minhaFicha ? () => this.abrirMinhaFicha()
+            : !p.eu ? () => this.setState({ pessoaSom: p.id, fichaPeer: null }) : undefined;
+          const dica = fichaMestre ? '. Abrir a ficha e o som' : minhaFicha ? '. Abrir a minha ficha' : !p.eu ? '. Ajustar o volume' : '';
           return {
             tile: tileBase + ring + (canClick ? ';cursor:pointer' : '') + (shake || (louco ? ';animation:madTile 2.6s steps(1) infinite' : '')),
-            msCls: 'ms-rosto' + (p.eu ? ' eu' : '') + (p.falando && p.mic ? ' fala' : '') + (morrendo ? ' morre' : '') + (canClick ? ' clica' : ''), msFace: !p.cam && !!face, msIni: !p.cam && !face, msNome: como ? como.nome : nomeP, msVida: 'width:' + pct(pv) + '%', msClique: canClick ? () => this.setState({ fichaPeer: p.id }) : undefined,
-            msDica: (como ? como.nome + ', ' : '') + nomeP + (canClick ? '. Abrir a ficha' : ''),
+            msCls: 'ms-rosto' + (p.eu ? ' eu' : '') + (p.falando && p.mic ? ' fala' : '') + (morrendo ? ' morre' : '') + (canClick ? ' clica' : ''), msFace: !p.cam && !!face, msIni: !p.cam && !face, msNome: como ? como.nome : nomeP, msVida: 'width:' + pct(pv) + '%', msClique: clique,
+            msDica: (como ? como.nome + ', ' : '') + nomeP + (p.calado ? ', silenciado pelo mestre' : '') + dica,
             louco: louco, loucoTag: 'st-tag st-louco' + (morrendo ? ' st-2' : ''),
-            abrirFicha: canClick ? () => this.setState({ fichaPeer: p.id }) : undefined,
-            tileTitle: canClick ? 'Ver a ficha de ' + como.nome : '',
+            abrirFicha: clique,
+            tileTitle: fichaMestre ? 'Ver a ficha e o som de ' + como.nome : minhaFicha ? 'Abrir a minha ficha' : !p.eu ? 'Ajustar o volume de ' + nomeP : '',
+            calado: !!p.calado,
             cam: p.cam, noCam: !p.cam,
             camRef: V ? V.ref(p.id, 'cam') : null,
             videoStyle: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111' + (p.eu ? ';transform:scaleX(-1)' : ''),
@@ -4158,7 +4341,7 @@ class Component extends DCLogic {
             hitTxt: fx ? (fx.soma > 0 ? '+' : '') + fx.soma + (fx.k === 'san' ? ' sanidade' : ' vida') : '',
             asChar: !!como, notChar: !como,
             nome: nomeP + (p.eu ? ' (você)' : ''),
-            sub: (como ? papel + ' · ' + (nomeP || '').toUpperCase() : papel) + (p.eu && s.deaf ? ' · SEM ÁUDIO' : ''),
+            sub: (como ? papel + ' · ' + (nomeP || '').toUpperCase() : papel) + (p.eu && s.deaf ? ' · SEM ÁUDIO' : '') + (p.calado ? ' · SILENCIADO' : ''),
             portrait: (como && como.recorte
               ? 'position:relative;flex:none;width:' + (palco ? '62px' : '92px') + ';height:' + (palco ? '70px' : '104px') + ';overflow:visible;display:flex;align-items:flex-end;justify-content:center'
               : 'position:relative;flex:none;width:' + (palco ? '52px' : '72px') + ';height:' + (palco ? '62px' : '86px') + ';border-radius:10px;overflow:visible;background:#151515;border:2px solid ' + (morrendo ? '#B3261E' : '#EDEDED') + ';box-shadow:0 6px 20px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center')
@@ -4249,15 +4432,40 @@ class Component extends DCLogic {
           })(),
           ...this.trilhaVals(souMestre),
           abrirLivro: () => this.setState({ livroOpen: true, livroAba: null }), fecharLivro: () => this.setState({ livroOpen: false }), livroOpen: !!s.livroOpen && souMestre,
+          // som de uma pessoa: volume só para mim e, para o mestre, silenciar para todos
+          ...(() => {
+            const somDe = (q) => {
+              const v = (s.vz.vols || {})[q.nome], val = v == null ? 100 : v;
+              const podeCalar = souMestre && q.papel !== 'MESTRE';
+              return {
+                somNome: q.nome || 'alguém', somVol: val, somVolTxt: val + '%', somVolLabel: 'Volume de ' + (q.nome || 'alguém') + ', só para você',
+                somSetVol: (e) => this.setVz({ vols: Object.assign({}, this.state.vz.vols || {}, { [q.nome]: +e.target.value }) }),
+                somZerar: () => this.setVz({ vols: Object.assign({}, this.state.vz.vols || {}, { [q.nome]: val ? 0 : 100 }) }), somZerarTxt: val ? 'Mutar só para mim' : 'Voltar a ouvir',
+                somPodeCalar: podeCalar, somCalado: !!q.calado,
+                somCalarTxt: q.calado ? 'Tirar o silêncio' : 'Silenciar para todos',
+                somCalarDica: q.calado ? 'Ninguém ouve ' + (q.nome || 'essa pessoa') + ' agora. Clique para liberar a voz.' : 'Ninguém mais ouve ' + (q.nome || 'essa pessoa') + ', e o microfone dela fica travado até você liberar.',
+                somCalarCls: 'ps-calar' + (q.calado ? ' on' : ''),
+                somCalar: () => { this.som('clique'); if (V) V.calar(q.id, !q.calado); },
+                somAviso: q.calado ? 'silenciado para todos pelo mestre' : '',
+              };
+            };
+            const alvoS = s.pessoaSom ? ps.find((q) => q.id === s.pessoaSom && !q.eu) : null;
+            const alvoF = souMestre && s.fichaPeer ? ps.find((q) => q.id === s.fichaPeer && !q.eu) : null;
+            const fp = alvoF ? somDe(alvoF) : {};
+            return Object.assign({ hasPessoaSom: !!alvoS, psFechar: () => this.setState({ pessoaSom: null }) },
+              alvoS ? Object.fromEntries(Object.entries(somDe(alvoS)).map(([k, v]) => ['ps' + k.slice(3), v])) : {},
+              Object.fromEntries(Object.entries(fp).map(([k, v]) => ['fpSom' + k.slice(3), v])));
+          })(),
           ...(() => {
             const alvo = souMestre && s.fichaPeer ? ps.find((q) => q.id === s.fichaPeer && !q.eu) : null;
             const c0 = alvo && alvo.extra && alvo.extra.como;
             if (!c0) return { hasFichaPeer: false };
             const ot = this.otimista && this.otimista.get(alvo.id);
-            const c = ot && Date.now() - ot.t < 8000 ? Object.assign({}, c0, ...['pv', 'san', 'pe'].filter((k) => ot[k] != null).map((k) => ({ [k]: ot[k] }))) : c0;
+            const c = ot && Date.now() - ot.t < 8000 ? Object.assign({}, c0, ...['pv', 'san', 'pe', 'pvx'].filter((k) => ot[k] != null).map((k) => ({ [k]: ot[k] }))) : c0;
             const enviar = (k, d) => {
               if (!V) return;
-              const max = c[k + 'Max'], antes = c[k], depois = Math.max(0, Math.min(max, antes + d));
+              const pvx = c.pvx || 0, usa = k === 'pv' && d < 0 ? Math.min(pvx, -d) : 0; if (usa) { enviar('pvx', -usa); d += usa; if (!d) return; } // o dano gasta primeiro a vida extra
+              const max = k === 'pvx' ? 999 : c[k + 'Max'], antes = c[k] || 0, depois = Math.max(0, Math.min(max, antes + d));
               this.som('clique');
               if (depois === antes) return;
               // som e número mudam na hora; o jogador grava na ficha dele e confirma
@@ -4270,8 +4478,8 @@ class Component extends DCLogic {
             };
             const btn = 'flex:1;height:34px;border:0;border-radius:8px;background:#222;color:#EDEDED;font:inherit;font-size:13px;font-weight:600;cursor:pointer';
             const stats = [['pv', 'VIDA', 'linear-gradient(90deg,#8E1B12,#E0392B)', '#F26457'], ['san', 'SANIDADE', 'linear-gradient(90deg,#1E3F8A,#4F8DF0)', '#7FAEF5'], ['pe', 'ESFORÇO', 'linear-gradient(90deg,#5A5A5A,#BDBDBD)', '#D4D4D4']]
-              .filter((x) => c[x[0] + 'Max']).map((x) => { const k = x[0], cur = c[k], max = c[k + 'Max'], nm = x[1].toLowerCase(); return {
-                label: x[1], val: cur + '/' + max, valStyle: "font-family:Caveat,'Segoe Print',cursive;font-size:28px;font-weight:700;line-height:1;letter-spacing:.02em;color:" + x[3] + ';font-variant-numeric:tabular-nums',
+              .concat(c.pvMax ? [['pvx', 'VIDA EXTRA', 'linear-gradient(90deg,#1F6B45,#4FC98A)', '#7FD6A4']] : []).filter((x) => x[0] === 'pvx' || c[x[0] + 'Max']).map((x) => { const k = x[0], cur = c[k] || 0, max = k === 'pvx' ? Math.max(cur, c.pvMax) : c[k + 'Max'], nm = x[1].toLowerCase(); return {
+                label: x[1], val: k === 'pvx' ? String(cur) : cur + '/' + max, valStyle: "font-family:Caveat,'Segoe Print',cursive;font-size:28px;font-weight:700;line-height:1;letter-spacing:.02em;color:" + x[3] + ';font-variant-numeric:tabular-nums',
                 bar: 'position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:' + x[2] + ';transition:width .45s cubic-bezier(.2,.8,.2,1);width:' + Math.max(0, Math.min(100, cur / max * 100)) + '%',
                 btn: btn, m5: () => enviar(k, -5), m1: () => enviar(k, -1), p1: () => enviar(k, 1), p5: () => enviar(k, 5),
                 m5Label: 'Tirar 5 de ' + nm, m1Label: 'Tirar 1 de ' + nm, p1Label: 'Dar 1 de ' + nm, p5Label: 'Dar 5 de ' + nm,
@@ -4289,6 +4497,8 @@ class Component extends DCLogic {
             };
           })(),
           canPlayAs: !souMestre,
+          temMinhaFicha: !souMestre && !!meuChar, abrirMinhaFicha: () => this.abrirMinhaFicha(),
+          minhaFichaLabel: meuChar ? 'Abrir a ficha de ' + (meuChar.ch.nome || 'seu personagem') : '',
           playAsOn: s.playAs && meuChar ? 'true' : 'false',
           playAsLabel: !meuChar ? 'Coloque um personagem na campanha para jogar como ele' : (s.playAs ? 'Voltar a aparecer como ' + s.name : 'Jogar como ' + meuChar.ch.nome),
           playAsBtnStyle: 'width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .2s ease,color .2s ease;' + (!meuChar ? 'cursor:not-allowed;background:transparent;color:#555' : 'cursor:pointer;' + (s.playAs ? 'background:#EDEDED;color:#0A0A0A' : 'background:transparent;color:#D4D4D4')),
@@ -4380,6 +4590,7 @@ class Component extends DCLogic {
       bookStyle: 'position:relative;width:min(960px,100%);aspect-ratio:960/600;transform-style:preserve-3d;' + (s.bookAnim === 'out' ? 'animation:bookOut .75s cubic-bezier(.5,0,.75,0) both' : s.bookAnim === 'back' ? 'animation:bookBack .8s cubic-bezier(.2,.7,.2,1) both' : 'animation:bookIn 2.5s cubic-bezier(.5,0,.15,1) .35s both'),
       inCamp: s.inCamp && !!oc,
       abrirGuia: this.abrirGuia, campPistas: () => this.abrirPistas(this.campCode()), campCel: this.valsCelular(this.campCode()),
+      campRegra: this.regraOcultismo(oc),
       campChars: ((oc && oc.membros) || []).map((m) => { const has = m.charId != null, ask = s.mRemove === m.email; return { nome: has ? m.nome : m.espectador ? 'espectador' : 'sem personagem', foto: has ? (m.foto || '') : '', hasFoto: has && !!m.foto, noFoto: !(has && m.foto), ini: has ? (m.nome || '?').charAt(0).toUpperCase() : '·', sub: has ? (m.sub || 'sem ficha') : m.espectador ? 'entra na call só para assistir' : 'ainda escolhendo quem vai jogar', jogador: (m.jogador || '').toUpperCase(), temFicha: has, fichaTitle: 'Abrir e editar a ficha de ' + (m.nome || ''), verFicha: () => this.abrirFichaRemota(oc.codigo, m.email, m.jogador || m.nome), rmLabel: ask ? 'confirmar remoção' : 'remover', rmStyle: ask ? 'color:#F0565B' : '', remove: () => { if (!ask) { this.setState({ mRemove: m.email }); return; } this.updCamp(this.state.email, oc.id, (c) => Object.assign(c, { membros: (c.membros || []).filter((x) => x.email !== m.email) })); this.setState({ mRemove: null }); } }; }),
       campCharCount: ((oc && oc.membros) || []).length, campNoChars: !((oc && oc.membros) || []).length,
       campNome: oc ? oc.nome : '', campDesc: oc ? oc.desc : '', campHasDesc: !!(oc && oc.desc), campCapa: oc ? oc.capa : '', campHasCapa: !!(oc && oc.capa),
@@ -4522,11 +4733,15 @@ class Component extends DCLogic {
       miniAvatar: 'width:24px;height:24px;flex:none;border-radius:50%;background:#262626;color:#EDEDED;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;' + (s.mic && !s.deaf ? 'box-shadow:0 0 0 2px rgba(255,255,255,.6)' : ''),
       bigAvatar: 'width:96px;height:96px;border-radius:50%;background:#1E1E1E;color:#EDEDED;font-size:30px;font-weight:600;display:flex;align-items:center;justify-content:center;' + (s.mic && !s.deaf ? 'animation:speak2 1.8s ease-in-out infinite' : 'box-shadow:0 0 0 1px #2A2A2A'),
       tileStatus: s.deaf ? 'MESTRE · SEM ÁUDIO' : (s.mic ? 'MESTRE' : 'MESTRE · MUDO'),
-      micOn: s.mic, micOff: !s.mic, hearOn: !s.deaf, hearOff: s.deaf,
-      micLabel: s.mic ? 'Desligar microfone' : 'Ligar microfone',
+      ...(() => { const cal = !!(window.QSMP_VOZ && window.QSMP_VOZ.euCalado); return {
+        micOn: s.mic && !cal, micOff: !s.mic || cal,
+        micLabel: cal ? 'O mestre silenciou você' : s.mic ? 'Desligar microfone' : 'Ligar microfone',
+      }; })(),
+      hearOn: !s.deaf, hearOff: s.deaf,
       deafLabel: s.deaf ? 'Ligar áudio' : 'Desligar áudio',
       toggleMic: () => {
         const V = window.QSMP_VOZ;
+        if (V && V.euCalado) { this.setState({ vozErro: 'O mestre silenciou você. O microfone volta quando ele liberar.' }); this.timers.push(setTimeout(() => { if ((this.state.vozErro || '').indexOf('silenciou') >= 0) this.setState({ vozErro: '' }); }, 4000)); return; }
         if (V && V.on && !V.temMic) {
           // entrou sem microfone: tenta de novo
           V.refazerMic(this.state.vz).then(() => this.setState({ mic: true, vozErro: '' })).catch(() => this.setState({ mic: false, vozErro: 'Ainda não consegui o microfone. Libere no cadeado da barra de endereço.' }));
@@ -4547,7 +4762,7 @@ class Component extends DCLogic {
           toggleScreen: () => { if (V && V.on) V.tela(); else this.setState({ vozErro: 'A voz ainda não conectou.' }); },
         };
       })(),
-      micBtnStyle: 'width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease,color .2s ease;' + (s.mic ? 'background:transparent;color:#D4D4D4' : 'background:#EDEDED;color:#0A0A0A'),
+      micBtnStyle: 'width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease,color .2s ease;' + (window.QSMP_VOZ && window.QSMP_VOZ.euCalado ? 'background:#3A1514;color:#FFB4AC;cursor:not-allowed' : s.mic ? 'background:transparent;color:#D4D4D4' : 'background:#EDEDED;color:#0A0A0A'),
       deafBtnStyle: 'width:44px;height:44px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease,color .2s ease;' + (!s.deaf ? 'background:transparent;color:#D4D4D4' : 'background:#EDEDED;color:#0A0A0A'),
       endSession: () => this.endSession(),
       campSistema: oc ? SYS.ordem : '',
