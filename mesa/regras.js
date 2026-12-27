@@ -54,7 +54,12 @@ export function defesa(a, perto) { const e = efeito(a); return a.def + e.def + (
 // dois aliados em lados opostos do alvo
 export const flanco = (p, a, q) => { const x = Math.atan2(p.y - a.y, p.x - a.x) - Math.atan2(q.y - a.y, q.x - a.x); return Math.abs(Math.atan2(Math.sin(x), Math.cos(x))) > Math.PI * .72; };
 export function reduz(a, n, tipo, tirar = 0, fura = 0) { // o que sobra do dano depois da resistência. Vulnerável dobra (p. 180). fura: quanto da resistência a arma ignora
-  if (a.imune?.includes(tipo)) return { n: 0, rd: n, imune: true }; const v = a.vul?.includes(tipo), t = v ? n * 2 : n, rd = Math.max(0, Math.max(a.rd?.[tipo] || 0, a.rd?.Todos || 0) - fura) + tirar; return { n: Math.max(0, t - rd), rd: Math.min(rd, t), vul: v }; }
+  if (a.imune?.includes(tipo)) return { n: 0, rd: n, imune: true, res: 0, blo: 0 }; const v = a.vul?.includes(tipo), t = v ? n * 2 : n, res = Math.min(t, Math.max(0, Math.max(a.rd?.[tipo] || 0, a.rd?.Todos || 0) - fura)), blo = Math.min(t - res, tirar); return { n: t - res - blo, rd: res + blo, vul: v, res, blo }; }
+// a conta do dano por extenso, como '12 de Corte − 5 de resistência = 7'. partes: [{ tipo, n, ...o que reduz() deu }]. Vazia quando nada mudou o dano
+export function contaDano(partes, o = {}) { // o.meia: enxame; o.vira: o mestre trocou o número
+  const l = partes.filter((q) => q.bruto > 0), foi = l.reduce((s, q) => s + q.n, 0), fim = o.meia ? Math.floor(foi / 2) : foi, mudou = o.vira !== undefined && o.vira !== fim; if (!l.length || !(l.some((q) => q.rd || q.vul) || o.meia || mudou)) return '';
+  const s = l.map((q) => `${q.bruto} de ${q.tipo || 'dano'}${q.imune ? ' (imune)' : `${q.vul ? ' × 2' : ''}${q.res ? ` − ${q.res} de resistência` : ''}${q.blo ? ` − ${q.blo} do bloqueio` : ''}`}`).join(' + ');
+  return `${s} = ${foi}${o.meia ? `, metade = ${fim}` : ''}${mudou ? `, e o mestre deixou ${o.vira}` : ''}`; }
 export const massivo = (a, n) => (n >= Math.ceil(a.max / 2) ? 15 + 2 * Math.floor(n / 10) : 0); // DT da Fortitude, ou 0 (p. 88)
 export const dtMedicina = (a) => 20 + 5 * (a.salvo || 0); // p. 46
 

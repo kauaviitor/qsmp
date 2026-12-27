@@ -6,6 +6,7 @@ const $ = (i) => document.getElementById(i), B = document.body, X0 = 27, Z0 = 31
 const CENA = [['altar', 'Velas do altar'], ['nichos', 'Velas do ossário'], ['capela', 'Velas da capelinha'], ['luar', 'Luar na entrada'], ['nevoa', 'Névoa'], ['entulho', 'Desmoronamento'], ['segredo', 'Passagem secreta']], PADRAO = { on: 0, altar: 1, nichos: 1, capela: 1, luar: 1, nevoa: 1, entulho: 1, segredo: 0 };
 let X, c = null, vindo = null, falhou = false, on = false, saindo = false, abriu = 0, aberto = '', selMesa = null, selCena = null, selSangue = null, marca = '', ptr = null; const figs = new Map(), criando = new Set(), lidos = new Map();
 export const liga = (ctx) => { X = ctx; };
+let leve = false; export const leveza = (v) => { leve = !!v; c?.leveza(leve ? 2 : 0); };
 export const temRelevo = () => X.est().mapa === MAPA, ligada = () => on;
 export const limpa = (d) => { if (!d || typeof d !== 'object') return undefined; const o = {}; for (const k in PADRAO) o[k] = d[k] ? 1 : 0; return o; };
 const jeito = () => ({ ...PADRAO, ...X.est().tres }), quer = () => temRelevo() && M.EST.id === MAPA && !!X.est().tres?.on && !X.est().modo && X.ativo() && M.EST.foco > .9;
@@ -14,7 +15,7 @@ const para3 = (p) => { const x = p.x - X0, Z = p.y - Z0; let z = Z; for (let i =
 const pose = () => ({ x: M.EST.cx - X0, z: M.EST.cy - Z0, d: M.EST.alt / 2 / TG });
 
 // ---------- baixar o motor: começa assim que o grupo entra no mapa, para abrir na hora
-export function prepara() { if (vindo || falhou) return vindo; vindo = (async () => { const { monta, LUGARES } = await import('./furna/furna.js'); const q = await monta($('tres'), { pasta: 'furna/', tokens: [], parado: true, embutido: true, nivel: matchMedia('(pointer:coarse)').matches ? 0 : 1 }); q.ligado = false; q.olha = X.plateia; q.dono = X.mestre() || X.plateia ? null : X.EU; q.puxa = puxa; q.muda = mudou; q.aoSangue = (s) => X.sangue(s.id, para2(s.x, s.z)); q.LUG = LUGARES; c = q; await tokens(true); return q; })().catch((e) => { console.error(e); falhou = true; vindo = null; }); return vindo; }
+export function prepara() { if (vindo || falhou) return vindo; vindo = (async () => { const { monta, LUGARES } = await import('./furna/furna.js'); const q = await monta($('tres'), { pasta: 'furna/', tokens: [], parado: true, embutido: true, nivel: matchMedia('(pointer:coarse)').matches ? 0 : 1 }); q.ligado = false; q.olha = X.plateia; q.dono = X.mestre() || X.plateia ? null : X.EU; q.puxa = puxa; q.muda = mudou; q.aoSangue = (s) => X.sangue(s.id, para2(s.x, s.z)); q.LUG = LUGARES; c = q; q.leveza(leve || M.apertado() ? 2 : 0); await tokens(true); return q; })().catch((e) => { console.error(e); falhou = true; vindo = null; }); return vindo; }
 export function alterna() { const e = X.est(); if (!X.mestre() || !temRelevo()) return; if (e.modo) return X.avisa('Termine o combate para abrir o 3D.'); if (falhou) return X.avisa('O 3D não abriu neste navegador. Ele precisa da placa de vídeo ligada.'); const v = !e.tres?.on; e.tres = { ...jeito(), on: +v }; X.salva(); if (v && !c) X.avisa('Abrindo o 3D para todos.', 4000); X.barra(); }
 
 async function abre() { on = true; saindo = false; const q = await prepara(); if (!q || !quer()) { on = false; return; }

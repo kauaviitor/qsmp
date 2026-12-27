@@ -6,3 +6,5 @@ export const por = async (k, v) => { memoria.set(k, v); try { await faz('readwri
 export const pegar = async (k) => { if (memoria.has(k)) return memoria.get(k); try { return await faz('readonly', (s) => s.get(k)); } catch { return undefined; } };
 // muitas de uma vez, tudo ou nada. Aqui a falta de espaço chega a quem chamou
 export const porTodas = async (l) => { await faz('readwrite', (s) => { let r; for (const [k, v] of l) r = s.put(v, k); return r; }); for (const [k, v] of l) memoria.set(k, v); };
+// confere no disco se uma coisa ficou mesmo guardada
+export const guardou = async (k) => { try { return (await faz('readonly', (s) => s.count(k))) > 0; } catch { return false; } };

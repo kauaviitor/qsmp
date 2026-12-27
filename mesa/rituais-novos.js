@@ -1,4 +1,4 @@
-// Rituais de Sobrevivendo ao Horror e Arquivos Secretos, com as nossas palavras. A mesa, a ficha e o guia usam esta mesma lista, no formato de rituais.js, mais "f": o livro e a página.
+// Rituais de Sobrevivendo ao Horror e Arquivos Secretos, com as nossas palavras, e os criados pela campanha, no fim. A mesa, a ficha e o guia usam esta mesma lista, no formato de rituais.js, mais "f": o livro e a página.
 const CUSTO = [1, 1, 3, 6, 10], S = (p) => `Sobrevivendo ao Horror, p. ${p}`, A = (p) => `Arquivos Secretos, p. ${p}`;
 // r(nome, elemento, círculo, fonte, [execução, alcance, alvo (com o nome da linha), duração, resistência], texto, dado, [[forma, PE a mais, texto, dado]])
 const r = (n, e, c, f, [exec, alc, alvo, dur, res = ''], txt, dado, formas = []) => ({
@@ -44,4 +44,55 @@ export const NOVOS = [
   r('Passagem de Conhecimento', 'CONHECIMENTO', 2, A(48), ['completa', 'toque', 'Alvo: 1 pessoa', 'cena', 'Vontade anula'], 'Elementos: Sangue e Conhecimento. Sua mente passa para o corpo de outra pessoa. Você escolhe se toma o corpo dela ou se vocês trocam de lugar.', null, [
     [D, 3, 'muda o alcance para “curto” e a duração para 1 dia.'], [V, 7, 'muda o alcance para “médio” e a duração para permanente. Requer 4º círculo e afinidade.']]),
   r('Passagem de Conhecimento Expandido', 'CONHECIMENTO', 4, A(50), ['1 dia', 'curto', 'Alvo: até 10 pessoas, em número par', 'permanente'], 'Elementos: Sangue e Conhecimento. Só para quem já conjura Passagem de Conhecimento. As mentes de dois grupos do mesmo tamanho trocam de corpo aos pares, e cada pessoa passa a usar os atributos e as habilidades do corpo novo. Só dá para desfazer repetindo o ritual com todos presentes.'),
+  // criado pela campanha, um só ritual para os quatro círculos ("cs"). O custo, os limites e a janela estão em src/oraculo.js. "breve": na mesa o símbolo some logo, e quem conta os 3 turnos é a ficha
+  { n: 'Oráculo da Gula', e: 'ENERGIA', c: 1, cs: [1, 2, 3, 4], breve: 1, s: '', d: '3 turnos', r: '', f: 'Criação da campanha', v: [['1º círculo', 1, null], ['2º círculo', 3, null], ['3º círculo', 6, null], ['4º círculo', 10, null]],
+    t: `Execução: padrão
+Alcance: curto
+Alvo: um ritual seu ou de alguém que você marcou
+Duração: 3 turnos
+
+O QUE FAZ
+Você muda as regras de um ritual. Pode dar um efeito novo, trocar ou tirar um efeito, ou mudar quem ele atinge. O mestre precisa aprovar a mudança.
+
+PARA USAR EM VOCÊ
+1. Tire 20 no dado em um teste de Presença, Intelecto ou Reflexos.
+2. Use em você um ritual que tenha efeito sobre você.
+3. Pague o custo.
+
+PARA USAR EM OUTRA PESSOA
+1. Tire 20 no dado em um teste contra ela.
+2. Um ritual dela precisa ter afetado você, antes ou depois de marcar.
+3. Pague o custo.
+
+Só vale o 20 natural. Um teste contra um grupo marca todos na mesma sala, ou até 10 m em lugar aberto.
+
+CUSTO
+Metade da Sanidade atual, arredondada para baixo (mínimo 1), mais os PE do círculo. Sem Sanidade, o mestre escolhe outro sacrifício.
+
+EFEITO EM VOCÊ, ESCOLHA UM
+• Até +3 dados de atributo, divididos como quiser.
+• +10 em um teste.
+• +5 ou +1d8 de dano. Não vale para dano de ritual.
+• Mudar um ritual seu.
+
+EFEITO EM OUTRA PESSOA, ESCOLHA UM
+• Dar ou tirar até 2 dados de atributo, no máximo 1 em cada.
+• +5 ou −5 em um teste.
+• +3 ou +1d4 de dano, ou −3 ou −1d4. Não vale para dano de ritual.
+• Mudar um ritual dela.
+
+AO MUDAR UM RITUAL
+A mudança nunca aumenta nem anula o dano. No dano, o máximo é diminuir 5. Mudar o alvo só a partir do 2º círculo.
+
+CÍRCULOS, CADA UM INCLUI OS ANTERIORES
+1º círculo (1 PE, 1 condição ativa): bônus, penalidades e mudanças simples.
+2º círculo (3 PE, 2 condições ativas): mudar o alvo de um ritual, passar uma condição para outra pessoa ou ganhar resistência.
+3º círculo (6 PE, 3 condições ativas): trocar ou anular um efeito do ritual que não seja dano, ou mudar alguém de lugar.
+4º círculo (10 PE, 4 condições ativas): criar objetos ou invocar criaturas.
+
+ENCERRAR ANTES
+Cancelar não devolve nada. Reverter devolve metade da Sanidade paga, e você espera 2 rodadas para usar de novo.
+
+LIMITES
+Cada condição nova paga o custo inteiro. A condição não fere outra pessoa nem a deixa totalmente incapaz de agir. Só funciona em rituais, não em ataques comuns nem em perícias. Não muda as regras do próprio Oráculo.` },
 ];
