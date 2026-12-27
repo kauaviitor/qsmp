@@ -8,6 +8,7 @@ import './trilha.js';
 import './atmosfera.js';
 import './recorte.js';
 import './cinematic.js';
+import './capa.js';
 import './mesa.js';
 import './celular.js';
 import './guia.js';
@@ -18,6 +19,7 @@ import './personagem.js';
 import './livros.js';
 import './efeitos.js';
 import './editor-ficha.js';
+import './oraculo.js';
 
 // Link de convite: .../qsmp/#c=QSMP-XXXX guarda o código para depois do login.
 const m = /[#&]c=(QSMP-[A-Z0-9]{4})/i.exec(location.hash);

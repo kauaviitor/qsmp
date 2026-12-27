@@ -51,10 +51,16 @@ const ponte = (mestre) => ({
   ficha: (email) => (site && site.ficha(codigo, email)) || {},
   pe: (email, v) => { if (site) site.pe(codigo, email, v, mestre ? [...emailDe].filter(([, e]) => e === email).map(([p]) => p)[0] : null); },
   pv: (email, v) => { if (site) site.pv(codigo, email, v, mestre ? [...emailDe].filter(([, e]) => e === email).map(([p]) => p)[0] : null); },
+  pvx: (email, v) => { if (site) site.pvx(codigo, email, v, mestre ? [...emailDe].filter(([, e]) => e === email).map(([p]) => p)[0] : null); }, // vida extra
   san: (email, v) => { if (site) site.san(codigo, email, v, mestre ? [...emailDe].filter(([, e]) => e === email).map(([p]) => p)[0] : null); },
+  // regra opcional que o mestre liga na campanha: null com ela desligada, ou { dt, perde }
+  custoRitual: (pe, total) => (((Rede.campanha(codigo) || {}).regras || {}).ocultismo ? window.QSMP_EFEITOS.custoRitual(pe, total) : null),
   // um teste rolado na mesa gasta o que valia só para um teste; um golpe pode dar PV temporários (src/efeitos.js)
   testou: (email, per) => { if (site) site.testou(codigo, email, per); },
   ganha: (email, a) => { if (site) site.ganha(codigo, email, a); },
+  // o Oráculo da Gula (src/oraculo.js): a janela, o que fica ligado na ficha e a conta dos turnos
+  oraculo: (faz, email, d) => (site ? site.oraculo(faz, codigo, email, d) : null),
+  passou: (email) => (site ? site.passou(codigo, email, membros().map((m) => m.email)) : []),
   tokens: (o) => !!site && site.tokens(codigo, o), // as imagens do token ficam no personagem de quem joga
   bolsa: (email) => { const p = pistas(); return p ? p.bolsa(codigo, email).pistas : []; }, // as pistas no inventário de alguém
   abreMinha: async (id) => { const p = pistas(); return !!p && p.verDaFicha(codigo, '', id); }, // o mestre olha uma pista dele

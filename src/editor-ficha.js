@@ -13,7 +13,7 @@ const limpo = (s, n) => String(s || '').trim().slice(0, n || 80);
 
 // ---------- peças
 let ids = 0;
-function campo(rotulo, valor, o = {}) {
+export function campo(rotulo, valor, o = {}) {
   const id = 'ed-' + ++ids;
   const e = el(o.linhas ? 'textarea' : 'input', { id, value: valor == null ? '' : String(valor), ...(o.linhas ? { rows: o.linhas } : { type: 'text', autocomplete: 'off' }), placeholder: o.dica || '', maxLength: o.max || (o.linhas ? 6000 : 80), style: CAMPO + (o.linhas ? 'padding:10px 12px;line-height:1.55;resize:vertical' : 'height:42px') });
   if (o.numero) e.inputMode = 'numeric';
@@ -21,18 +21,18 @@ function campo(rotulo, valor, o = {}) {
 }
 const estiloChip = (on) => F + 'min-height:34px;padding:0 13px;border-radius:999px;font-size:13px;cursor:pointer;border:1px solid ' + (on ? '#E6E6E6;background:#E6E6E6;color:#0A0A0A' : '#2E2E2E;background:transparent;color:#BDBDBD');
 // escolha com botões. varios: marca e desmarca vários; senão, um só
-function escolha(rotulo, opcoes, valor, o = {}) {
+export function escolha(rotulo, opcoes, valor, o = {}) {
   let v = o.varios ? new Set(valor) : valor;
   const bs = opcoes.map(([k, n]) => el('button', { type: 'button', onclick: () => { if (o.varios) { if (v.has(k)) v.delete(k); else v.add(k); } else v = k; pinta(); if (o.muda) o.muda(o.varios ? [...v] : v); } }, n));
   const pinta = () => bs.forEach((b, i) => { const on = o.varios ? v.has(opcoes[i][0]) : v === opcoes[i][0]; b.style.cssText = estiloChip(on); b.setAttribute('aria-pressed', String(on)); });
   pinta();
   return { caixa: el('div', { role: 'group', 'aria-label': rotulo, style: 'display:flex;flex-direction:column;gap:7px' }, el('span', { style: F + 'font-size:12.5px;color:#A1A1A1' }, rotulo), el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' }, ...bs)), get v() { return o.varios ? [...v] : v; }, set v(x) { v = o.varios ? new Set(x) : x; pinta(); } };
 }
-function marca(rotulo, valor) {
+export function marca(rotulo, valor) {
   const e = el('input', { type: 'checkbox', checked: !!valor, style: 'width:18px;height:18px;margin:0;flex:none;accent-color:#EDEDED' });
   return { caixa: el('label', { style: F + 'display:flex;align-items:center;gap:10px;min-height:36px;font-size:13.5px;line-height:1.45;color:#D4D4D4;cursor:pointer' }, e, el('span', {}, rotulo)), get v() { return e.checked; }, set v(x) { e.checked = x; } };
 }
-const lado = (...x) => el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px' }, ...x);
+export const lado = (...x) => el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px' }, ...x);
 const titulo = (t) => el('h3', { style: F + 'margin:8px 0 0;font-size:14px;font-weight:600;color:#EDEDED' }, t);
 const leve = (t, f, cor) => el('button', { type: 'button', onclick: f, style: F + 'min-height:44px;padding:0 6px;border:0;background:transparent;font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:' + (cor || '#A1A1A1') }, t);
 const rodape = (esq, ...dir) => el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;position:sticky;bottom:-26px;margin:8px -26px -26px;padding:14px 26px;background:#111;border-top:1px solid #222' }, ...esq.filter(Boolean), el('div', { style: 'display:flex;gap:8px;margin-left:auto' }, ...dir));
@@ -41,13 +41,14 @@ function abre(nome, corpo, largura, aoEsc) {
   const j = janela(nome, corpo, aoEsc || (() => j.fechar())); j.corpo.style.width = (largura || 560) + 'px'; return j;
 }
 // janela com campos. salva() devolve o texto do erro, ou nada quando deu certo. Sair com mudança não salva pede um segundo clique
-function formulario(nome, corpo, salva, esq = []) {
+export function formulario(nome, corpo, salva, esq = [], o = {}) { // o.ok: o nome do botão. o.fechou: chamado quando a janela some
   const erro = texto(''); erro.setAttribute('role', 'alert'); erro.style.color = '#F0A3A3'; erro.hidden = true;
   let mudou = false, avisou = false;
   const sai = () => { if (mudou && !avisou) { avisou = true; cancela.textContent = 'Sair sem salvar'; return; } j.fechar(); };
   const cancela = botao('Cancelar', sai);
   const ok = () => { const e = salva(); if (e) { erro.textContent = e; erro.hidden = false; erro.scrollIntoView({ block: 'nearest' }); return; } j.fechar(); };
-  const j = abre(nome, [...corpo, erro, rodape(esq.map(([t, f, cor]) => leve(t, () => { if (f() !== false) j.fechar(); }, cor)), cancela, botao('Salvar', ok, true))], 560, sai);
+  const j = abre(nome, [...corpo, erro, rodape(esq.map(([t, f, cor]) => leve(t, () => { if (f() !== false) j.fechar(); }, cor)), cancela, botao(o.ok || 'Salvar', ok, true))], 560, sai);
+  if (o.fechou) { const f = j.fechar; j.fechar = () => { f(); o.fechou(); }; }
   const toca = () => { mudou = true; if (avisou) { avisou = false; cancela.textContent = 'Cancelar'; } };
   j.corpo.addEventListener('input', toca); j.corpo.addEventListener('click', (e) => { if (e.target.closest('[aria-pressed]')) toca(); });
   j.corpo.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'text') { e.preventDefault(); ok(); } });
@@ -161,23 +162,25 @@ function editaPericia(app, id, D, n) {
 }
 
 // ---------- efeitos que a pessoa cria: linhas de [o que, quanto, em quê]. O formato e a conta estão em efeitos.js
-const lista1 = (rotulo, ops, v, muda) => { const e = el('select', { 'aria-label': rotulo, onchange: () => { e.dispatchEvent(new Event('input', { bubbles: true })); if (muda) muda(e.value); }, style: CAMPO + 'height:42px;min-width:0' }, ...ops.map(([k, n]) => el('option', { value: k }, n))); e.value = v; if (e.selectedIndex < 0) e.selectedIndex = 0; return e; };
+const lista1 = (rotulo, ops, v, muda) => { const e = el('select', { 'aria-label': rotulo, onchange: () => { e.dispatchEvent(new Event('input', { bubbles: true })); if (muda) muda(e.value); }, style: CAMPO + 'height:42px;min-width:0' }, ...ops.map(([k, n]) => (Array.isArray(n) ? el('optgroup', { label: k }, ...n.map((o) => el('option', { value: o[0] }, o[1]))) : el('option', { value: k }, n)))); e.value = v; if (e.selectedIndex < 0) e.selectedIndex = 0; return e; };
 function construtor(D, f, ef) {
   const E = D.EFE, linhas = [], lugar = el('div', { style: 'display:flex;flex-direction:column;gap:10px' }), pers = D.periciasDe(f, true).map((p) => [p.n, p.nome]);
   const alvos = (t) => (t === 'pericia' ? E.ALVOS.grupo.concat(pers) : t === 'periciaSo' ? pers : t === 'tipoSo' ? E.ALVOS.tipo.slice(2) : E.ALVOS[t] || null);
+  // penalidade tem '-' na frente aqui dentro. A pessoa escreve quanto perde, e o número vai negativo para a ficha
+  const nomes = (l, p) => l.map((c) => [p + c[0], c[1]]), MUDA = [['Bônus', nomes(E.CRIAR, '')], ['Penalidades', nomes(E.PIORAR, '-')]], avisa = () => lugar.dispatchEvent(new Event('input', { bubbles: true }));
   const poe = (e) => {
-    const x = {}, cx = el('div', { style: 'display:grid;grid-template-columns:minmax(0,1.5fr) 74px minmax(0,1.3fr) 44px;gap:8px;align-items:center' });
+    const pior = E.ruim(e) && E.PIORAR.some((c) => c[0] === e[0]), x = {}, cx = el('div', { style: 'display:grid;grid-template-columns:minmax(0,1.9fr) 66px minmax(0,1.3fr) 44px;gap:8px;align-items:center' });
     const monta = (k, v, a) => {
-      const C = E.CRIAR.find((c) => c[0] === k) || E.CRIAR[0], ops = alvos(C[2]); x.k = C[0];
-      x.v = C[3] === null ? null : el('input', { type: 'text', 'aria-label': 'Quanto', value: v == null ? C[3] : v, maxLength: 7, style: CAMPO + 'height:42px;padding:0 8px;text-align:center' }); x.a = ops ? lista1('Em quê', ops, a) : null;
-      cx.replaceChildren(lista1('O que muda', E.CRIAR.map((c) => [c[0], c[1]]), C[0], (q) => { monta(q); x.a?.focus(); }), x.v || el('span'), x.a || el('span'), el('button', { type: 'button', 'aria-label': 'Remover efeito', onclick: () => { linhas.splice(linhas.indexOf(x), 1); cx.remove(); lugar.dispatchEvent(new Event('input', { bubbles: true })); }, style: F + 'width:44px;height:42px;border:0;background:transparent;color:#F0A3A3;font-size:20px;cursor:pointer' }, '×'));
+      const ruim = k[0] === '-', T = ruim ? E.PIORAR : E.CRIAR, C = T.find((c) => c[0] === (ruim ? k.slice(1) : k)) || T[0], ops = alvos(C[2]), sel = lista1('O que muda', MUDA, (ruim ? '-' : '') + C[0], (q) => { monta(q); x.a?.focus(); }); x.k = C[0]; x.ruim = ruim; if (ruim) sel.style.color = '#F0A3A3';
+      x.v = C[3] === null ? null : el('input', { type: 'text', 'aria-label': ruim ? 'Quanto perde' : 'Quanto', value: v == null ? C[3] : v, maxLength: 7, style: CAMPO + 'height:42px;padding:0 8px;text-align:center' }); x.a = ops ? lista1('Em quê', ops, a) : null;
+      cx.replaceChildren(sel, x.v || el('span'), x.a || el('span'), el('button', { type: 'button', 'aria-label': 'Remover efeito', onclick: () => { linhas.splice(linhas.indexOf(x), 1); cx.remove(); avisa(); }, style: F + 'width:44px;height:42px;border:0;background:transparent;color:#F0A3A3;font-size:20px;cursor:pointer' }, '×'));
     };
-    monta(e[0], e[1], e[2]); linhas.push(x); lugar.append(cx);
+    monta((pior ? '-' : '') + e[0], pior ? (E.ruim([e[0], e[1]]) ? String(e[1]).replace(/^[-−]/, '') : e[1]) : e[1], e[2]); linhas.push(x); lugar.append(cx);
   };
   (ef || []).forEach(poe);
-  return { caixa: el('div', { style: 'display:flex;flex-direction:column;gap:10px' }, lugar, el('div', {}, botao('Adicionar efeito', () => { poe(['per', 2, 'todas']); lugar.dispatchEvent(new Event('input', { bubbles: true })); lugar.lastChild.querySelector('select').focus(); }))),
-    get v() { return linhas.map((x) => { const bruto = x.v ? x.v.value.trim() : 1, atr = Object.keys(ATR).find((a) => chave(a) === chave(bruto) || chave(ATR[a]) === chave(bruto)), v = x.k === 'extra' ? String(bruto) : atr ? atr.toLowerCase() : parseInt(String(bruto).replace('−', '-'), 10); return x.a ? [x.k, v, x.a.value] : [x.k, v]; }); },
-    get erro() { return this.v.some(([k, v]) => (k === 'extra' ? !/^\d{0,2}d\d{1,3}( .+)?$/.test(v) : typeof v === 'number' && isNaN(v))) ? 'Um dos efeitos está sem o número. Use um número, o nome de um atributo ou, no dano extra, dados como 1d6.' : ''; } };
+  return { caixa: el('div', { style: 'display:flex;flex-direction:column;gap:10px' }, lugar, el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' }, ...[['Adicionar efeito', ['per', 2, 'todas']], ['Adicionar penalidade', ['teste', -5, 'todas']]].map(([t, e]) => botao(t, () => { poe(e); avisa(); lugar.lastChild.querySelector('select').focus(); })))),
+    get v() { return linhas.map((x) => { const bruto = x.v ? x.v.value.trim() : 1, rod = /Rod$/.test(x.k), atr = !x.ruim && Object.keys(ATR).find((a) => chave(a) === chave(bruto) || chave(ATR[a]) === chave(bruto)), v = x.k === 'extra' ? String(bruto) : rod ? String(bruto).toLowerCase().replace(/^[-−]\s*/, '') : x.ruim && x.v ? -Math.abs(parseInt(String(bruto).replace('−', '-'), 10)) : atr ? atr.toLowerCase() : parseInt(String(bruto).replace('−', '-'), 10); return x.a ? [x.k, v, x.a.value] : [x.k, v]; }); },
+    get erro() { return this.v.some(([k, v]) => (k === 'extra' ? !/^\d{0,2}d\d{1,3}( .+)?$/.test(v) : /Rod$/.test(k) ? !/^(\d{1,3}|\d{0,2}d\d{1,3}([+-]\d{1,3})?)$/.test(v) : typeof v === 'number' && isNaN(v))) ? 'Um dos efeitos está sem o número. Use um número, o nome de um atributo ou, no dano extra e na perda por rodada, dados como 1d6.' : ''; } };
 }
 // botões que gastam PE (ou nada) e valem para um teste ou para a cena
 function construtorUsos(D, f, usos) {
@@ -316,11 +319,11 @@ export function item(app, id, D, i) {
   const ns = NUMEROS.map((k) => campo(k, (st.find((x) => x[0] === k) || [])[1], { dica: EXEMPLO[k], max: 30 })), per = escolha('Ataca com', [['Luta', 'Luta, de perto'], ['Pontaria', 'Pontaria, de longe']], it.per || (orig && /disparo|fogo/i.test(orig.sub || '') ? 'Pontaria' : 'Luta'));
   const arma = () => { per.caixa.style.display = ns[0].v.trim() ? 'flex' : 'none'; }; ns[0].e.addEventListener('input', arma); arma();
   const efs = construtor(D, daFicha(app, id), it.ef), usos = construtorUsos(D, daFicha(app, id), it.usos);
-  formulario(i == null ? 'Novo item' : 'Editar item', [nome.caixa, cat.caixa, esp.caixa, txt.caixa, els.caixa, titulo('Números, se for arma ou proteção'), lado(...ns.map((x) => x.caixa)), per.caixa, titulo('Efeitos enquanto está em uso'), efs.caixa, titulo('Botões de usar'), usos.caixa], () => {
+  formulario(i == null ? 'Novo item' : 'Editar item', [nome.caixa, cat.caixa, esp.caixa, txt.caixa, els.caixa, titulo('Números, se for arma ou proteção'), lado(...ns.map((x) => x.caixa)), per.caixa, titulo('Efeitos enquanto está em uso'), texto('Bônus e penalidades entram sozinhos na ficha e no combate. Na penalidade, escreva só quanto perde.', true), efs.caixa, titulo('Botões de usar'), usos.caixa], () => {
     const n = limpo(nome.v), e = parseFloat(esp.v.replace(',', '.')), dano = ns[0].v.trim(); if (!n) return 'O item precisa de um nome.'; if (efs.erro || usos.erro) return efs.erro || usos.erro;
     if (dano && !dano.split('/').every((d) => /^\s*\d{0,2}d\d{1,3}\s*([+-]\s*\d{1,3})?\s*$/i.test(d))) return 'O dano precisa ser escrito em dados, como 1d8 ou 2d6+3.';
     const stats = NUMEROS.map((k, q) => [k, ns[q].v.trim()]).filter((x) => x[1]).concat(st.filter((x) => !NUMEROS.includes(x[0])));
-    const x = { ...it, nome: n, esp: isNaN(e) ? 1 : e, cat: cat.v, el: els.v, stats, txt: txt.v.trim(), ef: paraGuardar(efs.v), usos: paraGuardar(usos.v), ...(i == null ? { a: 1 } : {}) }; if (b) x.base = b; if (dano) x.per = per.v; else delete x.per;
+    const x = { ...it, nome: n, esp: isNaN(e) ? 1 : e, cat: cat.v, el: els.v, stats, txt: txt.v.trim(), ef: paraGuardar(efs.v), usos: paraGuardar(usos.v), ...(i == null || (efs.v.length && !(D.EFE.doItem(it) || {}).ef) ? { a: 1 } : {}) }; if (b) x.base = b; if (dano) x.per = per.v; else delete x.per;
     guardaNaLista(app, id, 'inventario', i, i == null ? null : it, x);
   }, [it.base && orig && ['Voltar ao original', () => comVolta(app, id, orig.nome + ' voltou ao original.', (f) => ({ inventario: f.inventario.map((x, k) => (k === i ? { nome: orig.nome, cat: orig.cat, esp: parseFloat(orig.esp) || 0, a: 1, el: orig.el || '', stats: orig.stats || [], txt: orig.txt } : x)) }))]].filter(Boolean));
 }
@@ -332,8 +335,8 @@ export function modifica(app, id, D, i) {
   const guarda = (fn) => { app.setFicha(id, (f) => ({ inventario: f.inventario.map((x, k) => (k === i && x.nome === nome ? fn(x) : x)) })); setTimeout(mostra, 60); };
   const linha1 = (x, lig, extra) => { const m = marca('', x.on), t = m.caixa.lastChild; t.replaceChildren(el('b', { style: 'font-weight:600;color:' + (x.nao && !x.on ? '#8F8F8F' : '#EDEDED') }, x.n), x.el ? el('span', { style: 'color:#C9AF7C' }, ' · ' + x.el) : '', el('span', { style: 'display:block;color:#A1A1A1' }, x.nao && !x.on ? 'Não dá: ' + x.nao : x.txt), x.fonte ? el('span', { style: 'display:block;font-size:12px;color:#C9AF7C' }, x.fonte) : ''); const c = m.caixa.querySelector('input'); c.disabled = !!x.nao && !x.on; c.addEventListener('change', () => lig(c.checked)); m.caixa.style.cssText += ';align-items:flex-start;padding:10px 0;border-top:1px solid #222'; return el('div', {}, m.caixa, extra || null); };
   const mostra = () => {
-    const it = acha(); if (!it || it.nome !== nome) { j.fechar(); return; } const c = E.cabem(it), n = E.numerosDoItem(it);
-    nota.textContent = `Categoria ${n.cat}${n.passou ? ', e passou do limite do livro' : ''}, ${String(n.esp).replace('.', ',')} ${Math.abs(n.esp) === 1 ? 'espaço' : 'espaços'}. Cada modificação sobe a categoria em I. A primeira maldição sobe em II, e as outras em I.`;
+    const it = acha(); if (!it || it.nome !== nome) { j.fechar(); return; } const c = E.cabem(it), n = E.numerosDoItem(it, daFicha(app, id));
+    nota.textContent = `Categoria ${n.cat}${n.passou ? ', e passou do limite do livro' : ''}, ${String(n.esp).replace('.', ',')} ${Math.abs(n.esp) === 1 ? 'espaço' : 'espaços'}. Cada modificação sobe a categoria em I. A primeira maldição sobe em II, e as outras em I.${n.por.length ? ` ${n.por.join(' e ')} já está na conta.` : ''}`;
     const preco = [...new Set((it.mald || []).map((m) => E.PRECO[m.el || (E.MALD[m.n] || {}).el]).filter(Boolean))];
     lugar.replaceChildren(...(c.mods.length ? [titulo('Modificações'), ...c.mods.map((x) => linha1(x, (on) => guarda((q) => ({ ...q, a: 1, mods: on ? [...(q.mods || []), x.n] : (q.mods || []).filter((y) => y !== x.n) }))))] : []),
       ...(c.mald.length ? [titulo('Maldições'), texto(preco.length ? `Preço: com este item, falhar em um teste de ${preco.join(' ou ')} custa 2 de Sanidade por maldição.` : 'Só agente especial ou patente maior pode pedir item amaldiçoado. Cada maldição cobra Sanidade quando você falha em testes do atributo ligado a ela.', true), ...c.mald.map((x) => linha1(x, (on) => guarda((q) => ({ ...q, a: 1, mald: on ? [...(q.mald || []), { n: x.n, ...(x.esc ? { el: 'Sangue' } : {}) }] : (q.mald || []).filter((y) => y.n !== x.n) })),

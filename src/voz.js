@@ -15,6 +15,8 @@ let trilhaAcao = null, efeitoAcao = null, trilha = null;   // trilha = ligação
 let cineAcao = null, cineMusAcao = null, cine = null, cineVol = 1, tCine = 0;   // cine = ligação com src/cinematic.js
 let mesaAcao = null, mesaImgAcao = null, mesa = null, mesaEspera = [], codigoSala = '';   // mesa = ligação com src/mesa.js
 let rolaAcao = null, rolaFn = null;   // dados rolados pela ficha durante a call
+// o mestre silenciou alguém para todos (como no Discord): guarda a conta da pessoa, para valer mesmo se ela cair e voltar
+let calarAcao = null, calados = new Set(), minhaConta = '';
 // o mestre caiu sem encerrar: a sala espera em vez de acabar
 const ESPERA = 10 * 60000;
 let esperando = 0, tEspera = 0, tArruma = 0, saindo = null; const veio = { trilha: 0, pausa: 0, mesa: 0 };
@@ -166,7 +168,7 @@ function laçoPortao() {
     nivelDb = 10 * Math.log10(s / buf.length + 1e-12);
     const agora = performance.now();
     let abrir;
-    if (!micOn || gravando) abrir = false;
+    if (!micOn || gravando || euCalado()) abrir = false;
     else if (cfg.mode === 'ptt') abrir = ptt;
     else {
       if (nivelDb > limiarDb()) gateAte = agora + 450;
@@ -219,8 +221,19 @@ function laçoFala() {
 let segredo = null;
 const emailDe = (p) => { for (const [id, x] of pessoas) if (x === p) { const e = window.QSMP_REDE && window.QSMP_REDE.emailDoPar(codigoSala, id); if (e) return e; } return (p.extra && p.extra.como && p.extra.como.email) || ''; };
 const forado = (p) => !!segredo && (segredo.so ? emailDe(p) !== segredo.so : p.papel === 'MESTRE' || emailDe(p) === segredo.mudos);
+// conta da pessoa: e-mail, ou o nome quando o e-mail não chegou
+const contaDe = (p) => emailDe(p) || p.email || ('nome:' + (p.nome || ''));
+const euCalado = () => !!room && euInfo.papel !== 'MESTRE' && calados.has(minhaConta || ('nome:' + euInfo.nome));
+const calado = (p) => p.papel !== 'MESTRE' && calados.has(contaDe(p));
+function receberCalados(lista) {
+  const antes = euCalado();
+  calados = new Set((Array.isArray(lista) ? lista : []).filter((x) => typeof x === 'string').slice(0, 200).map((x) => x.slice(0, 200)));
+  for (const p of pessoas.values()) if (p.audio) { p.audio.volume = volPessoa(p) * seco; molhar(p); }
+  if (antes !== euCalado() && info) info.send(meuEstado());
+  notify();
+}
 function volPessoa(p) {
-  if (forado(p)) return 0;
+  if (forado(p) || calado(p)) return 0;
   const v = cfg.vols[p.nome];
   return Math.min(1, (cfg.outVol / 100) * ((v == null ? 100 : v) / 100)) * cineVol;
 }
@@ -302,7 +315,7 @@ function ajustarQualidade() {
   }
 }
 
-function meuEstado() { return { nome: euInfo.nome, papel: euInfo.papel, mic: micOn && pipe.ok, cam: !!cam, tela: !!tela, extra: euExtra }; }
+function meuEstado() { return { nome: euInfo.nome, papel: euInfo.papel, email: minhaConta, mic: micOn && pipe.ok && !euCalado(), cam: !!cam, tela: !!tela, extra: euExtra }; }
 
 async function mandarStreams(target) {
   const opt = target ? { target } : {};
@@ -426,11 +439,13 @@ export const Voz = {
   async testar(vz) { cfg = normCfg(vz); micOn = true; await abrirMic(); notify(); },
   pararTeste() { if (room) return; fecharFrente(); gateAberto = false; notify(); },
 
-  async entrar(codigo, nome, papel, vz) {
+  async entrar(codigo, nome, papel, vz, email) {
     if (room) await Voz.sair();
     if (saindo) await saindo;
     cfg = normCfg(vz);
-    euInfo = { nome, papel }; euExtra = null; micOn = papel !== 'ESPECTADOR'; deaf = false;
+    euInfo = { nome, papel }; euExtra = null; minhaConta = typeof email === 'string' ? email : ''; calados = new Set();
+    // o mestre que deu F5 continua com os mesmos silenciados
+    if (papel === 'MESTRE') { try { const g = JSON.parse(sessionStorage.getItem('qsmp.calados.' + codigo) || '[]'); if (Array.isArray(g)) calados = new Set(g.filter((x) => typeof x === 'string')); } catch (e) {} } micOn = papel !== 'ESPECTADOR'; deaf = false;
     base_(); avisarTrilha();
     // sem microfone a pessoa ainda entra para ouvir e ver a tela
     let erroMic = null;
@@ -467,6 +482,8 @@ export const Voz = {
     });
     cineMusAcao = room.makeAction('cinemus');
     cineMusAcao.onMessage((d, { peerId }) => { const p = pessoas.get(peerId); if (p && p.papel === 'MESTRE' && euInfo.papel !== 'MESTRE' && cine) cine.musica(d, peerId); });
+    calarAcao = room.makeAction('calar');
+    calarAcao.onMessage((d, { peerId }) => { const p = pessoas.get(peerId); if (d && p && p.papel === 'MESTRE' && euInfo.papel !== 'MESTRE') receberCalados(d.lista); });
     rolaAcao = room.makeAction('rola');
     rolaAcao.onMessage((d, { peerId }) => { const p = pessoas.get(peerId); if (d && p && p.papel && rolaFn) rolaFn(p.papel === 'MESTRE' ? { oculto: true, mapa: d.mapa === true } : d, p); });
     codigoSala = codigo;
@@ -489,6 +506,7 @@ export const Voz = {
       if (euInfo.papel === 'MESTRE' && pausaAtual) setTimeout(() => { if (pausaAcao && pausaAtual && pessoas.has(peerId)) pausaAcao.send(pausaAtual, { target: peerId }); }, 1500);
       if (euInfo.papel === 'MESTRE') setTimeout(() => { const d = trilha && trilha.atual(); if (trilhaAcao && d && pessoas.has(peerId)) trilhaAcao.send(d, { target: peerId }); }, 1200);
       if (euInfo.papel === 'MESTRE') setTimeout(() => { if (mesa && pessoas.has(peerId)) mesa.entrou(peerId); }, 1400);
+      if (euInfo.papel === 'MESTRE' && calados.size) setTimeout(() => { if (calarAcao && pessoas.has(peerId)) calarAcao.send({ lista: [...calados] }, { target: peerId }); }, 1000);
       mandarStreams(peerId);
       notify();
     });
@@ -503,7 +521,7 @@ export const Voz = {
       const p = pessoas.get(peerId) || {};
       // a página do mestre recarregou: ele chega como outra pessoa antes de a conexão antiga cair
       if (d.papel === 'MESTRE' && p.papel !== 'MESTRE' && euInfo.papel !== 'MESTRE') { const velhos = [...pessoas].filter(([id, x]) => id !== peerId && x.papel === 'MESTRE'); velhos.forEach(([id]) => largar(id)); if (velhos.length || esperando) mestreVoltou(); }
-      Object.assign(p, { nome: d.nome || '...', papel: d.papel || '', mic: !!d.mic, cam: !!d.cam, tela: !!d.tela, extra: d.extra || null });
+      Object.assign(p, { nome: d.nome || '...', papel: d.papel || '', email: typeof d.email === 'string' ? d.email.slice(0, 200) : '', mic: !!d.mic, cam: !!d.cam, tela: !!d.tela, extra: d.extra || null });
       if (!d.cam) p.camStream = null;
       if (!d.tela) p.telaStream = null;
       pessoas.set(peerId, p);
@@ -537,7 +555,7 @@ export const Voz = {
     if (euInfo.papel === 'MESTRE' && fimAcao) { try { await fimAcao.send({ fim: true }); } catch (e) {} }
     const r = room; room = null; if (volta) volta.parar(); volta = null; info = null; fimAcao = null; cmdAcao = null; pausaAcao = null; pausaAtual = null; if (pausaFn) pausaFn(null);
     trilhaAcao = null; efeitoAcao = null; trilhaEspera.clear(); if (trilha) trilha.receber(null);
-    rolaAcao = null; mesaAcao = null; mesaImgAcao = null; mesaEspera = []; if (mesa) mesa.acabou();
+    rolaAcao = null; calarAcao = null; calados = new Set(); mesaAcao = null; mesaImgAcao = null; mesaEspera = []; if (mesa) mesa.acabou();
     cineAcao = null; cineMusAcao = null; if (cine) cine.acabou(); clearInterval(tCine); cineVol = 1;
     abafado = false; seco = 1; clearInterval(tSeco); segredo = null; gravando = false;
     for (const p of pessoas.values()) { secar(p); if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }
@@ -552,6 +570,19 @@ export const Voz = {
     await saindo; saindo = null;
     notify();
   },
+
+  // (mestre) silencia alguém para todos, como no Discord. Vale até o mestre tirar, mesmo se a pessoa cair e voltar
+  calar(peerId, on) {
+    if (!room || euInfo.papel !== 'MESTRE') return;
+    const p = pessoas.get(peerId); if (!p || p.papel === 'MESTRE') return;
+    const k = contaDe(p);
+    if (on) calados.add(k); else calados.delete(k);
+    try { sessionStorage.setItem('qsmp.calados.' + codigoSala, JSON.stringify([...calados])); } catch (e) {}
+    if (calarAcao) calarAcao.send({ lista: [...calados] });
+    receberCalados([...calados]);
+  },
+  // o mestre me silenciou
+  get euCalado() { return euCalado(); },
 
   // o jogador desse e-mail está na chamada?
   temEmail(email) { return [...pessoas.values()].some((p) => emailDe(p) === email); },
@@ -630,8 +661,8 @@ export const Voz = {
 
   pessoas() {
     if (!room) return [];
-    const lista = [{ id: 'eu', nome: euInfo.nome, papel: euInfo.papel, eu: true, falando: gateAberto && micOn, mic: micOn && pipe.ok, cam: !!cam, tela: !!tela, extra: euExtra }];
-    for (const [id, p] of pessoas) lista.push({ id, nome: p.nome, papel: p.papel, eu: false, falando: !!p.falando, mic: p.mic !== false, cam: !!(p.cam && p.camStream), tela: !!(p.tela && p.telaStream), extra: p.extra || null });
+    const lista = [{ id: 'eu', nome: euInfo.nome, papel: euInfo.papel, eu: true, falando: gateAberto && micOn, mic: micOn && pipe.ok && !euCalado(), calado: euCalado(), cam: !!cam, tela: !!tela, extra: euExtra }];
+    for (const [id, p] of pessoas) { const c = calado(p); lista.push({ id, nome: p.nome, papel: p.papel, eu: false, falando: !c && !!p.falando, mic: !c && p.mic !== false, calado: c, cam: !!(p.cam && p.camStream), tela: !!(p.tela && p.telaStream), extra: p.extra || null }); }
     return lista;
   },
 

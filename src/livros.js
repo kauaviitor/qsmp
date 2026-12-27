@@ -317,7 +317,7 @@ export const ITENS = {
 };
 
 // os rituais novos no formato da ficha
-export const RITUAIS = NOVOS.map((r) => ({ nome: r.n, el: r.e, c: r.c, txt: r.t, fonte: r.f }));
+export const RITUAIS = NOVOS.map((r) => ({ nome: r.n, el: r.e, c: r.c, ...(r.cs ? { cs: r.cs } : {}), txt: r.t, fonte: r.f }));
 
 // ---------- junta com as tabelas do livro básico, que ficam em Main.dc.html. Lista em ordem alfabética, e cada coisa nova com a fonte
 const ordem = (x, y) => x.nome.localeCompare(y.nome, 'pt');
