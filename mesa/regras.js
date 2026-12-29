@@ -12,7 +12,7 @@ export const COND = {
   desprevenido: { nome: 'Desprevenido', desprevenido: 1 }, chamas: { nome: 'Em chamas' }, enjoado: { nome: 'Enjoado', uma: 1 },
   enredado: { nome: 'Enredado', desl: .5, def: -2, ataque: -1 }, exausto: { nome: 'Exausto', agi: -2, for: -2, vig: -2, desl: .5, def: -2, vira: 'inconsciente' },
   fatigado: { nome: 'Fatigado', agi: -1, for: -1, vig: -1, def: -2, vira: 'exausto' }, fraco: { nome: 'Fraco', agi: -1, for: -1, vig: -1, vira: 'debilitado' },
-  imovel: { nome: 'Imóvel', desl: 0 }, inconsciente: { nome: 'Inconsciente', indefeso: 1, sem: 1 }, lento: { nome: 'Lento', desl: .5 },
+  imovel: { nome: 'Imóvel', desl: 0 }, inconsciente: { nome: 'Desacordado', indefeso: 1, sem: 1 }, lento: { nome: 'Lento', desl: .5 },
   ofuscado: { nome: 'Ofuscado', ataque: -1 }, paralisado: { nome: 'Paralisado', indefeso: 1, desl: 0, sem: 1 }, pasmo: { nome: 'Pasmo', sem: 1 },
   sangrando: { nome: 'Sangrando' }, erosao: { nome: 'Em erosão' }, surpreendido: { nome: 'Surpreendido', desprevenido: 1, sem: 1 }, vulneravel: { nome: 'Vulnerável', def: -2 },
   cobertura: { nome: 'Com cobertura', def: 5, lugar: 1 }, camuflado: { nome: 'Camuflado', falha: 20, lugar: 1 }, alto: { nome: 'Em lugar alto', ataque: 1, lugar: 1 },

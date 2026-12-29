@@ -22,6 +22,7 @@ const FALAS = {
   tentaMan: (p, a, w) => [`${p} vai para o corpo a corpo com ${a}: ${w}.`], finta: (p, a) => [`${p} engana ${a}, que abre a guarda.`], fintaNao: (p, a) => [`${a} não cai na finta de ${p}.`],
   soltou: (p) => [`${p} se solta.`], naoSoltou: (p) => [`${p} se debate, mas não se solta.`], levanta: (p) => [`${p} se levanta.`], deita: (p) => [`${p} se joga no chão.`], mira: (p) => [`${p} para e faz mira.`], apaga2: (p) => [`${p} apaga o fogo.`], pega: (p) => [`${p} recupera a arma.`],
   prepara: (p) => [`${p} espera o momento certo.`], dispara: (p) => [`${p} estava esperando por isso!`], atrasa: (p, a) => [`${p} segura a vez até depois de ${a}.`],
+  dorme: (p) => [`${p} segue sem acordar.`, `${p} não reage, e a vez passa.`],
   semVez: (p, w) => [`${p} perde a vez: ${w}.`], fogo: (p) => [`O fogo ainda queima ${p}.`], sangue: (p) => [`${p} continua sangrando.`], estanca: (p) => [`O sangramento de ${p} para.`],
   ritual: (p, a, w) => [`${p} usa ${w}.`], resistiu: (p, a, w) => [`${a} resiste (${w}).`], naoResistiu: (p, a, w) => [`${a} não resiste (${w}).`], venceu: () => ['O silêncio volta. A luta acabou.'], perdeu: () => ['O grupo caiu.'], fimDuelo: (p) => [`${p} está de pé. A luta acabou.`],
 };

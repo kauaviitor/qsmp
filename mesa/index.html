@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="modos.css">
 <link rel="stylesheet" href="bestiario.css">
+<link rel="stylesheet" href="../src/gula.css">
 </head>
 <body data-tela="abrindo" data-papel="jogador">
 <canvas id="palco" aria-label="Mapa da sessão com os tokens"></canvas>
@@ -53,7 +54,7 @@
 
 <dialog id="criador" aria-labelledby="cr-tit">
   <form id="cr-form">
-    <header><h2 id="cr-tit">Seu token</h2><button type="button" id="cr-x" class="ic" aria-label="Fechar"></button></header>
+    <header><h2 id="cr-tit">Seu token</h2><div id="cr-sets" class="abas" role="group" aria-label="Qual set"></div><button type="button" id="cr-x" class="ic" aria-label="Fechar"></button></header>
     <div id="cr-poses" class="abas" role="group" aria-label="Imagem de qual posição"><button type="button" data-pose="pe">Em pé</button><button type="button" data-pose="senta">Sentado</button><button type="button" data-pose="deita">Deitado</button></div>
     <div class="dois">
       <div id="cr-palco"><canvas id="cr-tela"></canvas><p id="cr-vazio">Solte uma imagem aqui</p>
@@ -80,6 +81,7 @@
 <div id="agora" role="status" hidden></div>
 <div id="cartaz" aria-hidden="true" hidden></div>
 <div id="critico" aria-hidden="true" hidden></div>
+<div id="desmaio" role="status" hidden></div>
 <div id="versus" aria-hidden="true" hidden></div>
 <aside id="revela" role="status" aria-label="Ataque descoberto" hidden></aside>
 <button id="segue" hidden></button>

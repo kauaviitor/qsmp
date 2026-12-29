@@ -45,14 +45,14 @@ export const NOVOS = [
     [D, 3, 'muda o alcance para “curto” e a duração para 1 dia.'], [V, 7, 'muda o alcance para “médio” e a duração para permanente. Requer 4º círculo e afinidade.']]),
   r('Passagem de Conhecimento Expandido', 'CONHECIMENTO', 4, A(50), ['1 dia', 'curto', 'Alvo: até 10 pessoas, em número par', 'permanente'], 'Elementos: Sangue e Conhecimento. Só para quem já conjura Passagem de Conhecimento. As mentes de dois grupos do mesmo tamanho trocam de corpo aos pares, e cada pessoa passa a usar os atributos e as habilidades do corpo novo. Só dá para desfazer repetindo o ritual com todos presentes.'),
   // criado pela campanha, um só ritual para os quatro círculos ("cs"). O custo, os limites e a janela estão em src/oraculo.js. "breve": na mesa o símbolo some logo, e quem conta os 3 turnos é a ficha
-  { n: 'Oráculo da Gula', e: 'ENERGIA', c: 1, cs: [1, 2, 3, 4], breve: 1, s: '', d: '3 turnos', r: '', f: 'Criação da campanha', v: [['1º círculo', 1, null], ['2º círculo', 3, null], ['3º círculo', 6, null], ['4º círculo', 10, null]],
+  { n: 'Oráculo da Gula', e: 'ENERGIA', c: 1, cs: [1, 2, 3, 4], breve: 1, s: '1c943bd1e3abbfa396575da60865e34c', d: '3 turnos', r: '', f: 'Criação da campanha', v: [['1º círculo', 1, null], ['2º círculo', 3, null], ['3º círculo', 6, null], ['4º círculo', 10, null], ['Forma pura', 0, null]],
     t: `Execução: padrão
 Alcance: curto
-Alvo: um ritual seu ou de alguém que você marcou
+Alvo: você ou 1 ser
 Duração: 3 turnos
 
 O QUE FAZ
-Você muda as regras de um ritual. Pode dar um efeito novo, trocar ou tirar um efeito, ou mudar quem ele atinge. O mestre precisa aprovar a mudança.
+Você reescreve um pedaço da realidade: dá ou tira números de alguém, ou muda as regras de um ritual. O mestre precisa aprovar a mudança.
 
 PARA USAR EM VOCÊ
 1. Tire 20 no dado em um teste de Presença, Intelecto ou Reflexos.
@@ -69,20 +69,26 @@ Só vale o 20 natural. Um teste contra um grupo marca todos na mesma sala, ou at
 CUSTO
 Metade da Sanidade atual, arredondada para baixo (mínimo 1), mais os PE do círculo. Sem Sanidade, o mestre escolhe outro sacrifício.
 
-EFEITO EM VOCÊ, ESCOLHA UM
-• Até +3 dados de atributo, divididos como quiser.
-• +10 em um teste.
-• +5 ou +1d8 de dano. Não vale para dano de ritual.
-• Mudar um ritual seu.
+PONTOS
+Você tem 3 pontos quando o efeito é em você e 2 quando é em outra pessoa. Misture como quiser. Pode sobrar ponto.
 
-EFEITO EM OUTRA PESSOA, ESCOLHA UM
-• Dar ou tirar até 2 dados de atributo, no máximo 1 em cada.
-• +5 ou −5 em um teste.
-• +3 ou +1d4 de dano, ou −3 ou −1d4. Não vale para dano de ritual.
-• Mudar um ritual dela.
+EM VOCÊ
+• +1 dado em um atributo: 1 ponto cada.
+• +5 em uma perícia: 1 ponto cada.
+• Crítico 1 número mais fácil: 1 ponto cada, até 2.
+• +10 em um teste só: 2 pontos.
+• +5 ou +1d8 de dano com armas: 2 pontos.
+• Resistência a dano, a partir do 2º círculo: 2 pontos. O mestre diz quanto.
 
-AO MUDAR UM RITUAL
-A mudança nunca aumenta nem anula o dano. No dano, o máximo é diminuir 5. Mudar o alvo só a partir do 2º círculo.
+EM OUTRA PESSOA, AJUDANDO OU ATRAPALHANDO
+• 1 dado em um atributo, no máximo 1 em cada: 1 ponto cada.
+• 5 em uma perícia ou em um teste só: 1 ponto cada.
+• Crítico 1 número mais fácil: 1 ponto cada, até 2.
+• +3, +1d4, −3 ou −1d4 de dano com armas: 1 ponto.
+
+NOS DOIS
+• Mudar um ritual: 2 pontos. A mudança nunca aumenta nem anula o dano dele. No dano, o máximo é diminuir 5.
+• Condicionar a habilidade: 1 ponto. O efeito fica guardado e só começa quando acontecer o que você escreveu.
 
 CÍRCULOS, CADA UM INCLUI OS ANTERIORES
 1º círculo (1 PE, 1 condição ativa): bônus, penalidades e mudanças simples.
@@ -93,6 +99,14 @@ CÍRCULOS, CADA UM INCLUI OS ANTERIORES
 ENCERRAR ANTES
 Cancelar não devolve nada. Reverter devolve metade da Sanidade paga, e você espera 2 rodadas para usar de novo.
 
+FORMA PURA
+Cumpra as três condições mais uma vez e entregue o corpo ao ritual por 6 turnos. O turno em que você ativa conta como o primeiro.
+• Vida, Sanidade e esforço voltam ao máximo, que ainda sobe 2 de vida, 10 de Sanidade e 5 de esforço.
+• 2 ações por rodada, 16 m de deslocamento e +5 no acerto.
+• Você escolhe o valor dos seus dados na luta.
+• O Oráculo não pede mais as três condições. Gastando uma ação e o custo normal, você edita a sua ficha ou a do alvo, seja jogador ou criatura, com uma mudança para cada círculo.
+Quando acaba, você fica com 1 de vida, 1 de Sanidade e 4 turnos desacordado. Encerrar antes cobra o mesmo preço.
+
 LIMITES
-Cada condição nova paga o custo inteiro. A condição não fere outra pessoa nem a deixa totalmente incapaz de agir. Só funciona em rituais, não em ataques comuns nem em perícias. Não muda as regras do próprio Oráculo.` },
+Cada condição nova paga o custo inteiro. A condição não fere outra pessoa nem a deixa totalmente incapaz de agir. Não muda as regras do próprio Oráculo.` },
 ];
