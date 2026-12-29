@@ -45,7 +45,7 @@ export const NOVOS = [
     [D, 3, 'muda o alcance para “curto” e a duração para 1 dia.'], [V, 7, 'muda o alcance para “médio” e a duração para permanente. Requer 4º círculo e afinidade.']]),
   r('Passagem de Conhecimento Expandido', 'CONHECIMENTO', 4, A(50), ['1 dia', 'curto', 'Alvo: até 10 pessoas, em número par', 'permanente'], 'Elementos: Sangue e Conhecimento. Só para quem já conjura Passagem de Conhecimento. As mentes de dois grupos do mesmo tamanho trocam de corpo aos pares, e cada pessoa passa a usar os atributos e as habilidades do corpo novo. Só dá para desfazer repetindo o ritual com todos presentes.'),
   // criado pela campanha, um só ritual para os quatro círculos ("cs"). O custo, os limites e a janela estão em src/oraculo.js. "breve": na mesa o símbolo some logo, e quem conta os 3 turnos é a ficha
-  { n: 'Oráculo da Gula', e: 'ENERGIA', c: 1, cs: [1, 2, 3, 4], breve: 1, s: '1c943bd1e3abbfa396575da60865e34c', d: '3 turnos', r: '', f: 'Criação da campanha', v: [['1º círculo', 1, null], ['2º círculo', 3, null], ['3º círculo', 6, null], ['4º círculo', 10, null], ['Forma pura', 0, null]],
+  { n: 'Oráculo da Gula', e: 'ENERGIA', c: 1, cs: [1, 2, 3, 4], breve: 1, s: '0d399010965c12ca04bb04b7d63caeab', d: '3 turnos', r: '', f: 'Criação da campanha', v: [['1º círculo', 1, null], ['2º círculo', 3, null], ['3º círculo', 6, null], ['4º círculo', 10, null], ['Forma pura', 0, null]],
     t: `Execução: padrão
 Alcance: curto
 Alvo: você ou 1 ser

@@ -224,4 +224,4 @@ export const olhaPara = (k, x, y) => !EST.cone || L.noOlhar(k.x, k.y, k.dir ?? 0
 export const luzNo = (x, y) => { const p = L.noPonto(x, y, lans); return { comum: p.lum + p.toc, uv: p.uv }; };
 export const vivas = () => J.vivas;
 export const agora = () => tempo; export const pontoNaTela = (x, y) => { pt.set(x - EST.W / 2, EST.H / 2 - y, 0).project(cam); return { x: (pt.x + 1) / 2 * innerWidth, y: (1 - pt.y) / 2 * innerHeight }; };
-export const conjura = RT.conjura, aura = RT.aura, apagaAura = RT.apagaAura, auraIds = RT.auraIds, miraRitual = RT.mira;
+export const conjura = RT.conjura, aura = RT.aura, apagaAura = RT.apagaAura, auraIds = RT.auraIds, miraRitual = RT.mira, morde = RT.morde;

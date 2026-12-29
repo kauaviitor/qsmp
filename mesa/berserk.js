@@ -1,10 +1,10 @@
 // A forma pura do Oráculo da Gula (berserk) dentro da mesa: as 2 ações, a escolha dos dados, o desacordado no fim, o que o Oráculo muda em
 // uma criatura e o visual. Os números da forma e a conta dos turnos moram em src/oraculo.js; quem chama as funções daqui são modos.js e magia.js.
-import * as M from './mesa.js'; import * as S from './som.js'; import * as N from './rede.js'; import * as R from './regras.js'; import { FICHAS, PERICIAS } from './dados.js';
-const SIGILO = '1c943bd1e3abbfa396575da60865e34c', ATR = { agi: 'Agilidade', for: 'Força', int: 'Intelecto', pre: 'Presença', vig: 'Vigor' }, $ = (i) => document.getElementById(i), int = (v) => Math.round(+v) || 0;
+import * as M from './mesa.js'; import * as S from './som.js'; import * as G from './som-gula.js'; import * as N from './rede.js'; import * as R from './regras.js'; import { FICHAS, PERICIAS } from './dados.js';
+const SIGILO = '0d399010965c12ca04bb04b7d63caeab', ATR = { agi: 'Agilidade', for: 'Força', int: 'Intelecto', pre: 'Presença', vig: 'Vigor' }, $ = (i) => document.getElementById(i), int = (v) => Math.round(+v) || 0;
 let B = null; // o que modos.js empresta: { X, C, pede, narra, guardaPv, mudou }
 const est = () => B.X().est(), mestre = () => B.X().mestre(), token = (q) => est().tokens.find((t) => t.dono === q), oficina = () => { try { return parent.QSMP_ORACULO; } catch { return null; } };
-export function liga(o) { B = o; setInterval(olha, 450); }
+export function liga(o) { B = o; setInterval(() => { if (!B.X()) return; if (mestre()) viraVez(); olha(); }, 450); setInterval(() => { if (B.X()) ouve(); }, 120); $('aplica').addEventListener('click', naPergunta, true); }
 // quem está na forma pura e quantos turnos faltam. O mestre lê das fichas e manda para todos (vista, em app.js)
 export const puros = () => (mestre() ? Object.fromEntries(Object.entries(FICHAS).filter(([, f]) => f?.puro > 0).map(([q, f]) => [q, f.puro])) : Object.fromEntries(Object.entries(est().puros || {}).filter(([q, n]) => N.idBom(q) && n > 0).slice(0, 12).map(([q, n]) => [q, N.num(n, 1, 99, 1) | 0])));
 
@@ -18,15 +18,55 @@ export function comeco(p) { // no começo da vez, depois de p.xp voltar a 0: um 
 // acabou de ativar: a ação extra já vale neste turno
 export function ativou(q) { const p = B.C()?.lista.find((x) => x.dono === q); if (p && !B.C().acabou) { p.xp = (p.xp || 0) + 1; B.mudou(); } }
 
-// ---------- (mestre) a manipulação de dados: quem está na forma pura escolhe o que saiu, ou deixa rolar
-// null: a pessoa desistiu da ação. undefined: rola como sempre. Senão, o que entra na rolagem (e a pergunta de rolar não precisa aparecer)
-export async function dado(p, t) {
-  gastaTeste(p, t); if (!p.dono || !(FICHAS[p.dono]?.puro > 0)) return undefined; const l = t.grupos.flatMap(([n, d]) => Array.from({ length: n }, () => d)).slice(0, 20), soma = t.modo !== 'maior' && t.modo !== 'menor', min = soma ? l.length : 1, max = soma ? l.reduce((a, d) => a + d, 0) : l[0];
-  const v = await B.pede({ de: N.naMesa(p.dono) ? p.dono : 'mestre', tipo: 'dado', p: p.id, a: p.id, at: t.rotulo, ops: [['ok', max, min, int(t.bonus)], ['rola']] }); if (!v) return null; if (v === 'rola') return {};
-  const n = Math.min(max, Math.max(min, int(String(v).split(':')[1]))), sorte = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); if (!soma) { const i = sorte(0, l.length - 1); return { valores: l.map((d, k) => (k === i ? n : t.modo === 'maior' ? sorte(1, n) : sorte(n, d))) }; }
-  const x = l.map(() => 1); for (let falta = n - l.length, volta = 0; falta > 0 && volta < 5000; volta++) { const i = sorte(0, l.length - 1); if (x[i] < l[i]) { x[i]++; falta--; } } return { valores: x };
+// ---------- (mestre) encerrar só vale no fim do turno. A ficha guarda a marca, e aqui ela é cumprida. Sem luta não há turno, então vale na hora
+let vezK; const feitoEm = {};
+export function fim() { // o fim do turno de qualquer um
+  const c = B.C(); if (!mestre() || c?.regras?.treino) return;
+  for (const [q, f] of Object.entries(FICHAS)) { if (!f?.oraculo?.some((o) => o.fim) || Date.now() - (feitoEm[q] || 0) < 4000) continue; feitoEm[q] = Date.now(); const r = B.X().oraculo('fimTurno', q); if (!r) continue;
+    const p = c?.lista.find((x) => x.dono === q), nome = p?.nome || B.X().nomeDe(q), diz = (s, k) => (c ? B.narra(s, k) : B.X().avisa(s, 6000));
+    for (const n of r.acabou) diz(`Acabou o Oráculo da Gula de ${nome}: ${N.limpaNome(n)}.`); if (r.volta && !r.fim) diz(`${nome} recupera ${r.volta} de Sanidade.`, 'bom');
+    if (r.fim) { diz(`A forma pura de ${nome} acabou e cobrou seu preço.`, 'forte'); if (p) { p.oraT = Date.now(); if (p.pv > 1) { p.pv = 1; B.guardaPv(p); } dorme(p, r.dorme || 0); } } if (p) B.mudou(); }
 }
-export function pergunta(w) { const T = B.X().texto, [, max, min, bonus] = (w.ops || []).find((o) => o[0] === 'ok') || [], a = int(max), b = int(min), m = int(bonus); return `<p>Forma pura: <b>${T(String(w.at || 'os dados'))}</b><small>Escolha o que sai nos dados, de ${b} a ${a}${m ? `. Depois entra ${m > 0 ? '+' : '−'}${Math.abs(m)}` : ''}.</small></p><div class="quanto"><button data-q="-1" aria-label="Menos um">−</button><input type="number" min="${b}" max="${a}" value="${a}" aria-label="Valor dos dados"><button data-q="1" aria-label="Mais um">+</button></div><div><button data-v="ok" class="cheio">Usar esse valor</button><button data-v="rola">Deixar rolar</button></div>`; }
+function viraVez() { const c = B.C(), k = c && !c.acabou && c.vez >= 0 ? `${c.rodada}:${c.vez}` : ''; if (vezK === undefined) { vezK = k; if (k) return; } if (k !== vezK || !k) { vezK = k; fim(); } }
+
+// ---------- Dados da gula: quem está na forma pura escolhe em segredo o que os dados mostram. A escolha só aparece na tela dessa pessoa.
+// No PC do mestre ela vira uma rolagem igual às outras: nenhum aviso, nenhum registro. Se o mestre rolar no lugar da pessoa, ela é perguntada do mesmo jeito
+const unidades = (t) => t.grupos.flatMap(([n, d]) => Array.from({ length: n }, () => d)).slice(0, 20), PRAZO = 20000, MAIS = 45000;
+export const dadosDe = (t) => ({ grupos: t.grupos, modo: t.modo, bonus: int(t.bonus) });
+export async function gula(p) { // (mestre) toda rolagem passa por aqui. p.gula: 0 rola de verdade, outro número é a escolha, vazio é porque ninguém perguntou ainda
+  const { gula: g, ...r } = p; if (p.valores || !(FICHAS[p.quem]?.puro > 0)) return r; const v = g === undefined ? await chama(p.quem, r) : int(g), of = oficina();
+  return v > 0 && of ? { ...r, valores: of.valoresDe(unidades(r), r.modo, v) } : r;
+}
+const fila = new Map(); const esperados = new Map(); let contaQ = 0;
+function chama(q, r) { // pergunta para a pessoa. Sem resposta a tempo, os dados rolam sozinhos
+  const vez = (fila.get(q) || Promise.resolve()).then(() => new Promise((ok) => { if (!N.naMesa(q)) return ok(0); const n = Date.now() * 10 + contaQ++ % 10, sai = (v) => { clearTimeout(x.tempo); esperados.delete(n); ok(v); }, x = { q, sai, tempo: setTimeout(() => sai(0), PRAZO), mais: () => { clearTimeout(x.tempo); x.tempo = setTimeout(() => sai(0), MAIS); } }; esperados.set(n, x); N.para(q, { t: 'gula-q', n, p: { rotulo: String(r.rotulo || '').slice(0, 60), ...dadosDe(r) } }); B.X().avisa(`Esperando ${B.X().nomeDe(q)} rolar.`, 3000); }));
+  fila.set(q, vez); return vez;
+}
+export const doJogador = { 'gula-v': (d, q) => { const x = esperados.get(d.n); if (x?.q !== q) return; if (d.mais) x.mais(); else x.sai(N.num(d.v, 0, 9999, 0) | 0); } };
+export const doMestre = { 'gula-q': async (d) => { const p = bom(d.p); if (!p || mestre()) return; const v = await painel(p, { prazo: PRAZO, abriu: () => N.pede({ t: 'gula-v', n: d.n, mais: 1 }) }); N.pede({ t: 'gula-v', n: d.n, v: v || 0 }); } };
+const bom = (p) => { if (!p || !Array.isArray(p.grupos)) return null; const g = p.grupos.slice(0, 8).filter(Array.isArray).map(([n, l]) => [N.num(n, 1, 20, 1) | 0, N.num(l, 2, 100, 20) | 0]); return g.length ? { rotulo: String(p.rotulo || '').slice(0, 60), grupos: g, modo: ['maior', 'menor'].includes(p.modo) ? p.modo : 'soma', bonus: N.num(p.bonus, -999, 999, 0) | 0 } : null; };
+// o que a própria pessoa manda rolar. undefined: não está na forma pura. null: desistiu
+export const meus = (p) => (puros()[B.X().EU] ? painel(p, { desiste: 1 }) : undefined);
+export const mais = (w) => (w.de === B.X().EU && puros()[B.X().EU] ? '<button data-gula class="gula-mais" aria-label="Mais opções" title="Mais opções">…</button>' : '');
+let aberto = null; const diz = (t) => `${t.modo === 'menor' ? 'pior de ' : ''}${t.grupos.map((g) => g.join('d')).join(' + ')}${t.bonus ? ` ${t.bonus > 0 ? '+' : '−'} ${Math.abs(t.bonus)}` : ''}`;
+// o: { ja: abre direto na escolha, desiste: mostra Cancelar, prazo: em ms, abriu }. Devolve 0, o valor escolhido, ou null
+export function painel(p, o = {}) {
+  aberto?.(null); return new Promise((ok) => {
+    const T = B.X().texto, [min, max] = oficina()?.limites(unidades(p), p.modo) || [1, 20], c = Object.assign(document.createElement('div'), { className: 'gula-dados' }), b = int(p.bonus); c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Rolar os dados'); let tempo = 0;
+    const sai = (v) => { if (aberto !== sai) return; aberto = null; clearTimeout(tempo); removeEventListener('keydown', tecla, true); c.remove(); ok(v); }, foraDe = o.desiste || o.ja ? null : 0, tecla = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); sai(foraDe); } };
+    const rolar = () => { c.innerHTML = `<p>${T(p.rotulo || 'Rolagem')}<small>Só você vê isto.</small></p><div><button data-g="0" class="cheio">Rolar<small>${T(diz(p))}</small></button><button data-g="mais" class="gula-mais" aria-label="Mais opções" title="Mais opções">…</button>${o.desiste ? '<button data-g="x" class="fraco">Cancelar</button>' : ''}</div>${o.prazo ? `<i style="animation-duration:${o.prazo}ms"></i>` : ''}`; c.querySelector('button').focus({ preventScroll: true }); };
+    const escolher = () => { clearTimeout(tempo); o.abriu?.(); if (o.prazo) tempo = setTimeout(() => sai(0), MAIS - 1500); c.classList.add('ab'); c.innerHTML = `<h3>Dados da gula</h3><p>${T(p.rotulo || 'Rolagem')}<small>Só você sabe desta escolha. Para o mestre, parece uma rolagem comum.</small></p><div class="quanto"><button data-m="-1" aria-label="Menos um">−</button><input type="number" min="${min}" max="${max}" value="${max}" aria-label="Quanto sai nos dados"><button data-m="1" aria-label="Mais um">+</button></div><input type="range" min="${min}" max="${max}" value="${max}" aria-label="Quanto sai nos dados"><p class="soma" aria-live="polite"></p><div><button data-g="usa" class="cheio">Usar</button><button data-g="0" class="fraco">Rolar de verdade</button></div>`;
+      const [n, r] = c.querySelectorAll('input'), s = c.querySelector('.soma'), val = () => Math.min(max, Math.max(min, int(n.value) || min)), mostra = () => { s.textContent = `De ${min} a ${max}.${b ? ` Com ${b > 0 ? '+' : '−'}${Math.abs(b)}, o total fica ${val() + b}.` : ''}`; r.value = val(); }; n.oninput = mostra; r.oninput = () => { n.value = r.value; mostra(); }; n.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') sai(val()); if (e.key === 'Escape') sai(foraDe); }; c.poe = (d) => { n.value = Math.min(max, Math.max(min, val() + d)); mostra(); }; c.val = val; mostra(); n.focus({ preventScroll: true }); n.select(); };
+    c.onclick = (e) => { const k = e.target.closest('button'); if (!k) return; if (k.dataset.m) return c.poe(+k.dataset.m); const g = k.dataset.g; if (g === 'mais') escolher(); else sai(g === 'x' ? null : g === 'usa' ? c.val() : 0); };
+    aberto = sai; document.body.append(c); addEventListener('keydown', tecla, true); if (o.prazo && !o.ja) tempo = setTimeout(() => sai(0), o.prazo); if (o.ja) escolher(); else rolar();
+  });
+}
+async function naPergunta(e) { // o … ao lado de Rolar, na luta
+  if (!e.target.closest('[data-gula]')) return; e.stopImmediatePropagation(); const w = B.C()?.pede, p = w && bom({ rotulo: w.at, ...w.ops?.[0]?.[2] }); if (!p) return; const v = await painel(p, { ja: 1 }); if (v === null || B.C()?.pede?.n !== w.n) return; $('aplica').hidden = true; N.pede({ t: 'cReage', n: w.n, v: `rola:${v}` });
+}
+async function noPedido() { // o … no teste que o mestre pediu
+  const p = est().pedido; if (!p) return; const v = await painel(p, { ja: 1 }); if (v === null || est().pedido !== p && est().pedido?.rotulo !== p.rotulo) return; est().pedido = null; B.X().pedido(); N.pede({ t: 'responde', gula: v });
+}
 
 // ---------- (mestre) o Oráculo em uma criatura. O que ele muda é somado nos números dela na luta, e a conta de volta fica em p.ora
 const doAtr = (a, p) => R.PERS.filter((n) => (p.atr?.[n] || R.ATR[n]) === a);
@@ -56,7 +96,7 @@ export function npcs(lista) { // confere o que está ligado nas fichas com o que
   }
 }
 // o que valia para um teste só acaba quando a criatura rola: os números desta rolagem já foram tirados com ele
-function gastaTeste(p, t) { if (p.dono || !p.ora || !t.per) return; for (const x of p.ora) if (x.per && x.contas.length && (x.per === 'todas' || x.per === t.per || x.per[0] === '@' && doAtr(x.per.slice(1), p).includes(t.per))) tira(p, x); }
+export function gastaTeste(p, t) { if (p.dono || !p.ora || !t.per) return; for (const x of p.ora) if (x.per && x.contas.length && (x.per === 'todas' || x.per === t.per || x.per[0] === '@' && doAtr(x.per.slice(1), p).includes(t.per))) tira(p, x); }
 // (mestre) os números de quem vai ser editado, para a janela da forma pura
 export function numerosDe(t, q) {
   const rd = (r) => Object.entries(r || {}).filter(([, v]) => v > 0).map(([k, v]) => `${k} ${v}`).join(', '), at = (a) => Object.keys(ATR).map((k) => `${k.toUpperCase()} ${a?.[k] ?? 0}`).join('  '), n = [], poe = (k, v) => { if (v !== undefined && v !== '' && v !== null) n.push([k, String(v).slice(0, 90)]); };
@@ -67,12 +107,17 @@ export function numerosDe(t, q) {
 
 // ---------- o visual, em todas as telas: o círculo e os dentes embaixo de quem está na forma pura. Na tela dessa pessoa, tudo fica roxo
 let antes = null, tela = null, conta = null;
+// os golpes: o rugido quando o ataque é anunciado, e a mordida na hora do impacto (modos.js chama golpe). Em todas as telas
+let ouvido = null; const ehPuro = (id) => { const t = est().tokens.find((k) => k.id === id); return !!t?.dono && puros()[t.dono] > 0; };
+function ouve() { const d = B.C()?.duelo; if (!d || d.n === ouvido) return; const novo = ouvido !== null; ouvido = d.n; if (novo && ehPuro(d.p)) { const a = B.part(d.p)?.armas?.find((x) => x.nome === d.at); G.bote(d.man ? 'manobra' : a && a.per !== 'Luta' ? 'tiro' : 'corpo'); } }
+export function golpe(d) { if (!ehPuro(d.p)) return; if (d.fim === 'bloqueio' || d.n === 0) G.segurou(); else if (d.fim && d.fim !== 'empurra') G.errou(); else { G.mordida(d.tipo, d.crit); M.morde(d.a, d.crit ? 1.7 : 1.15); } }
 function olha() {
-  if (!B?.X() || document.body.dataset.tela !== 'mapa') return; const quem = puros(), eu = quem[B.X().EU] || 0, vivos = new Set();
+  if (document.body.dataset.tela !== 'mapa') return; const quem = puros(), eu = quem[B.X().EU] || 0, vivos = new Set();
   for (const q in quem) { const t = token(q); if (!t || !M.tokens.has(t.id)) continue; vivos.add(t.id); M.aura('puro:' + t.id, { alvo: t.id, el: 'GULA', jeito: 'protege' }); if (!M.temSimbolo(t.id)) M.simbolo(t.id, { s: SIGILO, el: 'ENERGIA', ja: !antes }); }
-  for (const id of M.auraIds()) if (id.startsWith('puro:') && !vivos.has(id.slice(5))) { const t = id.slice(5), d = est().tokens.find((k) => k.id === t)?.dono; M.apagaAura(id); if (!est().ativos?.[d]) M.apagaSimbolo(t); }
-  if (antes) { if (eu && !antes.eu) { oficina()?.cena(document, 'abre'); S.ritual('ENERGIA'); } if (!eu && antes.eu) { oficina()?.cena(document, 'fecha'); S.queda(); } } antes = { eu };
+  for (const id of M.auraIds()) if (id.startsWith('puro:') && !vivos.has(id.slice(5))) { const t = id.slice(5), d = est().tokens.find((k) => k.id === t)?.dono; M.apagaAura(id); if (antes && M.tokens.has(t)) { M.morde(t, 1.9); if (!eu && !antes.eu) S.queda(); } if (!est().ativos?.[d]) M.apagaSimbolo(t); }
+  if (antes) { if (eu && !antes.eu) { oficina()?.cena(document, 'abre'); G.abre(); } if (!eu && antes.eu) { oficina()?.cena(document, 'fecha'); G.fim(); } } antes = { eu };
+  const pd = $('pedido'); if (pd && !!eu !== !!pd.querySelector('.gula-mais')) { if (eu) { const b = Object.assign(document.createElement('button'), { className: 'gula-mais', textContent: '…', title: 'Mais opções', onclick: noPedido }); b.setAttribute('aria-label', 'Mais opções'); pd.append(b); } else pd.querySelector('.gula-mais').remove(); }
   if (!eu) { tela?.remove(); conta?.remove(); tela = conta = null; return; }
-  if (!tela) { tela = Object.assign(document.createElement('div'), { className: 'gula-tela' }); tela.setAttribute('aria-hidden', 'true'); conta = Object.assign(document.createElement('div'), { className: 'gula-conta naMesa' }); conta.setAttribute('role', 'status'); ($('fx') || document.body.firstChild).after(tela); document.body.append(conta); }
+  if (!tela) { tela = Object.assign(document.createElement('div'), { className: 'gula-tela', innerHTML: '<i></i><i></i>' }); tela.setAttribute('aria-hidden', 'true'); conta = Object.assign(document.createElement('div'), { className: 'gula-conta naMesa' }); conta.setAttribute('role', 'status'); ($('fx') || document.body.firstChild).after(tela); document.body.append(conta); }
   const s = `Forma pura, ${eu > 1 ? `faltam ${eu} turnos` : 'último turno'}`; if (conta.textContent !== s) conta.textContent = s;
 }

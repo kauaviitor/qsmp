@@ -7,6 +7,7 @@ export function acordar() {
     arquivo('vento-casa').then((buf) => { if (!buf) return; const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(amb); s.start(); }); arquivo('luz-1'); arquivo('abertura'); }
   if (ac.state === 'suspended') ac.resume();
 }
+export const cru = () => ac && { ac, efe, eco }; // para os sons que moram em outro arquivo (som-gula.js)
 const arquivo = (n) => guarda[n] ||= fetch(`som/${n}.mp3`).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).catch(() => null);
 const poeVol = () => { if (!ac) return; const p = (n, v) => n.gain.setTargetAtTime(v * v, ac.currentTime, .04); p(geral, vol.geral); p(ambG, vol.amb); p(efe, vol.ef); p(triG, vol.tri); };
 let sai = ''; const poeSaida = () => { if (ac?.setSinkId) ac.setSinkId(sai && sai !== 'default' ? sai : '').catch(() => {}); };

@@ -1,5 +1,5 @@
 // Os rituais em ação no mapa: a força se junta em quem conjura, atravessa até o alvo e age nele. Cada elemento se move do seu jeito.
-import * as T from '../pistas/three.module.min.js'; import * as L from './luz.js'; import { COR } from './simbolos.js';
+import * as T from '../pistas/three.module.min.js'; import * as L from './luz.js'; import { COR, OLHO, olhoMapa } from './simbolos.js';
 const TIPO = { SANGUE: 0, MORTE: 1, CONHECIMENTO: 2, ENERGIA: 3, MEDO: 4, GULA: 5 }, MODO = { dano: 0, cura: 1, protege: 2, prende: 3, area: 4, mente: 5, junta: 6 };
 const FAGULHA = { SANGUE: [1, .16, .12], MORTE: [-.8, -.8, -.75], CONHECIMENTO: [1, .74, .25], ENERGIA: [.75, .35, 1], MEDO: [.8, .85, .95], GULA: [.7, .25, 1] }; // como o alvo se acende quando é atingido. Morte apaga
 let cena, foco, tela, letras, calmo = false; const vivos = new Set(), auras = new Map(), lim = (v, a, b) => Math.min(b, Math.max(a, v)), espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -18,7 +18,7 @@ const COMUM = `varying vec2 a,p; uniform sampler2D los,letras; uniform vec4 quem
   vec3 iris(float x){ return mix(vec3(.62,.66,.7),.5+.5*cos(6.2832*(x+vec3(0.,.2,.42))),.42); }`;
 const SAIDA = 'float v=op*foco*olho(); gl_FragColor=vec4((q.rgb+luz)*v,clamp(q.a,0.,1.)*v);';
 // ---- no alvo, em volta de quem conjura ou numa área
-const ACAO = `${COMUM}
+const ACAO = `${COMUM} uniform sampler2D olhos; ${OLHO}
   void main(){ vec2 c=(a-.5)*2.; float r=length(c), an=atan(c.y,c.x), va=an/6.2832+.5, R=raio; vec2 m=c*R; vec4 q=vec4(0.); vec3 luz=vec3(0.);
     if(modo>3.5&&modo<4.5) agua=.16; float sai=1.-smoothstep(.62,1.,k), vem=1.-exp(-k*9.), g=0.; // g: a forma de cada jeito, igual para todos os elementos
     vec2 w=m+(vec2(nn(m*1.6+t*.35+sem),nn(m*1.6-t*.3+sem+9.))-.5)*(tipo<1.5?.42:.16); float rw=length(w)/R, aw=atan(w.y,w.x);
@@ -44,12 +44,12 @@ const ACAO = `${COMUM}
       vec3 co=mix(vec3(.62,.2,1.),mix(vec3(1.,.2,.75),vec3(.25,1.,.55),step(.72,h(vec2(floor(an*3.),fr)))),smoothstep(.4,.7,n(m*1.3+fr))); luz=(co*b*1.5+vec3(1.)*smoothstep(.6,1.2,b)*.9)*gg*li+vec3(.42,.12,.8)*g*.42*(.7+.3*li); if(modo<.5) luz+=vec3(.95,.85,1.)*exp(-r*r*12.)*smoothstep(.28,0.,k)*1.7; q=vec4(0.,0.,0.,g*.22); }
     else if(tipo<4.5){ // Medo: névoa que separa as cores e entorta o que está atrás
       float x=nn(w*1.1+vec2(t*.2,-t*.13)+sem), be=smoothstep(.0,.6,g), f=smoothstep(.09,.0,abs(fract(x*4.-t*.12)-.5)); luz=(iris(x*1.7+r*.6-t*.06)*.36+.2)*be*(.35+x*.7)+iris(x*3.+.2)*f*be*.38; if(modo<.5) { float bo=abs(r-vem*.9-(nn(vec2(cos(an),sin(an))*2.2+sem)-.5)*.35); luz+=(vec3(smoothstep(.16,.0,abs(bo-.03)),smoothstep(.12,.0,bo),smoothstep(.16,.0,abs(bo+.03)))*.2+iris(x*2.)*.2*smoothstep(.3,0.,bo))*sai*smoothstep(1.,.3,k); } q=vec4(0.,0.,0.,be*.3); }
-    else { // Gula, só do Oráculo: em outra pessoa, duas mandíbulas que se fecham; em si mesmo, um olho que abre dentro de um anel de dentes
-      vec3 ro=vec3(.52,.13,.95), cl=vec3(.88,.7,1.); if(modo<.5){ float ab=k<.3?mix(.95,0.,pow(k/.3,2.2)):smoothstep(.62,1.,k)*.75, d1=1.-abs(fract(c.x*3.2)-.5)*2., d2=1.-abs(fract(c.x*3.2+.5)-.5)*2., cv=c.x*c.x*.35, u=c.y-ab-.3*(1.-d1)+cv*ab, l=-c.y-ab-.3*(1.-d2)+cv*ab, disco=smoothstep(1.,.9,r), m1=max(smoothstep(-.01,.03,u),smoothstep(-.01,.03,l))*disco*sai, bo=(exp(-abs(u)*26.)+exp(-abs(l)*26.))*disco*sai, ca=nn(c*5.+sem);
-        q=vec4(vec3(.055,.012,.1)*(.5+ca)*m1,m1*.94); luz=cl*bo*1.05+ro*m1*pow(ca,3.)*.9+cl*exp(-abs(c.y)*22.)*disco*smoothstep(.1,.0,abs(k-.31))*2.; }
-      else if(modo<2.5&&modo>1.5){ float so=smoothstep(.0,.3,k+fica), fe=1.-smoothstep(.7,.95,k)*(1.-fica), dn=abs(fract(va*14.+t*.02)-.5)*2., ra=.94-.2*dn, an2=smoothstep(ra-.03,ra+.02,r)*smoothstep(1.,.95,r)*so, bo=smoothstep(.045,.0,abs(r-ra))*smoothstep(1.,.94,r)*so, fu=smoothstep(.95,.5,r)*smoothstep(.3,.75,r)*nn(w*1.7+vec2(t*.3,-t*.2)+sem);
-        float ap=so*fe*(1.-fica)*.52, pa=ap*(1.-pow(min(1.,abs(c.x)/.74),2.)), ol=smoothstep(.02,-.03,abs(c.y)-pa)*step(.001,pa), be=smoothstep(.035,.0,abs(abs(c.y)-pa))*step(abs(c.x),.74)*step(.02,ap), ir=smoothstep(.3,.27,length(c*vec2(1.,.9))), pu=smoothstep(.05,.02,abs(c.x)/(.35+.65*smoothstep(.34,.0,abs(c.y)))), ri=nn(vec2(an*6.,r*9.)+sem);
-        an2*=sai+fica; bo*=sai+fica; q=vec4(vec3(.05,.012,.09)*an2,an2*.9); q=mix(q,vec4(.03,.008,.055,.95),ol*(1.-fica)*sai); luz=cl*bo*.9+ro*fu*.55*so*(sai+fica)+(ro*ir*(.35+ri*1.3)*(1.-pu)*ol+cl*be*1.1+cl*smoothstep(.31,.28,length(c))*smoothstep(.25,.28,length(c))*ol*.8)*sai*(1.-fica); }
+    else { // Gula, só do Oráculo, com as peças do círculo dele: em outra pessoa, as pálpebras mordem; em si mesmo, o anel gira e o olho abre
+      vec3 ro=vec3(.52,.1,.95), cl=vec3(.95,.75,1.);
+      if(modo<.5){ float ce=k<.3?pow(k/.3,2.6):1., so=smoothstep(.62,1.,k), mo=mix(.10,-.115,ce)+so*.16+sin(t*60.)*.004*step(.3,k)*step(k,.5), en=smoothstep(0.,.1,k); vec2 u=vec2(.5+c.x*.37,.472+c.y*.27); float di=smoothstep(1.,.8,r), fr=smoothstep(.09,.0,abs(k-.32));
+        vec4 g=olhoGula(olhos,u,1.,0.,vec2(0.),0.,0.,mo,3.5); q=olhoGula(olhos,u,1.,0.,vec2(0.),0.,0.,mo,0.)*en*sai; float den=smoothstep(.95,.3,length(c*vec2(1.,1.35)))*smoothstep(.12,.3,k)*(1.-so)*.86; q=vec4(vec3(.05,.008,.09)*den,den)*(1.-q.a)+q; luz=q.rgb*.45+ro*g.a*g.a*.8*en*sai+cl*exp(-abs(c.y)*20.)*di*fr*1.8; }
+      else if(modo<2.5&&modo>1.5){ if(fica>.5){ float fu=smoothstep(1.,.55,r)*smoothstep(.2,.8,r)*nn(w*1.7+vec2(t*.3,-t*.2)+sem), li=pow(.5+.5*sin(an*3.+log(r+.06)*8.+t*3.),4.); luz=ro*fu*(.35+li*.7); q=vec4(vec3(.03,.0,.05)*fu,fu*.3); }
+        else { vec2 u=vec2(.5,.45)+c*.52; float en=smoothstep(0.,.22,k), fe=1.-smoothstep(.7,.8,k), ab=smoothstep(.24,.42,k)*fe, gi=pow(1.-min(1.,k/.42),2.)*3.6-pow(max(0.,k-.7),2.)*9.; vec2 ol=vec2(sin(k*26.)*.03*smoothstep(.45,.5,k),0.); vec4 g=olhoGula(olhos,u,ab,gi,ol,1.,1.,0.,4.); q=olhoGula(olhos,u,ab,gi,ol,1.,1.,0.,0.)*en*sai; luz=q.rgb*.35+ro*g.a*g.a*.75*en*sai; } }
       else { float es=.5+.5*sin(an*3.+log(r+.06)*8.+t*5.), f=nn(w*2.4+vec2(t*.4,-t*.3)+sem); luz=ro*g*(.5+es*.9)*(.4+f)+cl*pow(max(0.,g*es),3.)*.8; q=vec4(0.,0.,0.,g*.35); } }
     if(modo>3.5&&modo<4.5) q*=.8;
     ${SAIDA} }`;
@@ -64,7 +64,7 @@ const CAMINHO = `${COMUM}
     else { float w=nn(vec2(x*.9-t*1.3,y*1.3+sem)), g=smoothstep(raio*.85,.05,abs(y)+(w-.5)*.6)*dentro*mix(.6,1.,pe); luz=(iris(w*1.8+x*.16-t*.1)*.4+.18)*g*(.4+w*.7)+iris(w*3.)*smoothstep(.08,.0,abs(fract(w*4.)-.5))*g*.35; q=vec4(0.,0.,0.,g*.26); }
     ${SAIDA} }`;
 const placa = () => new T.PlaneGeometry(1, 1); let forma;
-function malha(frag, u, ordem) { forma ||= placa(); letras ||= escrita(); const o = new T.Mesh(forma, new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms: { los: L.U.los, quem: L.U.quem, tam: L.U.tam, veu: L.U.veu, foco, letras: { value: letras }, op: { value: 1 }, t: { value: Math.random() * 20 }, k: { value: 0 }, sem: { value: Math.random() * 40 }, raio: { value: 1 }, comp: { value: 1 }, modo: { value: 0 }, tipo: { value: 0 }, fica: { value: 0 }, ...u }, transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false })); o.renderOrder = ordem; o.frustumCulled = false; cena.add(o); return o; }
+function malha(frag, u, ordem) { forma ||= placa(); letras ||= escrita(); const o = new T.Mesh(forma, new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms: { los: L.U.los, quem: L.U.quem, tam: L.U.tam, veu: L.U.veu, foco, letras: { value: letras }, ...(u.tipo?.value === TIPO.GULA && frag === ACAO ? { olhos: { value: olhoMapa() } } : {}), op: { value: 1 }, t: { value: Math.random() * 20 }, k: { value: 0 }, sem: { value: Math.random() * 40 }, raio: { value: 1 }, comp: { value: 1 }, modo: { value: 0 }, tipo: { value: 0 }, fica: { value: 0 }, ...u }, transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false })); o.renderOrder = ordem; o.frustumCulled = false; cena.add(o); return o; }
 const tira = (o) => { cena.remove(o); o.material.dispose(); };
 const V = new T.Vector3(), peito = (k) => { k.fig.getWorldPosition(V); return { x: V.x, y: V.y }; }, mapa = (x, y) => ({ x: x - tela.W / 2, y: tela.H / 2 - y });
 // um efeito que começa e acaba: onde() diz o lugar a cada quadro, para seguir o token se ele andar
@@ -80,6 +80,8 @@ export async function conjura({ de, para = [], onde, raio = 6, el = 'MEDO', jeit
   if (chao) toca({ el, modo: 'area', raio, dur: 3, onde: () => chao, ordem: 5.3 });
   if (!(chao && jeito === 'protege')) for (const q of al) { toca({ el, modo: jeito === 'area' ? 'dano' : jeito, raio: tamanho(q) * (jeito === 'dano' || jeito === 'area' ? 1.25 : 1.05), dur: jeito === 'dano' || jeito === 'area' ? 1.25 : 2.3, onde: () => peito(q), quem: q }); q.golpe = 1; q.tom = FAGULHA[el]; if (jeito === 'dano' && !calmo) q.sacode = .9; }
 }
+// um golpe de quem está na forma pura do Oráculo da Gula: a mordida, sem o resto do ritual
+export function morde(id, f = 1) { const q = tokens.get(id); if (q?.g.visible && foco) toca({ el: 'GULA', modo: 'dano', raio: tamanho(q) * f, dur: .95, onde: () => peito(q), quem: q }); }
 // enquanto o ritual durar, um resto dele fica no alvo ou na área
 export function aura(id, { alvo, onde, raio = 1, el, jeito }) { if (auras.has(id)) return; const area = !!onde, o = malha(ACAO, { tipo: { value: TIPO[el] ?? 4 }, modo: { value: MODO[area ? 'area' : jeito === 'prende' || jeito === 'mente' ? jeito : 'protege'] }, raio: { value: area ? raio : 1 }, fica: { value: 1 }, k: { value: .3 }, op: { value: 0 } }, area ? 5.3 : 7.5); auras.set(id, { o, alvo, onde: area && mapa(onde.x, onde.y), raio, forca: area ? .62 : .5, v: 0, vai: true }); }
 export const apagaAura = (comeco) => { for (const [i, a] of auras) if (i.startsWith(comeco)) a.vai = false; }; export const auraIds = () => [...auras].filter(([, a]) => a.vai).map(([i]) => i);
