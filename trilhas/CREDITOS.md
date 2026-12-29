@@ -61,3 +61,10 @@ Freesound (https://freesound.org/s/NUMERO/):
 - criatura-2: iut_Paris8 (567723); criatura-4: Khrinx (565024); criatura-5: Resaural (466871)
 - luz-1: mmaruska (232447)
 - telefone-1: knufds (345805); telefone-2: CHallSmith (870608); telefone-5: jpkweli (154770)
+
+### Enlouquecendo e violinos (loucura, violino-1 a violino-4)
+
+Montagens de gravações do Freesound em domínio público (CC0), com mudança de tom, eco e distorção. A chuva é do BigSoundBank.
+
+- loucura: Archeos (325548), kentspublicdomain (344680), beavis_and_butthead_fan_2001 (564253), megmcduffee (393488), The_Sound_Side (319258), SpliceSound (188213), onehugeeye (511320), piermic (397686)
+- violinos: radwoc (256820), Timpan (170592), Gammelsmurfen778 (519083)
