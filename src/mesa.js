@@ -12,13 +12,20 @@ let guardados = [];                 // o que chegou antes de a mesa carregar
 const emailDe = new Map();          // (mestre) peer -> e-mail de quem está com a mesa aberta
 const membros = () => ((Rede.campanha(codigo) || {}).membros || []).filter((m) => m.email && m.email !== eu());
 
+// com o zoom do navegador aumentado, a janela fica pequena e os botões da mesa cobririam o mapa. A mesa é montada num tamanho em que tudo cabe e depois encolhida até a janela.
+// No celular e no tablet fica como está, porque lá o botão precisa do tamanho do dedo.
+function cabe() {
+  const W = innerWidth, H = innerHeight, k = matchMedia('(pointer:fine)').matches && W >= 560 ? Math.max(.5, Math.min(1, W / 1240, H / 690)) : 1;
+  document.documentElement.style.setProperty('--mz', k); if (quadro) Object.assign(quadro.style, k < 1 ? { width: 100 / k + '%', height: 100 / k + '%', transform: `scale(${k})`, transformOrigin: '0 0' } : { width: '100%', height: '100%', transform: '' });
+}
+addEventListener('resize', cabe);
 function abrir() {
   clearTimeout(tFora); foto = ''; fase = 'abrindo'; naChamada = janela = false; guardados = []; emailDe.clear();
   Mesa.ponte = ponte(Voz.souMestre);
   quadro = document.createElement('iframe');
   quadro.id = 'mesa-mapa'; quadro.title = 'Mesa com o mapa'; quadro.allow = 'autoplay';
   const plateia = !Voz.souMestre; quadro.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0' + (plateia ? '' : ';transition:opacity .6s ease');
-  quadro.onload = () => focar();
+  cabe(); quadro.onload = () => focar();
   quadro.src = new URL('../mesa/index.html', import.meta.url).href;
   const q = quadro; if (lugar) lugar.appendChild(q);
   if (plateia) escurece(q); else requestAnimationFrame(() => requestAnimationFrame(() => { q.style.opacity = 1; }));
@@ -61,6 +68,7 @@ const ponte = (mestre) => ({
   // o Oráculo da Gula (src/oraculo.js): a janela, o que fica ligado na ficha e a conta dos turnos
   oraculo: (faz, email, d) => (site ? site.oraculo(faz, codigo, email, d) : null),
   passou: (email) => (site ? site.passou(codigo, email, membros().map((m) => m.email)) : []),
+  quebraLampiao: (email) => { if (site) site.quebraLampiao(codigo, email); }, // o tiro acertou o lampião aceso
   tokens: (o) => !!site && site.tokens(codigo, o), // as imagens do token ficam no personagem de quem joga
   bolsa: (email) => { const p = pistas(); return p ? p.bolsa(codigo, email).pistas : []; }, // as pistas no inventário de alguém
   abreMinha: async (id) => { const p = pistas(); return !!p && p.verDaFicha(codigo, '', id); }, // o mestre olha uma pista dele

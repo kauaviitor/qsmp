@@ -2,7 +2,7 @@
 // Tudo com as nossas palavras e com o livro e a página em "fonte", que aparece na tela. Os rituais novos ficam em mesa/rituais-novos.js, porque a mesa também usa.
 // O que cada coisa soma sozinha na ficha está em src/efeitos.js, pelo mesmo nome.
 import { NOVOS } from '../mesa/rituais-novos.js';
-export const SAH = 'Sobrevivendo ao Horror', ARQ = 'Arquivos Secretos', FORA = 'Fora do livro básico';
+export const SAH = 'Sobrevivendo ao Horror', ARQ = 'Arquivos Secretos', FORA = 'Fora do livro básico', CASEIRO = 'Homebrew';
 const s = (p) => `${SAH}, p. ${p}`, a = (p) => `${ARQ}, p. ${p}`;
 
 // origens que já estavam no site e não aparecem no livro básico. O suplemento exato não foi conferido, por isso o nome genérico
@@ -230,6 +230,7 @@ export const HABS = {
 // ---------- itens
 const arma = (nome, sub, cat, esp, dano, crit, alc, tipo, mun, txt, fonte = s(37), mais = []) => ({ nome, stats: [['Dano', dano], ['Crítico', crit], ...(alc ? [['Alcance', alc]] : []), ['Tipo', tipo], ...(mun ? [['Munição', mun]] : []), ...mais], sub, cat, esp: String(esp), txt, fonte });
 const it = (nome, sub, cat, esp, txt, fonte, el) => ({ nome, stats: [], sub, cat, esp: String(esp), txt, ...(el ? { el } : {}), fonte });
+const caseiro = (nome, sub, cat, esp, txt) => it(nome, sub, cat, esp, 'Item homebrew, criado para esta campanha. Não é de nenhum livro.\n\n' + txt, CASEIRO);
 const AC = 'Acessórios', OPR = 'Itens Operacionais', EX = 'Explosivos', PAR = 'Itens Paranormais', MED = 'Medicamentos';
 const cata = (nome, txt) => it(`Catalisador ${nome}`, PAR, 'I', 0.5, `Componente alterado pelo Outro Lado, feito para um elemento. Precisa estar empunhado e é gasto ao conjurar. Só um por ritual.\n\n${txt}`, s(44));
 const remedio = (nome, txt) => it(nome, MED, 'I', 0.5, `Uma ação padrão para aplicar em você ou em alguém ao lado.\n\n${txt}`, s(43));
@@ -248,6 +249,12 @@ export const ITENS = {
     arma('Espingarda de Cano Duplo', 'Armas Táticas - Arma de Fogo - Duas Mãos', 'II', 2, '4d6', 'x3', 'Curto', 'Balístico', 'Cartuchos', 'Dois canos, dois gatilhos. Disparando os dois no mesmo alvo, –1d20 no ataque e 6d6 de dano. Recarregar custa uma ação de movimento.'),
   ],
   geral: [
+    // criados pela mesa, fora de qualquer livro. O texto diz isso e a etiqueta também
+    caseiro('Pastilha Calmante', MED, '0', 0.5, 'Pastilha de efeito calmante distribuída aos agentes da Ordem para aliviar pequenas perturbações mentais e ajudar a recuperar a compostura.\n\nConsumível. Ação padrão: recupera 1d2 de Sanidade. No máximo 3 por cena.'),
+    caseiro('Calmante Leve', MED, 'I', 1, 'Medicamento desenvolvido pela Ordo Realitas para amenizar os efeitos psicológicos da exposição ao paranormal. Estabiliza o estado emocional do agente e reduz pânico, pensamentos intrusivos e perturbações mentais.\n\nConsumível. Ação padrão, alcance pessoal ou toque: recupera 1d4+1 de Sanidade. Também pode ser dado a um aliado ao lado, mesmo que ele esteja enlouquecendo. No máximo 2 por cena.\n\nEfeito colateral: –1d20 em testes de precisão, como mirar, atirar ou arremessar (Pontaria), até o fim da cena.'),
+    caseiro('Calmante Pesado', MED, 'II', 2, 'Composto experimental de alta potência, desenvolvido pela Ordo Realitas para instabilidade mental severa. Contém surtos, ameniza os traumas da exposição ao paranormal e ajuda o agente a recuperar a lucidez.\n\nConsumível. Ação padrão, alcance pessoal ou toque: recupera 1d10+4 de Sanidade.\n\nEfeito colateral, até o fim da cena: –2d20 e –5 em testes de precisão, como mirar, atirar ou arremessar (Pontaria), e –1d20 em ataques corpo a corpo (Luta).'),
+    caseiro('Aplicador de Adrenalina', MED, 'I', 1, 'Consumível. Ação padrão, em você ou em um ser ao lado. Até o fim da cena: 2d8+2 PV temporários, +3 m de deslocamento e +2 em testes de Força, Agilidade e Vigor.\n\nEfeito colateral: quando o efeito termina, a pessoa fica fatigada (fraca e vulnerável) por uma cena.'),
+    caseiro('Lampião', OPR, '0', 1, 'Lampião de metal com proteção de vidro, alimentado por óleo. A chama amarelada ajuda a explorar e investigar lugares abandonados.\n\nAção de movimento para acender. Ilumina 9 m de raio na escuridão comum, mas não dissipa escuridão paranormal. Ocupa uma mão, ou pode ficar no chão. O óleo dura três cenas. Defesa do lampião: 10.\n\nExplosão inflamável: se for atingido por um disparo aceso, é destruído e explode. Em 1,5 m de raio, 2d6 de fogo (Reflexos DT 15: metade). Quem falhar fica em chamas: 1d6 de fogo por rodada até apagar com uma ação padrão. Apagado, ele só quebra.'),
     it('Amuleto Sagrado', AC, '0', 1, 'Um objeto da sua fé. +2 em Religião e Vontade.', s(39)),
     it('Celular', AC, '0', 1, 'Foto, vídeo, internet e ligação. Com internet, +2 em testes para conseguir informação. Ilumina um cone de 4,5 m.', s(39)),
     it('Chave de Fenda Universal', AC, '0', 1, '+2 em testes para criar ou consertar objetos, ou quando ela ajudar no que você faz.', s(39)),

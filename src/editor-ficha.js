@@ -163,7 +163,7 @@ function editaPericia(app, id, D, n) {
 
 // ---------- efeitos que a pessoa cria: linhas de [o que, quanto, em quê]. O formato e a conta estão em efeitos.js
 const lista1 = (rotulo, ops, v, muda) => { const e = el('select', { 'aria-label': rotulo, onchange: () => { e.dispatchEvent(new Event('input', { bubbles: true })); if (muda) muda(e.value); }, style: CAMPO + 'height:42px;min-width:0' }, ...ops.map(([k, n]) => (Array.isArray(n) ? el('optgroup', { label: k }, ...n.map((o) => el('option', { value: o[0] }, o[1]))) : el('option', { value: k }, n)))); e.value = v; if (e.selectedIndex < 0) e.selectedIndex = 0; return e; };
-function construtor(D, f, ef) {
+export function construtor(D, f, ef) {
   const E = D.EFE, linhas = [], lugar = el('div', { style: 'display:flex;flex-direction:column;gap:10px' }), pers = D.periciasDe(f, true).map((p) => [p.n, p.nome]);
   const alvos = (t) => (t === 'pericia' ? E.ALVOS.grupo.concat(pers) : t === 'periciaSo' ? pers : t === 'tipoSo' ? E.ALVOS.tipo.slice(2) : E.ALVOS[t] || null);
   // penalidade tem '-' na frente aqui dentro. A pessoa escreve quanto perde, e o número vai negativo para a ficha
@@ -182,17 +182,17 @@ function construtor(D, f, ef) {
     get v() { return linhas.map((x) => { const bruto = x.v ? x.v.value.trim() : 1, rod = /Rod$/.test(x.k), atr = !x.ruim && Object.keys(ATR).find((a) => chave(a) === chave(bruto) || chave(ATR[a]) === chave(bruto)), v = x.k === 'extra' ? String(bruto) : rod ? String(bruto).toLowerCase().replace(/^[-−]\s*/, '') : x.ruim && x.v ? -Math.abs(parseInt(String(bruto).replace('−', '-'), 10)) : atr ? atr.toLowerCase() : parseInt(String(bruto).replace('−', '-'), 10); return x.a ? [x.k, v, x.a.value] : [x.k, v]; }); },
     get erro() { return this.v.some(([k, v]) => (k === 'extra' ? !/^\d{0,2}d\d{1,3}( .+)?$/.test(v) : /Rod$/.test(k) ? !/^(\d{1,3}|\d{0,2}d\d{1,3}([+-]\d{1,3})?)$/.test(v) : typeof v === 'number' && isNaN(v))) ? 'Um dos efeitos está sem o número. Use um número, o nome de um atributo ou, no dano extra e na perda por rodada, dados como 1d6.' : ''; } };
 }
-// botões que gastam PE (ou nada) e valem para um teste ou para a cena
-function construtorUsos(D, f, usos) {
+// botões que gastam PE, Sanidade, vida ou o próprio item (ou nada) e valem para um teste ou para a cena
+function construtorUsos(D, f, usos, deItem) {
   const linhas = [], lugar = el('div', { style: 'display:flex;flex-direction:column;gap:12px' });
   const poe = (u) => {
-    const n = campo('Nome do botão', u.n, { max: 50, dica: 'ex.: Foco total' }), pe = campo('Custo em PE', u.pe == null ? 1 : u.pe, { max: 2, numero: true }), dur = escolha('Vale por', [['teste', 'Um teste'], ['cena', 'A cena toda']], u.dur || 'teste'), ef = construtor(D, f, u.ef), x = { n, pe, dur, ef };
-    const cx = el('div', { style: 'display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:#0B0B0B' }, lado(n.caixa, pe.caixa), dur.caixa, ef.caixa, el('div', { style: 'display:flex;justify-content:flex-end;margin:-6px 0 -8px' }, leve('Remover botão', () => { linhas.splice(linhas.indexOf(x), 1); cx.remove(); lugar.dispatchEvent(new Event('input', { bubbles: true })); }, '#F0A3A3')));
+    const n = campo('Nome do botão', u.n, { max: 50, dica: 'ex.: Foco total' }), pe = campo('Gastar PE', u.pe == null ? 1 : u.pe, { max: 2, numero: true }), san = campo('Gastar Sanidade', u.san || 0, { max: 2, numero: true }), pv = campo('Gastar vida (PV)', u.pv || 0, { max: 3, numero: true }), max = campo('Limite por cena', u.max || '', { max: 2, numero: true, dica: 'sem limite' }), tira = deItem && marca('Gasta o item ao usar', u.tira), dur = escolha('Vale por', [['teste', 'Um teste'], ['cena', 'A cena toda']], u.dur || 'teste'), ef = construtor(D, f, u.ef), x = { n, pe, san, pv, max, tira, dur, ef };
+    const cx = el('div', { style: 'display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:12px;background:#0B0B0B' }, n.caixa, lado(pe.caixa, san.caixa, pv.caixa, max.caixa), ...(tira ? [tira.caixa] : []), dur.caixa, ef.caixa, el('div', { style: 'display:flex;justify-content:flex-end;margin:-6px 0 -8px' }, leve('Remover botão', () => { linhas.splice(linhas.indexOf(x), 1); cx.remove(); lugar.dispatchEvent(new Event('input', { bubbles: true })); }, '#F0A3A3')));
     linhas.push(x); lugar.append(cx);
   };
   (usos || []).forEach(poe);
-  return { caixa: el('div', { style: 'display:flex;flex-direction:column;gap:12px' }, lugar, el('div', {}, botao('Adicionar botão de usar', () => { poe({ n: '', pe: 2, ef: [['per', 5, 'todas']] }); lugar.lastChild.querySelector('input').focus(); }))),
-    get v() { return linhas.map((x) => ({ n: limpo(x.n.v, 50), pe: Math.max(0, parseInt(x.pe.v, 10) || 0), dur: x.dur.v, ef: x.ef.v })); }, get erro() { return linhas.some((x) => !limpo(x.n.v)) ? 'Um dos botões de usar está sem nome.' : (linhas.find((x) => x.ef.erro) || { ef: {} }).ef.erro || ''; } };
+  return { caixa: el('div', { style: 'display:flex;flex-direction:column;gap:12px' }, lugar, el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' }, ...[['Adicionar botão de usar', { n: '', pe: 2, ef: [['per', 5, 'todas']] }], ['Adicionar botão de aumentar o dano', { n: 'Aumentar o dano', pe: 2, ef: [['dadoArma', 1, 'todas']] }]].map(([t, u]) => botao(t, () => { poe(u); lugar.lastChild.querySelector('input').focus(); })))),
+    get v() { const num = (c) => Math.max(0, parseInt(c.v, 10) || 0); return linhas.map((x) => ({ n: limpo(x.n.v, 50), pe: num(x.pe), ...(num(x.san) ? { san: num(x.san) } : {}), ...(num(x.pv) ? { pv: num(x.pv) } : {}), ...(num(x.max) ? { max: num(x.max) } : {}), ...(x.tira && x.tira.v ? { tira: 1 } : {}), dur: x.dur.v, ef: x.ef.v })); }, get erro() { return linhas.some((x) => !limpo(x.n.v)) ? 'Um dos botões de usar está sem nome.' : (linhas.find((x) => x.ef.erro) || { ef: {} }).ef.erro || ''; } };
 }
 const paraGuardar = (l) => (l.length ? l : null);
 
@@ -318,7 +318,7 @@ export function item(app, id, D, i) {
   const els = escolha('Elemento', [['', 'Nenhum']].concat(D.ELS_COMP.map((e) => [e.toUpperCase(), e])), String(it.el || '').toUpperCase()), txt = campo('Descrição', it.txt, { linhas: 4 });
   const ns = NUMEROS.map((k) => campo(k, (st.find((x) => x[0] === k) || [])[1], { dica: EXEMPLO[k], max: 30 })), per = escolha('Ataca com', [['Luta', 'Luta, de perto'], ['Pontaria', 'Pontaria, de longe']], it.per || (orig && /disparo|fogo/i.test(orig.sub || '') ? 'Pontaria' : 'Luta'));
   const arma = () => { per.caixa.style.display = ns[0].v.trim() ? 'flex' : 'none'; }; ns[0].e.addEventListener('input', arma); arma();
-  const efs = construtor(D, daFicha(app, id), it.ef), usos = construtorUsos(D, daFicha(app, id), it.usos);
+  const efs = construtor(D, daFicha(app, id), it.ef), usos = construtorUsos(D, daFicha(app, id), it.usos, true);
   formulario(i == null ? 'Novo item' : 'Editar item', [nome.caixa, cat.caixa, esp.caixa, txt.caixa, els.caixa, titulo('Números, se for arma ou proteção'), lado(...ns.map((x) => x.caixa)), per.caixa, titulo('Efeitos enquanto está em uso'), texto('Bônus e penalidades entram sozinhos na ficha e no combate. Na penalidade, escreva só quanto perde.', true), efs.caixa, titulo('Botões de usar'), usos.caixa], () => {
     const n = limpo(nome.v), e = parseFloat(esp.v.replace(',', '.')), dano = ns[0].v.trim(); if (!n) return 'O item precisa de um nome.'; if (efs.erro || usos.erro) return efs.erro || usos.erro;
     if (dano && !dano.split('/').every((d) => /^\s*\d{0,2}d\d{1,3}\s*([+-]\s*\d{1,3})?\s*$/i.test(d))) return 'O dano precisa ser escrito em dados, como 1d8 ou 2d6+3.';
