@@ -1,6 +1,6 @@
 // Guia de regras: combate, rituais e consulta rápida, para abrir no meio da sessão.
 // Os textos ficam em textos.js e magias.js. A lista de rituais é a mesma da mesa (mesa/rituais.js).
-import { LUTA, ATAQUE, ACOES, SITUACOES, FERIDO, RITO, NOSITE, ALCANCES, OPRIME, CONDICOES, PERICIAS, CONSULTA } from './textos.js';
+import { LUTA, ATAQUE, ACOES, SITUACOES, FERIDO, RITO, NOSITE, LUTASITE, ALCANCES, OPRIME, CONDICOES, PERICIAS, CONSULTA } from './textos.js';
 import { RESUMOS } from './magias.js';
 import { RITUAIS } from '../mesa/rituais.js';
 
@@ -38,13 +38,14 @@ const tabPer = (l) => `<div class="rola"><table class="pers"><thead><tr><th>Per�
 const bloco = (x, aberto) => `<details class="bloco" id="b-${x.id}"${aberto ? ' open' : ''}><summary>${x.t}${pag(x.p)}</summary><div>${x.h}</div></details>`;
 const chips = (nome, l, on) => `<div class="chips" role="group" aria-label="${nome}">${l.map(([v, t, c]) => `<button type="button" data-${nome.split(' ')[0].toLowerCase()}="${v}" aria-pressed="${String(v) === String(on)}"${c ? ` style="--c:var(--${c})"` : ''}>${c ? '<i></i>' : ''}${t}</button>`).join('')}</div>`;
 
-const listaAcoes = () => Object.keys(CUSTO).filter((c) => !G.custo || c === G.custo).map((c) => `<section class="grupo"><h3>${CUSTO[c]}</h3>${c === 'reacao' ? '<p class="nota">Só <b>uma</b> destas três por rodada. <b>Regra da nossa mesa:</b> no mapa do site, bloquear e esquivar são rolados contra o ataque. No livro não tem essa rolagem.</p>' : ''}<div class="acoes">${ACOES.filter((a) => a.c === c).map(acao).join('')}</div></section>`).join('');
+const listaAcoes = () => Object.keys(CUSTO).filter((c) => !G.custo || c === G.custo).map((c) => `<section class="grupo"><h3>${CUSTO[c]}</h3>${c === 'reacao' ? '<p class="nota">No livro, só <b>uma</b> destas três por rodada, e bloquear e esquivar não são rolados. <b>Regra da nossa mesa:</b> no mapa do site, quem é atacado rola para reagir, sempre. O mestre pode mudar isso ao preparar a luta.</p>' : ''}<div class="acoes">${ACOES.filter((a) => a.c === c).map(acao).join('')}</div></section>`).join('');
 const TELA = {
-  combate: () => `<nav class="saltos" aria-label="Partes do combate"><a href="#luta">Ordem da luta</a><a href="#ataque">Um ataque</a><a href="#acoes">O que dá para fazer</a><a href="#situacoes">Vantagens</a><a href="#ferido">Feridos</a></nav>
+  combate: () => `<nav class="saltos" aria-label="Partes do combate"><a href="#luta">Ordem da luta</a><a href="#ataque">Um ataque</a><a href="#acoes">O que dá para fazer</a><a href="#situacoes">Vantagens</a><a href="#ferido">Feridos</a><a href="#no-mapa">No mapa do site</a></nav>
 <div class="duas"><section id="luta"><h2>A ordem da luta</h2>${passos(LUTA)}</section><section id="ataque"><h2>Um ataque, do começo ao fim</h2>${passos(ATAQUE)}</section></div>
 <section id="acoes"><h2>O que dá para fazer na sua vez</h2>${chips('Custo da ação', [['', 'Tudo'], ...Object.entries(CUSTO).map(([k, v]) => [k, v.replace(/^Ação (de )?/, '').replace(/^./, (x) => x.toUpperCase())])], G.custo)}<div id="l-acoes">${listaAcoes()}</div></section>
 <section id="situacoes"><h2>Quem está em vantagem</h2><div class="duas">${SITUACOES.map(([t, l]) => `<table><caption>${t}</caption><tbody>${l.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>`).join('')}</div></section>
-<section id="ferido"><h2>Quando alguém se machuca</h2><ol class="escada">${FERIDO.map((x) => `<li><small>${x.t}</small><h3>${x.n}</h3><p>${x.h}</p></li>`).join('')}</ol></section>`,
+<section id="ferido"><h2>Quando alguém se machuca</h2><ol class="escada">${FERIDO.map((x) => `<li><small>${x.t}</small><h3>${x.n}</h3><p>${x.h}</p></li>`).join('')}</ol></section>
+<section id="no-mapa"><h2>No mapa do site</h2><div class="duas">${LUTASITE.map(([t, l]) => `<table><caption>${t}</caption><tbody>${l.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>`).join('')}</div></section>`,
   rituais: () => `<nav class="saltos" aria-label="Partes dos rituais"><a href="#passo">Passo a passo</a><a href="#lista">Lista de rituais</a><a href="#elementos">Elementos e alcances</a></nav>
 <section id="passo"><h2>Como fazer um ritual</h2>${passos(RITO)}<div class="nota"><h3>No mapa do site</h3>${NOSITE}</div></section>
 <section id="lista"><h2>Lista de rituais</h2><form id="eu" class="eu"><label>Seu NEX<select id="nex">${[...Array(19)].map((_, i) => (i + 1) * 5).concat(99).map((n) => `<option value="${n}"${n === G.nex ? ' selected' : ''}>${n}%</option>`).join('')}</select></label><label>Sua Presença<select id="pre">${[0, 1, 2, 3, 4, 5].map((n) => `<option${n === G.pre ? ' selected' : ''}>${n}</option>`).join('')}</select></label><p id="contas" aria-live="polite"></p></form>
