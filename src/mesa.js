@@ -66,7 +66,7 @@ const ponte = (mestre) => ({
   testou: (email, per) => { if (site) site.testou(codigo, email, per); },
   ganha: (email, a) => { if (site) site.ganha(codigo, email, a); },
   // o Oráculo da Gula (src/oraculo.js): a janela, o que fica ligado na ficha e a conta dos turnos
-  oraculo: (faz, email, d) => (site ? site.oraculo(faz, codigo, email, d) : null),
+  oraculo: (faz, email, d) => (site ? site.oraculo(faz, codigo, email, faz === 'fimTurno' ? { todos: membros().map((m) => m.email) } : d) : null),
   passou: (email) => (site ? site.passou(codigo, email, membros().map((m) => m.email)) : []),
   quebraLampiao: (email) => { if (site) site.quebraLampiao(codigo, email); }, // o tiro acertou o lampião aceso
   tokens: (o) => !!site && site.tokens(codigo, o), // as imagens do token ficam no personagem de quem joga

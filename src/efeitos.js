@@ -210,11 +210,12 @@ for (const [n, x] of Object.entries(ESPECIAIS)) ITEM[n] = { ...ITEM[n], ...x };
 // itens criados pela mesa (src/livros.js, caseiro). max: vezes por cena; fica: o nome enquanto está ligado; depois: o que começa quando o efeito acaba;
 // carga: quantas vezes dá para usar até encher de novo; so e senao: o botão só aparece com aquele efeito ligado, ou sem ele; apaga: encerra o efeito;
 // pvx: vida extra que o dano gasta primeiro e que vai embora com o efeito
-const leve = { fica: 'Calmante Leve, efeito colateral', max: 2, conta: 'usos', tira: 1 }, LUME = 'Lampião aceso, 9 m';
+// sao: só com Sanidade acima de 0; descanso: depois de usar, só volta em um interlúdio em que o personagem descanse
+const LUME = 'Lampião aceso, 9 m';
 Object.assign(ITEM, {
-  'Pastilha Calmante': { usos: [u('Tomar, 1d2 de Sanidade', 0, [], { tira: 1, max: 3, rola: { k: 'san', d: '1d2' } })] },
-  'Calmante Leve': { usos: [cena('Tomar, 1d4+1 de Sanidade', 0, [['dado', -1, 'Pontaria']], { ...leve, rola: { k: 'san', d: '1d4+1' } }), u('Dar a um aliado, 1d4+1 de Sanidade', 0, [], { ...leve, rola: { d: '1d4+1' } })] },
-  'Calmante Pesado': { usos: [cena('Tomar, 1d10+4 de Sanidade', 0, [['dado', -2, 'Pontaria'], ['per', -5, 'Pontaria'], ['dado', -1, 'Luta']], { fica: 'Calmante Pesado, efeito colateral', tira: 1, rola: { k: 'san', d: '1d10+4' } }), u('Dar a um aliado, 1d10+4 de Sanidade', 0, [], { tira: 1, rola: { d: '1d10+4' } })] },
+  'Pastilha Calmante': { usos: [u('Tomar, 1d2 de Sanidade', 0, [], { tira: 1, max: 3, sao: 1, rola: { k: 'san', d: '1d2' } })] },
+  'Calmante Leve': { usos: [cena('Tomar, 1d4+1 de Sanidade', 0, [['dado', -1, 'Pontaria']], { fica: 'Calmante Leve, efeito colateral', tira: 1, descanso: 1, rola: { k: 'san', d: '1d4+1' } }), u('Dar a um aliado, 1d4+1 de Sanidade', 0, [], { tira: 1, rola: { d: '1d4+1' } })] },
+  'Calmante Pesado': { usos: [cena('Tomar, 1d10+4 de Sanidade', 0, [['dado', -2, 'Pontaria'], ['per', -5, 'Pontaria'], ['dado', -1, 'Luta']], { fica: 'Calmante Pesado, efeito colateral', tira: 1, descanso: 1, rola: { k: 'san', d: '1d10+4' } }), u('Dar a um aliado, 1d10+4 de Sanidade', 0, [], { tira: 1, rola: { d: '1d10+4' } })] },
   'Aplicador de Adrenalina': { usos: [some('Aplicar em mim, 2d8+2 PV temporários', 0, [['desl', 3], ['teste', 2, '@for'], ['teste', 2, '@agi'], ['teste', 2, '@vig']], { fica: 'Adrenalina', pvx: '2d8+2', depois: { n: 'Fatigado, depois da adrenalina', ef: FADIGA } }), u('Aplicar em alguém ao lado, 2d8+2 PV temporários', 0, [], { tira: 1, rola: { d: '2d8+2' } })] },
   'Lampião': { usos: [cena('Acender', 0, [], { fica: LUME, carga: 3, senao: LUME }), u('Levou um tiro aceso: explode, 2d6 de fogo', 0, [], { so: LUME, apaga: LUME, tira: 1, rola: { d: '2d6' } }), u('Pôr óleo', 0, [], { enche: 1, senao: LUME }), u('Quebrou apagado', 0, [], { tira: 1, senao: LUME })] },
 });

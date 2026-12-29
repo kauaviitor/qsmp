@@ -11,7 +11,7 @@
 import { el, texto, janela, botao } from './janela.js';
 import { construtor } from './editor-ficha.js';
 
-export const NOME = 'Oráculo da Gula', PE = [1, 3, 6, 10], TURNOS = 3, ESPERA = 2, SIGILO = '1c943bd1e3abbfa396575da60865e34c';
+export const NOME = 'Oráculo da Gula', PE = [1, 3, 6, 10], TURNOS = 3, ESPERA = 2, SIGILO = '0d399010965c12ca04bb04b7d63caeab';
 // a forma pura, em um lugar só, para a mesa mudar quando quiser. cobra: editar nela ainda custa os PE e metade da Sanidade
 export const PURA = { nome: 'Forma pura', circ: 5, turnos: 6, san: 10, pe: 5, pv: 2, desl: 16, atk: 5, acoes: 2, dorme: 4, cobra: true };
 // quantos pontos a pessoa tem para montar o efeito, em si e em outra pessoa
@@ -98,8 +98,8 @@ export const novoId = () => Date.now().toString(36) + Math.random().toString(36)
 // ---------- a forma pura (berserk)
 export const ligaPura = (f) => lista(f.ativos).filter((a) => !(a && a.or && (a.or.puro || a.or.espera))).concat([{ id: novoId(), n: `${PURA.nome} do ${NOME}`, dur: 'cena', ef: [['san', PURA.san], ['pe', PURA.pe], ['pv', PURA.pv], ['deslMin', PURA.desl], ['atk', PURA.atk, 'todas']], or: { puro: 1, turnos: PURA.turnos } }]).slice(-30);
 const apaga = (l) => l.filter((a) => !(a && a.or && a.or.puro)).concat([{ id: novoId(), n: 'Desacordado', dur: 'cena', ef: [], or: { dorme: 1, turnos: PURA.dorme } }]);
-// encerrar a forma pura antes da hora cobra o mesmo preço
-export const fimPura = (f) => (puro(f) ? apaga(lista(f.ativos)) : null);
+// encerrar a forma pura antes da hora cobra o mesmo preço, também no fim do turno
+export const fimPura = (f) => (puro(f) ? lista(f.ativos).map((a) => { if (!a || !a.or || !a.or.puro) return a; const { fim, ...or } = a.or; return { ...a, or: fim ? or : { ...or, fim: 1 } }; }) : null);
 // o preço no fim: 1 de vida e 1 de Sanidade. Quem já estava com 0 de vida continua com 0
 export const preco = (at, st) => ({ ...at, pv: st && st.pv > 0 ? 1 : 0, san: 1, pvx: 0 });
 // começou a vez da pessoa: um turno a menos. acabou: os nomes do que terminou. fim: a forma pura acabou agora. null quando nada muda
@@ -108,15 +108,30 @@ export function passa(f) {
   let ativos = lista(f.ativos).map((a) => { if (!a || !a.or || !a.or.turnos) return a; mudou = true; const turnos = a.or.turnos - 1; if (turnos < 1) { if (a.or.puro) fim = true; else if (a.or.dorme) acordou = true; else if (!a.or.espera) acabou.push(a.n); if (a.or.oid) fora.add(a.or.oid); return null; } return { ...a, or: { ...a.or, turnos } }; }).filter(Boolean);
   if (!mudou) return null; ativos = ativos.filter((a) => !(a.or && a.or.parte && fora.has(a.or.oid))); if (fim) ativos = apaga(ativos); return { ativos, acabou, fim, acordou };
 }
-// encerrar antes da hora. Cancelar não devolve nada; reverter devolve metade do que foi pago e cobra a espera
+// encerrar antes da hora só vale no fim do turno: até lá o efeito continua, e aqui fica só a marca (or.fim). Chamar de novo com a mesma escolha desiste.
+// Cancelar (1) não devolve nada; reverter (2) devolve metade do que foi pago e cobra a espera
 export function encerra(f, oid, reverte) {
-  const a = condicoes(f).find((x) => x.or.oid === oid); if (!a) return null; let ativos = lista(f.ativos).filter((x) => !(x && x.or && x.or.oid === oid));
-  if (reverte) ativos = ativos.filter((x) => !(x.or && x.or.espera)).concat([{ id: novoId(), n: NOME + ', esperando', dur: 'cena', ef: [], or: { espera: 1, turnos: ESPERA } }]);
-  return { ativos, volta: reverte ? Math.floor((+a.or.pago || 0) / 2) : 0 };
+  const a = condicoes(f).find((x) => x.or.oid === oid), q = reverte ? 2 : 1; if (!a) return null;
+  return { ativos: lista(f.ativos).map((x) => { if (x !== a) return x; const { fim, ...or } = x.or; return { ...x, or: fim && (fim === q || reverte == null) ? or : { ...or, fim: q } }; }) };
+}
+export const acabando = (f) => daFicha(f).some((a) => a.or.fim);
+// o fim do turno: sai o que foi marcado. Devolve { ativos, acabou, volta, fim }. fim: a forma pura acabou agora. null quando nada estava marcado
+export function fimTurno(f) {
+  const l = daFicha(f).filter((a) => a.or.fim); if (!l.length) return null; const fora = new Set(l.map((a) => a.or.oid).filter(Boolean)), fim = l.some((a) => a.or.puro), rev = l.filter((a) => a.or.fim === 2);
+  let ativos = lista(f.ativos).filter((x) => !(x && x.or && x.or.oid && !x.or.alvo && fora.has(x.or.oid))); if (fim) ativos = apaga(ativos);
+  if (rev.length) ativos = ativos.filter((x) => !(x && x.or && x.or.espera)).concat([{ id: novoId(), n: NOME + ', esperando', dur: 'cena', ef: [], or: { espera: 1, turnos: ESPERA } }]);
+  return { ativos, acabou: l.filter((a) => a.or.oid).map((a) => a.n), volta: rev.reduce((s, a) => s + Math.floor((+a.or.pago || 0) / 2), 0), fim };
+}
+// Dados da gula: a pessoa escolheu quanto os dados mostram. Devolve um valor para cada dado, sorteados em volta da escolha, para parecer uma rolagem comum
+export const limites = (l, modo) => (modo === 'maior' || modo === 'menor' ? [1, l[0]] : [l.length, l.reduce((a, d) => a + d, 0)]);
+export function valoresDe(l, modo, v) {
+  const [min, max] = limites(l, modo), n = Math.min(max, Math.max(min, int(v))), sorte = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  if (modo === 'maior' || modo === 'menor') { const i = sorte(0, l.length - 1); return l.map((d, k) => (k === i ? n : modo === 'maior' ? sorte(1, n) : sorte(n, d))); }
+  const x = l.map(() => 1); for (let falta = n - l.length, volta = 0; falta > 0 && volta < 5000; volta++) { const i = sorte(0, l.length - 1); if (x[i] < l[i]) { x[i]++; falta--; } } return x;
 }
 // tira da ficha de outra pessoa o efeito cuja condição já acabou. vale: os oid que continuam de pé
 export function limpa(f, vale) { const l = lista(f && f.ativos), r = l.filter((a) => !(a && a.or && a.or.alvo && !vale.has(a.or.oid))); return r.length < l.length ? { ativos: r } : null; }
-export const faltam = (a) => { const t = a.or.turnos; return a.or.quando ? `esperando: ${a.or.quando}` : !t ? 'até acabar para quem usou' : t > 1 ? `faltam ${t} turnos` : 'último turno'; };
+export const faltam = (a) => { const t = a.or.turnos; return a.or.fim ? 'acaba no fim do turno' : a.or.quando ? `esperando: ${a.or.quando}` : !t ? 'até acabar para quem usou' : t > 1 ? `faltam ${t} turnos` : 'último turno'; };
 
 // ---------- a janela
 const cls = (tag, c, o, ...f) => el(tag, { className: c, ...o }, ...f), but = (c, t, onclick, o = {}) => cls('button', c, { type: 'button', onclick, ...o }, t);
@@ -190,20 +205,35 @@ function janelaLivre(o) {
 function janelaPura(o) {
   return new Promise((ok) => {
     const feitas = [], er = aviso(), P = PURA; let feito = null; const conds = tresCondicoes(feitas), sai = () => { j.fechar(); ok(feito); }, sim = () => { if (![0, 1, 2].every((i) => feitas[i])) return er.diz('Marque as três condições. Depois de ativar, elas deixam de valer.'); feito = { puro: 1, circ: P.circ, em: 'eu' }; sai(); }, li = (...l) => el('ul', {}, ...l.map((t) => el('li', {}, t)));
-    const j = abre(`${NOME}, ${P.nome.toLowerCase()}`, [cls('div', 'og-sigilo', { 'aria-hidden': 'true' }), cls('div', 'og-dois', {},
-      cls('section', 'og-carta on', {}, el('h3', {}, `Por ${P.turnos} turnos`), li(`Vida, Sanidade e esforço cheios, com +${P.pv}, +${P.san} e +${P.pe} no máximo`, `${P.acoes} ações por rodada e ${P.desl} m de deslocamento`, `+${P.atk} no acerto`, 'Você escolhe o valor dos seus dados na luta', 'Edita a sua ficha ou a do alvo, sem as três condições')),
+    const j = abre(`${NOME}, ${P.nome.toLowerCase()}`, [Object.assign(olhoDe(document), { className: 'gula-olho og-sigilo', ariaHidden: 'true' }), cls('div', 'og-dois', {},
+      cls('section', 'og-carta on', {}, el('h3', {}, `Por ${P.turnos} turnos`), li(`Vida, Sanidade e esforço cheios, com +${P.pv}, +${P.san} e +${P.pe} no máximo`, `${P.acoes} ações por rodada e ${P.desl} m de deslocamento`, `+${P.atk} no acerto`, 'Você escolhe o valor dos seus dados em segredo, no botão … ao lado de Rolar', 'Edita a sua ficha ou a do alvo, sem as três condições')),
       cls('section', 'og-carta og-preco', {}, el('h3', {}, 'Quando acaba'), li('Você fica com 1 de vida e 1 de Sanidade', `Fica ${P.dorme} turnos desacordado`, 'Encerrar antes cobra o mesmo preço'))), conds.caixa, rodape(er.e, sai, sim, 'Ativar a forma pura')], sai); j.corpo.classList.add('og-pura');
   });
 }
 export { temEfeito };
 // a tela de quem entra na forma pura (o olho abre) e de quem sai dela (as pálpebras fecham). doc: o do site ou o da mesa
+const olhoDe = (doc, ...mais) => { const o = doc.createElement('div'); o.className = 'gula-olho'; for (const c of ['anel', 'iris', 'baixo', 'cima', ...mais]) { const i = doc.createElement('i'); i.className = c; o.append(i); } return o; };
 export function cena(doc, qual) {
-  for (const e of doc.querySelectorAll('.gula-abre,.gula-fecha')) e.remove(); const d = doc.createElement('div'); d.className = 'gula-' + qual; d.setAttribute('aria-hidden', 'true');
-  if (qual === 'abre') { const t = doc.createElement('b'); t.textContent = PURA.nome; d.append(doc.createElement('i'), t); } doc.body.append(d); setTimeout(() => d.remove(), 3500);
+  for (const e of doc.querySelectorAll('.gula-abre,.gula-fecha')) e.remove(); const d = doc.createElement('div'), t = doc.createElement('b'), abre = qual === 'abre'; d.className = 'gula-' + qual; d.setAttribute('aria-hidden', 'true');
+  if (abre) { t.textContent = PURA.nome; d.append(olhoDe(doc), t); } else { const s = doc.createElement('small'), n = doc.createElement('div'); n.className = 'noite'; t.textContent = 'A gula cobrou o preço'; s.textContent = `1 de vida, 1 de Sanidade, ${PURA.dorme} turnos desacordado`; t.append(s); d.append(olhoDe(doc, ...[0, 1, 2, 3, 4, 5].map((i) => 'caco c' + i)), n, t); }
+  doc.body.append(d); setTimeout(() => d.remove(), abre ? 4300 : 6600);
 }
 
 // a ficha de quem está na forma pura deixa a página roxa. A ficha só põe a marca, porque uma camada dentro dela não cobriria a tela toda
-function roxo() { const m = document.querySelector('.gula-marca'), t = document.querySelector('.gula-site'); if (!m) return t && t.remove(); if (t) { if (t.lastChild.textContent !== m.textContent) t.lastChild.textContent = m.textContent; return; } const c = cls('div', 'gula-site', {}, cls('div', 'gula-tela', { 'aria-hidden': 'true' }), cls('div', 'gula-conta', { role: 'status' }, m.textContent)); document.body.append(c); }
+function roxo() {
+  const m = document.querySelector('.gula-marca'), t = document.querySelector('.gula-site'); if (!m) { armado = 0; return t && t.remove(); } const s = m.textContent + (armado ? `. Próxima rolagem: ${armado}` : '');
+  if (t) { const p = t.querySelector('.gula-conta span'); if (p.textContent !== s) p.textContent = s; return; }
+  document.body.append(cls('div', 'gula-site', {}, cls('div', 'gula-tela', { 'aria-hidden': 'true' }, el('i'), el('i')), cls('div', 'gula-conta', {}, el('span', { role: 'status' }, s), but('gula-mais', '…', armar, { ariaLabel: 'Mais opções', title: 'Mais opções' }))));
+}
+// Dados da gula na ficha: a pessoa escolhe em segredo quanto sai na próxima rolagem. Só fica nesta tela, e quem recebe a rolagem vê uma igual às outras
+let armado = 0;
+function armar() {
+  document.querySelector('.gula-dados')?.remove(); const n = el('input', { type: 'number', min: '1', max: '999', value: String(armado || 20) }), poe = (d) => { n.value = String(Math.min(999, Math.max(1, (int(n.value) || 1) + d))); }, sai = (v) => { if (v != null) { armado = v; roxo(); } c.remove(); };
+  n.setAttribute('aria-label', 'Quanto sai nos dados'); const c = cls('div', 'gula-dados', { role: 'dialog', ariaLabel: 'Dados da gula' }, el('h3', {}, 'Dados da gula'), el('p', {}, 'Quanto sai na sua próxima rolagem?', el('small', {}, 'Só você sabe desta escolha. Se passar do máximo dos dados, vale o máximo. O bônus entra depois.')), cls('div', 'quanto', {}, but('', '−', () => poe(-1), { ariaLabel: 'Menos um' }), n, but('', '+', () => poe(1), { ariaLabel: 'Mais um' })), cls('div', 'fim', {}, but('cheio', 'Usar', () => sai(Math.min(999, Math.max(1, int(n.value) || 1)))), but('fraco', armado ? 'Tirar a escolha' : 'Cancelar', () => sai(0))));
+  c.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter' && e.target === n) sai(Math.min(999, Math.max(1, int(n.value) || 1))); if (e.key === 'Escape') sai(null); }; document.querySelector('.gula-site').append(c); n.focus(); n.select();
+}
+// a ficha chama ao rolar: devolve os valores escolhidos, uma vez só, ou null
+export function usaArmado(l, modo) { if (!armado || !document.querySelector('.gula-marca')) return null; const v = armado; armado = 0; roxo(); return valoresDe(l, modo, v); }
 if (typeof document !== 'undefined') setInterval(roxo, 500);
 if (typeof document !== 'undefined') document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('gula.css', import.meta.url).href }));
-if (typeof window !== 'undefined') window.QSMP_ORACULO = { NOME, PE, PURA, PONTOS, SIGILO, eh, custoSan, daFicha, condicoes, espera, puro, dorme, impede, erroDe, gasto, monta, temEfeito, poe, poeNoAlvo, dispara, novoId, ligaPura, fimPura, preco, passa, encerra, limpa, faltam, escolhe, cena };
+if (typeof window !== 'undefined') window.QSMP_ORACULO = { usaArmado, acabando, fimTurno, limites, valoresDe, NOME, PE, PURA, PONTOS, SIGILO, eh, custoSan, daFicha, condicoes, espera, puro, dorme, impede, erroDe, gasto, monta, temEfeito, poe, poeNoAlvo, dispara, novoId, ligaPura, fimPura, preco, passa, encerra, limpa, faltam, escolhe, cena };

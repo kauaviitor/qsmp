@@ -228,7 +228,7 @@ const calado = (p) => p.papel !== 'MESTRE' && calados.has(contaDe(p));
 function receberCalados(lista) {
   const antes = euCalado();
   calados = new Set((Array.isArray(lista) ? lista : []).filter((x) => typeof x === 'string').slice(0, 200).map((x) => x.slice(0, 200)));
-  for (const p of pessoas.values()) if (p.audio) { p.audio.volume = volPessoa(p) * seco; molhar(p); }
+  for (const p of pessoas.values()) if (p.audio) { p.audio.volume = volAgora(p); molhar(p); }
   if (antes !== euCalado() && info) info.send(meuEstado());
   notify();
 }
@@ -244,47 +244,73 @@ function baixarVozes(on) {
     cineVol = Math.max(0.12, Math.min(1, cineVol + (on ? -0.05 : 0.04)));
     if (cineVol === 1 || (on && cineVol === 0.12)) clearInterval(tCine);
     for (const p of pessoas.values()) {
-      if (p.audio) p.audio.volume = volPessoa(p) * seco;
+      if (p.audio) p.audio.volume = volAgora(p);
       if (p.telaAudio) p.telaAudio.volume = Math.min(1, cfg.outVol / 100) * cineVol;
     }
   }, 50);
 }
-// voz abafada (desmaio, explosão): a fala passa por um filtro, como debaixo d'água,
-// e o som normal some por baixo enquanto isso
-let abafado = false, seco = 1, tSeco = 0;
+// Jeitos de ouvir os outros, só neste PC. O som normal some por baixo e a fala passa por um filtro:
+//   agua = som abafado que o mestre liga (desmaio, explosão), vale para todas as vozes
+//   fundo = meu personagem está desacordado; longe = está com a vida baixa. A voz do mestre continua limpa, para ele poder narrar
+let abafado = false, ouvido = '', tSeco = 0, tLimpa = 0;
+const FORCA = { agua: 1.3, fundo: 2.2, longe: 1.1 };
+const modoDe = (p) => (abafado ? 'agua' : p.papel && p.papel !== 'MESTRE' ? ouvido : '');
+const volAgora = (p) => volPessoa(p) * (p.seco == null ? 1 : p.seco);
+function cadeia(a, modo, stream) {
+  const src = a.createMediaStreamSource(stream), g = a.createGain(), fontes = []; g.gain.value = 0; g.connect(a.destination);
+  const filtro = (tipo, hz) => { const f = a.createBiquadFilter(); f.type = tipo; f.frequency.value = hz; f.Q.value = 0.6; return f; };
+  if (modo === 'longe') {
+    // do outro lado de um lugar vazio: pouca fala direta e muito eco
+    const alto = filtro('highpass', 260), baixo = filtro('lowpass', 2300), dir = a.createGain(), eco = a.createConvolver(), n = Math.floor(a.sampleRate * 1.8), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    eco.buffer = b; dir.gain.value = 0.3; src.connect(alto); alto.connect(baixo); baixo.connect(dir); dir.connect(g); baixo.connect(eco); eco.connect(g);
+  } else if (modo === 'fundo') {
+    // debaixo d'água: só o grave passa, e balança devagar
+    const f1 = filtro('lowpass', 430), f2 = filtro('lowpass', 430), at = a.createDelay(0.1), lfo = a.createOscillator(), prof = a.createGain();
+    at.delayTime.value = 0.02; lfo.frequency.value = 0.6; prof.gain.value = 0.005; lfo.connect(prof); prof.connect(at.delayTime); lfo.start(); fontes.push(lfo);
+    src.connect(f1); f1.connect(f2); f2.connect(at); at.connect(g);
+  } else { const f = filtro('lowpass', 520); src.connect(f); f.connect(g); }
+  return { g, fim() { try { src.disconnect(); g.disconnect(); fontes.forEach((x) => x.stop()); } catch (e) {} } };
+}
 function molhar(p) {
   if (!p.audio || !p.audio.srcObject) return;
+  const m = modoDe(p);
   try {
-    if (abafado && !p.ab) {
-      const a = ctx(), src = a.createMediaStreamSource(p.audio.srcObject), f = a.createBiquadFilter(), g = a.createGain();
-      f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 0.6; g.gain.value = 0;
-      src.connect(f); f.connect(g); g.connect(a.destination); p.ab = { src, g };
-    }
-    if (p.ab) p.ab.g.gain.setTargetAtTime(abafado && !deaf ? volPessoa(p) * 1.3 : 0, ctx().currentTime, abafado ? 0.3 : 0.8);
+    if (m && !(p.ab && p.ab[m])) (p.ab = p.ab || {})[m] = cadeia(ctx(), m, p.audio.srcObject);
+    for (const k in p.ab || {}) p.ab[k].g.gain.setTargetAtTime(k === m && !deaf ? volPessoa(p) * FORCA[k] : 0, ctx().currentTime, k === m ? 0.3 : 0.8);
   } catch (e) {}
+  if (alvoSeco(p) !== (p.seco == null ? 1 : p.seco)) andarSeco();
 }
-function secar(p) { if (p.ab) { try { p.ab.src.disconnect(); p.ab.g.disconnect(); } catch (e) {} p.ab = null; } }
-function abafarVozes(on) {
-  if (on === abafado) return;
-  abafado = on;
-  if (on && ctx().setSinkId) ctx().setSinkId(cfg.output && cfg.output !== 'default' ? cfg.output : '').catch(() => {});
-  for (const p of pessoas.values()) molhar(p);
-  clearInterval(tSeco);
+// só cala o som normal se o filtrado estiver mesmo tocando: ninguém fica mudo por engano
+const alvoSeco = (p) => { const m = modoDe(p); return m && p.ab && p.ab[m] && ac && ac.state === 'running' ? 0 : 1; };
+function secar(p, menos) { for (const k in p.ab || {}) if (k !== menos) { p.ab[k].fim(); delete p.ab[k]; } }
+function andarSeco() {
+  if (tSeco) return;
   tSeco = setInterval(() => {
-    seco = Math.max(0, Math.min(1, seco + (abafado ? -0.06 : 0.02)));
-    for (const p of pessoas.values()) if (p.audio) p.audio.volume = volPessoa(p) * seco;
-    if (seco === 0 || seco === 1) { clearInterval(tSeco); if (seco === 1) setTimeout(() => { if (!abafado) for (const p of pessoas.values()) secar(p); }, 2500); }
+    let falta = false;
+    for (const p of pessoas.values()) {
+      const de = p.seco == null ? 1 : p.seco, para = alvoSeco(p); if (de === para) continue;
+      p.seco = para ? Math.min(1, de + 0.02) : Math.max(0, de - 0.06); if (p.seco !== para) falta = true;
+      if (p.audio) p.audio.volume = volAgora(p);
+    }
+    if (falta) return;
+    clearInterval(tSeco); tSeco = 0; clearTimeout(tLimpa); tLimpa = setTimeout(() => { for (const p of pessoas.values()) secar(p, modoDe(p)); }, 3500);
   }, 50);
 }
+function mudarOuvido() {
+  if ((abafado || ouvido) && ctx().setSinkId) ctx().setSinkId(cfg.output && cfg.output !== 'default' ? cfg.output : '').catch(() => {});
+  for (const p of pessoas.values()) molhar(p);
+}
+function abafarVozes(on) { if (on === abafado) return; abafado = on; mudarOuvido(); }
 function tocar(p) {
   if (!p.audio) { p.audio = new Audio(); p.audio.autoplay = true; aplicarSaida(p.audio); }
-  p.audio.muted = deaf; p.audio.volume = volPessoa(p) * seco; molhar(p);
+  p.audio.muted = deaf; p.audio.volume = volAgora(p); molhar(p);
 }
 function avisarTrilha() { if (trilha) trilha.audio({ surdo: deaf, geral: Math.min(1, cfg.outVol / 100), saida: cfg.output }); }
 function atualizarSaidas() {
   avisarTrilha();
   for (const p of pessoas.values()) {
-    if (p.audio) { p.audio.muted = deaf; p.audio.volume = volPessoa(p) * seco; molhar(p); }
+    if (p.audio) { p.audio.muted = deaf; p.audio.volume = volAgora(p); molhar(p); }
     if (p.telaAudio) { p.telaAudio.muted = deaf; p.telaAudio.volume = Math.min(1, cfg.outVol / 100) * cineVol; }
   }
 }
@@ -400,6 +426,8 @@ export const Voz = {
   aoRolagem(fn) { rolaFn = fn; },
   mandarRolagem(d) { if (rolaAcao) rolaAcao.send(euInfo.papel === 'MESTRE' ? { oculto: true, mapa: !!d.mapa } : d); },
   abafar(on) { abafarVozes(!!on); },
+  // como o meu personagem ouve os outros: '' normal, 'fundo' desacordado, 'longe' com a vida baixa
+  ouvido(m) { if (m === ouvido) return; ouvido = m; mudarOuvido(); },
   // cinematic: o mestre manda a cena para todos (ou para uma pessoa); o jogador só responde que está pronto
   ligarCine(c) { cine = c; },
   mandarCine(d, peerId) { if (cineAcao) cineAcao.send(d, peerId ? { target: peerId } : {}); },
@@ -525,7 +553,8 @@ export const Voz = {
       if (!d.cam) p.camStream = null;
       if (!d.tela) p.telaStream = null;
       pessoas.set(peerId, p);
-      if (p.audio) p.audio.volume = volPessoa(p) * seco;
+      if (p.audio) p.audio.volume = volAgora(p);
+      molhar(p);
       const te = trilhaEspera.get(peerId);
       if (te && p.papel) { trilhaEspera.delete(peerId); if (p.papel === 'MESTRE' && euInfo.papel !== 'MESTRE' && trilha) trilha.receber(te); }
       if (p.papel && mesa && mesaEspera.length) { const l = mesaEspera.filter((x) => x[1] === peerId); mesaEspera = mesaEspera.filter((x) => x[1] !== peerId); if ((p.papel === 'MESTRE') !== (euInfo.papel === 'MESTRE')) l.forEach((x) => mesa.receber(...x)); }
@@ -557,7 +586,7 @@ export const Voz = {
     trilhaAcao = null; efeitoAcao = null; trilhaEspera.clear(); if (trilha) trilha.receber(null);
     rolaAcao = null; calarAcao = null; calados = new Set(); mesaAcao = null; mesaImgAcao = null; mesaEspera = []; if (mesa) mesa.acabou();
     cineAcao = null; cineMusAcao = null; if (cine) cine.acabou(); clearInterval(tCine); cineVol = 1;
-    abafado = false; seco = 1; clearInterval(tSeco); segredo = null; gravando = false;
+    abafado = false; ouvido = ''; clearInterval(tSeco); tSeco = 0; clearTimeout(tLimpa); segredo = null; gravando = false;
     for (const p of pessoas.values()) { secar(p); if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }
     pessoas.clear();
     if (cam) { cam.getTracks().forEach((t) => t.stop()); cam = null; }
