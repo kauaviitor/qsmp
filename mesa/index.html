@@ -9,6 +9,9 @@
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="modos.css">
 <link rel="stylesheet" href="bestiario.css">
+<link rel="stylesheet" href="intro.css">
+<link rel="stylesheet" href="mestre.css">
+<link rel="stylesheet" href="voz3.css">
 <link rel="stylesheet" href="../src/gula.css">
 </head>
 <body data-tela="abrindo" data-papel="jogador">
@@ -30,6 +33,9 @@
   <header><div class="abas" role="group" aria-label="O que mostrar"><button id="a-tokens" aria-pressed="true">Tokens</button><button id="a-pistas" aria-pressed="false">Pistas</button><button id="a-sangue" aria-pressed="false">Sangue</button></div><button id="g-x" class="ic" aria-label="Fechar"></button></header>
   <div id="g-corpo"></div>
 </aside>
+<aside id="mestre" aria-label="Painel do mestre"></aside>
+<button id="mt-puxa" aria-label="Painel do mestre"></button>
+<div id="ce-comando" role="group" aria-label="Cena em andamento" hidden></div>
 <div id="mais" role="group" aria-label="Mais opções" hidden></div>
 <div id="mapas" role="group" aria-label="Trocar de mapa" hidden></div>
 <div id="cam3" class="ui" role="group" aria-label="Câmera do 3D"></div>
@@ -78,11 +84,14 @@
 <dialog id="bestiario" aria-labelledby="be-tit"><header><h2 id="be-tit">Bestiário</h2><button type="button" id="be-x" class="ic" aria-label="Fechar"></button></header><div id="be-corpo"></div></dialog>
 <div id="arte" role="dialog" aria-label="Imagem mostrada pelo mestre" hidden><img alt=""><button class="ic" aria-label="Fechar"></button></div>
 <div id="direito" tabindex="-1" role="dialog" aria-label="Opções do mestre" hidden></div>
+<div id="rumo" aria-hidden="true" hidden></div>
+<div id="entre" role="dialog" aria-label="Proposta de outro jogador" hidden></div>
 <div id="ordem" role="list" aria-label="Ordem dos turnos" hidden></div>
 <div id="agora" role="status" hidden></div>
 <div id="cartaz" aria-hidden="true" hidden></div>
 <div id="critico" aria-hidden="true" hidden></div>
 <div id="desmaio" role="status" hidden></div>
+<div id="lance" role="status" aria-live="polite" hidden></div>
 <div id="versus" aria-hidden="true" hidden></div>
 <aside id="revela" role="status" aria-label="Ataque descoberto" hidden></aside>
 <button id="segue" hidden></button>

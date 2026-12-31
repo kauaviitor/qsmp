@@ -2,6 +2,7 @@
 // A mesa em si fica na pasta mesa/ e roda num quadro dentro da chamada, só quando é usada. Aqui fica a ligação dela com a voz, a ficha e as pistas.
 import { Voz } from './voz.js';
 import { Rede } from './rede.js';
+import * as Trocas from './trocas.js';
 
 const eu = () => (Rede.eu ? Rede.eu() : '');
 const pistas = () => window.QSMP_PISTAS || null;
@@ -42,7 +43,7 @@ function escurece(q) {
 function clareia() { const c = cortina; if (!c || fechando) return; cortina = null; c.style.pointerEvents = 'none'; c.style.transition = 'opacity 1.1s ease'; c.style.opacity = 0; setTimeout(() => c.remove(), 1200); }
 function tirar(ja) {
   fechando = false; clareia(); clearTimeout(tFora); atual = null; if (!quadro) return;
-  const q = quadro; quadro = null; ouve = ouveArq = ouveSaiu = ouveMudou = null; guardados = []; emailDe.clear(); Mesa.ponte = null; naChamada = false; fase = '';
+  Voz.espaco(null); Voz.barulho(false); const q = quadro; quadro = null; ouve = ouveArq = ouveSaiu = ouveMudou = null; guardados = []; emailDe.clear(); Mesa.ponte = null; naChamada = false; fase = '';
   if (window.QSMP_TRILHA) window.QSMP_TRILHA.cinema(false);
   if (window.QSMP_ATM) window.QSMP_ATM.montarMapa(null);
   q.style.opacity = 0; q.style.pointerEvents = 'none'; setTimeout(() => q.remove(), ja ? 0 : 620); window.focus(); avisar();
@@ -50,6 +51,8 @@ function tirar(ja) {
 const focar = () => { try { if (quadro && !naChamada) quadro.contentWindow.focus(); } catch (e) {} };
 const entrega = (d, peerId, email) => { if (ouve) ouve(d, peerId, email); else if (guardados.length < 200) guardados.push([d, peerId, email]); };
 
+// quem da chamada é cada e-mail: pela mesa aberta ou, antes disso, pelo personagem que a pessoa mostra
+const peersDe = (emails) => Voz.pessoas().filter((p) => !p.eu && emails.includes(emailDe.get(p.id) || (p.extra && p.extra.como && p.extra.como.email))).map((p) => p.id);
 // tudo o que a mesa pode pedir ao site
 const ponte = (mestre) => ({
   mestre, eu: eu(), codigo, completa,
@@ -65,15 +68,26 @@ const ponte = (mestre) => ({
   // um teste rolado na mesa gasta o que valia só para um teste; um golpe pode dar PV temporários (src/efeitos.js)
   testou: (email, per) => { if (site) site.testou(codigo, email, per); },
   ganha: (email, a) => { if (site) site.ganha(codigo, email, a); },
+  // o que a ficha tem para usar na luta (itens, habilidades e origem), e apertar um desses botões daqui
+  usaveis: (email) => (site && site.usaveis ? site.usaveis(codigo, email) : []), usa: (email, i, n) => (site && site.usa ? site.usa(codigo, email, i, n) : null),
   // o Oráculo da Gula (src/oraculo.js): a janela, o que fica ligado na ficha e a conta dos turnos
   oraculo: (faz, email, d) => (site ? site.oraculo(faz, codigo, email, faz === 'fimTurno' ? { todos: membros().map((m) => m.email) } : d) : null),
   passou: (email) => (site ? site.passou(codigo, email, membros().map((m) => m.email)) : []),
   quebraLampiao: (email) => { if (site) site.quebraLampiao(codigo, email); }, // o tiro acertou o lampião aceso
+  itens: (email) => (site && site.app ? Trocas.lista(site.app.fichaNaMesa(codigo, email)) : []), // o inventário, para dar e trocar
+  passaItem: (de, para, k) => (mestre && site && site.app ? Trocas.troca(site.app, codigo, de, para, k) : ''), // devolve o nome do item, ou nada se não deu
   tokens: (o) => !!site && site.tokens(codigo, o), // as imagens do token ficam no personagem de quem joga
+  // (mestre) os sons do site mandados pela mesa: para todos, ou só para quem ele escolheu
+  sons: () => { const T = mestre && window.QSMP_TRILHA; if (!T) return null; const e = T.estado, um = (l) => l.map(({ id, nome, grupo }) => ({ id, nome, grupo })); return { efeitos: um([...T.efeitos, ...T.mente]), direcoes: um(T.direcoes), cenas: um(T.cenas), ambientes: um(T.ambientes), niveis: [...T.niveis], nivel: T.nivelAtual, cena: e.cena, ambs: [...e.ambs], sil: e.sil, abafados: e.abaf ? membros().map((m) => m.email) : membros().filter((m) => peersDe([m.email]).some((p) => T.abafadoPara(p))).map((m) => m.email) }; },
+  tocaSom: (id, emails, dir) => { const T = mestre && window.QSMP_TRILHA; if (T) T.efeitoPara(id, emails ? peersDe(emails) : null, dir); },
+  abafa: (emails, on) => { const T = mestre && window.QSMP_TRILHA; if (T) T.abafarPara(peersDe(emails), !!on); },
+  trilha: (faz, v) => { const T = mestre && window.QSMP_TRILHA; if (T && ['cena', 'nivel', 'ambiente', 'silencio'].includes(faz)) T[faz](v); },
   bolsa: (email) => { const p = pistas(); return p ? p.bolsa(codigo, email).pistas : []; }, // as pistas no inventário de alguém
   abreMinha: async (id) => { const p = pistas(); return !!p && p.verDaFicha(codigo, '', id); }, // o mestre olha uma pista dele
   lanternas: (email) => { const p = pistas(); return p ? p.temDe(codigo, email) : {}; },
   darLanterna: (email, t, tem) => { const p = pistas(); if (p) p.lanterna(codigo, email, t, tem); },
+  loja: (nome) => (mestre && window.QSMP_LOJA ? window.QSMP_LOJA.doToken(codigo, nome) : null), // a loja ligada a um NPC do mapa (src/loja.js)
+  lojaFaz: (o, a, b) => { const J = window.QSMP_LOJA; if (!J || !mestre) return; if (o === 'cria') J.criarDoToken(codigo, a, b); else if (o === 'edita') J.abrirMestre(codigo, { id: a }); else if (o === 'dinheiro') J.abrirMestre(codigo, { aba: 'dinheiro' }); else if (o === 'abre') J.abre(codigo, a, b); else if (o === 'fecha') J.fecha(codigo, b); },
   pistas: async () => { const p = pistas(); return p ? p.minhas(codigo) : []; },
   entregar: async (id, emails) => { const p = pistas(); return !!p && p.entregar(codigo, id, emails); },
   verDeNovo: async (id) => { const p = pistas(); return !!p && p.verDeNovo(codigo, id); },
@@ -84,6 +98,8 @@ const ponte = (mestre) => ({
   aoArquivo: (f) => { ouveArq = f; }, aoSair: (f) => { ouveSaiu = f; }, aoMudar: (f) => { ouveMudou = f; },
   falando: () => Voz.pessoas().filter((p) => p.falando).map((p) => (p.eu ? eu() : emailDe.get(p.id) || (p.extra && p.extra.como && p.extra.como.email) || '')).filter(Boolean),
   som: () => Voz.saidaSom,
+  // áudio 3D e medidor de barulho (mesa/voz3.js)
+  quem: () => Voz.quem(), espaco: (d) => Voz.espaco(d), barulho: (medir) => Voz.barulho(medir),
   vendoPista: () => !!document.getElementById('pistas-3d'), pausado: () => naChamada || !!Voz.pausaAtual,
   tela: (t) => { fase = t; if (t !== 'abrindo') clareia(); if (t === 'mapa' && quadro && window.QSMP_ATM) window.QSMP_ATM.montarMapa(quadro.contentDocument); avisar(); }, janela: (on) => { janela = !!on; avisar(); }, entrou: () => focar(), pronto: () => {},
   esperados: () => Voz.pessoas().filter((p) => !p.eu && p.papel === 'JOGADOR').length,
@@ -132,7 +148,7 @@ Voz.ligarMesa({
   },
   arquivo(buf, meta, peerId) { if (ouveArq && buf instanceof ArrayBuffer) ouveArq(buf, meta, peerId); },
   entrou(peerId) { if (quadro && Voz.souMestre) Voz.mandarMesa({ t: 'abre', n: atual }, peerId); },
-  saiu(peerId) { emailDe.delete(peerId); if (ouveSaiu) ouveSaiu(peerId); },
+  saiu(peerId) { emailDe.delete(peerId); if (ouveSaiu) ouveSaiu(peerId); if (quadro && !Voz.souMestre && !Voz.pessoas().some((p) => p.id !== peerId && p.papel === 'MESTRE')) entrega({ t: 'cena', k: 'sozinho' }, null, null); }, // o mestre caiu: ninguém fica com a tela presa
   acabou() { tirar(true); },
 });
 window.QSMP_MESA = Mesa;

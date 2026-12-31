@@ -720,7 +720,7 @@ Lembrar de mim por 30 dias
 <span style="font-size: 15px; font-weight: 500; color: #EDEDED">{{pcCharNome}}</span>
 <span style="font-size: 12px; color: #6E6E6E">{{pcCharSub}}</span>
 <span style="margin-left: auto; display: flex; align-items: center; gap: 4px">
-<button onClick="{{pcOpenFicha}}" class="lnk">ficha</button>
+{{pcEquipar}}<button onClick="{{pcOpenFicha}}" class="lnk">ficha</button>
 <button onClick="{{pcTrocar}}" class="lnk">trocar</button>
 <button onClick="{{pcRemoveChar}}" class="lnk">tirar da mesa</button>
 </span>
@@ -924,7 +924,7 @@ Lembrar de mim por 30 dias
 <div style="position: absolute; inset: 0; z-index: 4; overflow-y: auto; background: #0A0A0A">
 <sc-if value="{{campHasCapa}}" hint-placeholder-val="{{ false }}"><img src="{{campCapa}}" alt="" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 420px; object-fit: cover; opacity: .16; filter: blur(28px) grayscale(1); -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); animation: fadeIn 1.6s ease .2s both"></sc-if>
 <button onClick="{{closeCamp}}" style="position: absolute; top: 12px; left: 12px; z-index: 2; min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #A1A1A1; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; animation: fadeIn .8s ease 1s both"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>Caderno</button>
-<div style="position: relative; max-width: 760px; margin: 0 auto; padding: 64px 24px 48px; display: flex; flex-direction: column; align-items: center">
+<div style="position: relative; max-width: 960px; margin: 0 auto; padding: 56px 24px 48px; display: flex; flex-direction: column; align-items: center">
 <sc-if value="{{notEditing}}" hint-placeholder-val="{{ true }}">
 <h1 style="margin: 0; font-family: Caveat, 'Segoe Print', cursive; font-size: clamp(52px, 8vw, 92px); font-weight: 700; line-height: 1; color: #EDEDED; text-align: center; transform: rotate(-3.5deg); animation: write 1.6s cubic-bezier(.6,0,.3,1) .15s both">{{campNome}}</h1>
 </sc-if>
@@ -945,44 +945,23 @@ Lembrar de mim por 30 dias
 <span style="margin-top: 14px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #8F8F8F; animation: fadeUp .8s ease 1.5s both">{{campSistema}}</span>
 <sc-if value="{{campHasDesc}}" hint-placeholder-val="{{ false }}"><p style="margin: 18px 0 0; max-width: 520px; font-size: 15px; line-height: 1.6; color: #8F8F8F; text-align: center; animation: fadeUp .8s ease 1.6s both">{{campDesc}}</p></sc-if>
 
-<div style="margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; animation: fadeUp .8s ease 1.8s both">
-<button class="act" onClick="{{invite}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M18 8v6M15 11h6"></path></svg>Convidar jogadores</button>
+<div style="margin-top: 26px; display: flex; flex-direction: column; align-items: center; animation: fadeUp .8s ease 1.2s both">
+<button class="pp-iniciar" onClick="{{startSession}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"></path></svg>Iniciar sessão</button>
+<p class="pp-sit">{{campSituacao}}</p>
+</div>
+<div style="margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; animation: fadeUp .8s ease 1.4s both">
 <button class="act" onClick="{{startEdit}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>Editar campanha</button>
 <label class="act" title="Colocar ou trocar a foto da campanha" style="cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M21 16l-5-5-8 8"></path></svg>{{capaLabel}}<input type="file" accept="image/*" onChange="{{trocarCapa}}" style="display: none"></label>
 </div>
-<sc-if value="{{hasInvite}}" hint-placeholder-val="{{ false }}">
-<div style="margin: 16px 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: fadeUp .5s ease both">
-<p style="margin: 0; font-size: 14px; color: #8F8F8F">Código da mesa: <span style="color: #EDEDED; font-weight: 600; letter-spacing: .12em">{{inviteCode}}</span></p>
-<button class="act" onClick="{{copyInviteLink}}">{{inviteLinkLabel}}</button>
-<p style="margin: 0; max-width: 420px; text-align: center; font-size: 12px; color: #6E6E6E">Mande o código ou o link aos jogadores. Para eles entrarem na campanha, o site precisa estar aberto aqui no seu PC.</p>
-</div>
-</sc-if>
-
-<div style="margin-top: 36px; display: flex; justify-content: center; animation: fadeUp .9s ease 2.1s both">
-<button class="play" onClick="{{startSession}}" aria-label="Iniciar sessão" title="Iniciar sessão"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"></path></svg></button>
-</div>
-<div style="margin-top: 40px; width: 100%; animation: fadeUp .9s ease 2.2s both">
+<div style="margin-top: 30px; width: 100%; animation: fadeUp .9s ease 1.6s both">
 <div class="camp-abas" role="tablist" aria-label="Seções da campanha" style="display: flex; gap: 24px; border-bottom: 1px solid #1F1F1F">
-<button role="tab" aria-selected="true" style="min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1px solid #EDEDED; margin-bottom: -1px; background: transparent; color: #EDEDED; font: inherit; font-size: 14px; font-weight: 500; cursor: default">Jogadores <span style="color: #8F8F8F; font-weight: 400">{{campCharCount}}</span></button>
+{{campAbas}}
 <button type="button" onClick="{{abrirGuia}}" class="lnk" title="Combate, rituais e consulta rápida" style="margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: 14px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 25.5V6.5A3.5 3.5 0 0 1 10.5 3H25v19.5H10a3 3 0 0 0 0 6h15v-6"></path><path d="M12.5 9h7.5M12.5 13.5h5"></path></svg>Regras</button>
 <button type="button" onClick="{{campCel.abrir}}" class="lnk" title="Mandar mensagens no celular dos jogadores" style="min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: 14px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="14" height="26" rx="3"></rect><path d="M14 25.500h4"></path></svg>Celulares<sc-if value="{{campCel.temN}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #E5463A; color: #fff; font: 600 12px/1 system-ui, sans-serif">{{campCel.n}}</span></sc-if></button>
+<button type="button" onClick="{{campLojas}}" class="lnk" title="Lojas dos NPCs e o dinheiro de cada jogador" style="min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: 14px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"></path></svg>Lojas</button>
 <button type="button" onClick="{{campPistas}}" class="lnk" title="Criar e mostrar pistas em 3D" style="min-height: 44px; display: inline-flex; align-items: center; gap: 7px; font-size: 14px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="13.5" r="7.5"></circle><path d="M19 19l8 8"></path></svg>Pistas</button>
 </div>
-<sc-if value="{{campNoChars}}" hint-placeholder-val="{{ true }}">
-<div style="padding: 48px 0 24px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
-<span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 30px; color: #B5B5B5; transform: rotate(-1.5deg)">nenhum personagem ainda</span>
-<span style="font-size: 14px; color: #8F8F8F">Quando um jogador entrar na campanha, o personagem dele aparece aqui.</span>
-</div>
-</sc-if>
-<sc-for list="{{campChars}}" as="m" hint-placeholder-count="0">
-<div style="min-height: 64px; padding: 10px 2px; border-bottom: 1px solid #1A1A1A; display: flex; align-items: center; gap: 14px; animation: fadeUp .5s ease both">
-<span style="width: 44px; height: 44px; flex: none; border-radius: 8px; overflow: hidden; background: #141414; border: 1px solid #262626; display: flex; align-items: center; justify-content: center"><sc-if value="{{m.hasFoto}}" hint-placeholder-val="{{ false }}"><img src="{{m.foto}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if><sc-if value="{{m.noFoto}}" hint-placeholder-val="{{ true }}"><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 22px; color: #8F8F8F">{{m.ini}}</span></sc-if></span>
-<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-family: Caveat, 'Segoe Print', cursive; font-size: 28px; font-weight: 700; line-height: 1; color: #EDEDED">{{m.nome}}</span><span style="margin-top: 4px; font-size: 12px; color: #8F8F8F">{{m.sub}}</span></span>
-<span style="margin-left: auto; font-size: 11px; letter-spacing: .14em; color: #6E6E6E">{{m.jogador}}</span>
-<sc-if value="{{m.temFicha}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.verFicha}}" class="lnk" title="{{m.fichaTitle}}" style="display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path><path d="M5 17a3 3 0 0 1 3-3h11"></path></svg>ficha</button></sc-if>
-<button onClick="{{m.remove}}" class="lnk" style="{{m.rmStyle}}">{{m.rmLabel}}</button>
-</div>
-</sc-for>
+{{campPainel}}
 <section aria-label="Regras opcionais" style="margin-top: 32px; max-width: 460px"><h2 style="margin: 0 0 10px; font-family: Caveat, 'Segoe Print', cursive; font-size: 28px; font-weight: 700; color: #EDEDED">Regras opcionais</h2>
 <div class="tr-linha" style="align-items: center; gap: 12px"><span id="cp-oc">Teste de Ocultismo ao usar ritual</span><button onClick="{{campRegra.troca}}" role="switch" aria-checked="{{campRegra.press}}" aria-labelledby="cp-oc" style="{{campRegra.track}}"><span style="{{campRegra.knob}}"></span></button></div>
 <p class="pz-dica" style="margin: 0">DT 20 mais os PE gastos. Quem falha perde 2 de Sanidade, ou 6 se falhar por 5 ou mais. O ritual acontece de qualquer jeito.</p>
@@ -1421,9 +1400,9 @@ Lembrar de mim por 30 dias
 <sc-if value="{{shRodada}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Perda por rodada" style="margin: 0 0 14px"><p class="perde-so" style="margin: 0 0 6px">A cada rodada: {{shRodada}}. No combate do mapa, sai no começo da sua vez.</p><button onClick="{{passaRodada}}" class="tr-chip">Passou uma rodada</button></div></sc-if>
 <sc-if value="{{shTemAtivos}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Ligado agora" style="margin: 0 0 14px"><p style="margin: 0 0 6px; font-size: 12px; color: #8F8F8F">Ligado agora. Clique para encerrar.</p><div class="tr-chips"><sc-for list="{{shAtivos}}" as="av" hint-placeholder-count="0"><button onClick="{{av.fim}}" title="{{av.dica}}" class="tr-chip on">{{av.nome}} ×</button></sc-for></div></div></sc-if>
 <sc-if value="{{shMald}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Preço da maldição" style="margin: 0 0 14px"><p class="perde-so" style="margin: 0 0 6px">Preço da maldição. Maldições que você carrega: {{shMald}}</p><div class="tr-chips"><sc-for list="{{shPreco}}" as="pm" hint-placeholder-count="0"><button onClick="{{pm.usa}}" class="tr-chip">{{pm.nome}}</button></sc-for></div></div></sc-if>
-<sc-if value="{{shUsosCena}}" hint-placeholder-val="{{ false }}"><div style="margin: 0 0 14px"><button onClick="{{novaCena}}" class="tr-chip" title="zera os usos dos itens que têm limite por cena">Nova cena: zerar os usos dos itens</button></div></sc-if>
+<sc-if value="{{shUsosCena}}" hint-placeholder-val="{{ false }}"><div style="margin: 0 0 14px"><button onClick="{{novaCena}}" class="tr-chip" title="os itens com limite por cena voltam, e os efeitos colaterais que esperavam o fim da cena começam">A cena acabou</button></div></sc-if>
 <sc-if value="{{shUsosDesc}}" hint-placeholder-val="{{ false }}"><div style="margin: 0 0 14px"><button onClick="{{descansou}}" class="tr-chip" title="libera de novo os calmantes que só voltam com descanso">Interlúdio: eu descansei</button></div></sc-if>
-<sc-if value="{{shUsosDia}}" hint-placeholder-val="{{ false }}"><div style="margin: 0 0 14px"><button onClick="{{novoDia}}" class="tr-chip" title="zera os usos do dia dos itens amaldiçoados">Novo dia: zerar os usos dos itens</button></div></sc-if>
+<sc-if value="{{shUsosDia}}" hint-placeholder-val="{{ false }}"><div style="margin: 0 0 14px"><button onClick="{{novoDia}}" class="tr-chip" title="voltam os usos por dia dos itens, e começa o que estava esperando o fim do dia">O dia acabou</button></div></sc-if>
 <sc-if value="{{shPura}}" hint-placeholder-val="{{ false }}"><span class="gula-marca" hidden>{{shPuraDiz}}</span></sc-if><sc-if value="{{shTemOraculo}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Oráculo da Gula" style="margin: 0 0 14px"><p style="margin: 0 0 6px; font-size: 12px; color: #8F8F8F">Oráculo da Gula. Encerrar só vale no fim do turno. Cancelar não devolve nada. Reverter devolve metade da Sanidade e pede 2 rodadas de espera.</p><sc-for list="{{shOraculo}}" as="oc" hint-placeholder-count="0"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 8px"><span style="flex: 1 1 180px; min-width: 0; font-size: 13px; line-height: 1.45; color: #D4D4D4; overflow-wrap: anywhere">{{oc.nome}}<span style="color: #8F8F8F"> · {{oc.quando}}</span></span><sc-if value="{{oc.tem}}" hint-placeholder-val="{{ false }}"><button onClick="{{oc.faz}}" class="tr-chip">{{oc.diz}}</button></sc-if><sc-if value="{{oc.marcada}}" hint-placeholder-val="{{ false }}"><button onClick="{{oc.mantem}}" class="tr-chip">Não encerrar</button></sc-if><sc-if value="{{oc.minha}}" hint-placeholder-val="{{ false }}"><button onClick="{{oc.cancela}}" class="tr-chip">Cancelar</button><button onClick="{{oc.reverte}}" class="tr-chip">{{oc.volta}}</button></sc-if><sc-if value="{{oc.solta}}" hint-placeholder-val="{{ false }}"><button onClick="{{oc.tira}}" class="tr-chip">Tirar</button></sc-if></div></sc-for><sc-if value="{{shOraConta}}" hint-placeholder-val="{{ false }}"><button onClick="{{passaRodada}}" class="tr-chip">Passou uma rodada</button></sc-if></div></sc-if>
 <div role="tablist" class="noscroll" style="display: flex; gap: 18px; flex-wrap: nowrap; overflow-x: auto; border-bottom: 1px solid #1E1E1E">
 <sc-for list="{{shTabs}}" as="tb" hint-placeholder-count="5"><button role="tab" aria-selected="{{tb.on}}" onClick="{{tb.pick}}" style="{{tb.style}}">{{tb.label}}</button></sc-for>
@@ -1495,7 +1474,14 @@ Lembrar de mim por 30 dias
 </sc-if>
 
 <sc-if value="{{tabInv}}" hint-placeholder-val="{{ false }}">
-<div role="tablist" aria-label="Inventário" class="inv-abas"><button role="tab" aria-selected="{{invItensOn}}" onClick="{{verInvItens}}">Itens</button><button role="tab" aria-selected="{{invPistasOn}}" onClick="{{verInvPistas}}">Pistas<sc-if value="{{invPistasN}}" hint-placeholder-val="{{ false }}"><small>{{invPistasN}}</small></sc-if></button></div>
+<div role="tablist" aria-label="Inventário" class="inv-abas"><button role="tab" aria-selected="{{invItensOn}}" onClick="{{verInvItens}}">Itens</button><button role="tab" aria-selected="{{invDinOn}}" onClick="{{verInvDin}}">Dinheiro<small>{{dinSaldo}}</small></button><button role="tab" aria-selected="{{invPistasOn}}" onClick="{{verInvPistas}}">Pistas<sc-if value="{{invPistasN}}" hint-placeholder-val="{{ false }}"><small>{{invPistasN}}</small></sc-if></button></div>
+</sc-if>
+<sc-if value="{{tabInvDin}}" hint-placeholder-val="{{ false }}">
+<div class="din-saldo"><span>SALDO</span><b>{{dinSaldo}}</b></div>
+<sc-if value="{{dinLivre}}" hint-placeholder-val="{{ false }}"><div class="din-anota"><input inputmode="numeric" maxlength="12" autocomplete="off" placeholder="valor" aria-label="Valor"><input maxlength="120" autocomplete="off" placeholder="motivo, se quiser" aria-label="Motivo"><button onClick="{{dinGanha}}">Receber</button><button onClick="{{dinGasta}}">Gastar</button></div></sc-if>
+<sc-if value="{{dinPreso}}" hint-placeholder-val="{{ false }}"><p class="din-dica">O mestre cuida do dinheiro nesta campanha.</p></sc-if>
+<sc-if value="{{dinVazio}}" hint-placeholder-val="{{ false }}"><p style="margin: 34px 0 0; text-align: center; font-family: Caveat, 'Segoe Print', cursive; font-size: 24px; color: #8A8A8A">nada no extrato ainda</p></sc-if>
+<ul class="din-hist"><sc-for list="{{dinHist}}" as="h" hint-placeholder-count="0"><li><small>{{h.dia}}</small><span>{{h.m}}</span><b class="{{h.cls}}">{{h.v}}</b></li></sc-for></ul>
 </sc-if>
 <sc-if value="{{tabInvPistas}}" hint-placeholder-val="{{ false }}">
 <sc-for list="{{invLans}}" as="ln" hint-placeholder-count="0"><div class="inv-lan"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{{ln.cor}}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h8l4-3v10l-4-3H3zM18 8l3-2M18 12h3M18 16l3 2"></path></svg><b>{{ln.nome}}</b><span>{{ln.carga}}</span></div></sc-for>
@@ -1969,8 +1955,10 @@ Lembrar de mim por 30 dias
 <button onClick="{{abrirCine}}" class="lv-item" title="Cinematic: abertura e fim de episódio na tela de todos" style="animation-delay: .65s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h22v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"></path><path d="M5.2 13L4.3 9.4a1.5 1.5 0 0 1 1.1-1.8L24.6 3a1.5 1.5 0 0 1 1.8 1.1l.9 3.6z"></path><path d="M10.5 6.3l3.4 4.1M17 4.7l3.4 4.1"></path></svg><span class="lv-rot">cinematic</span></button>
 <button onClick="{{abrirPistas}}" class="lv-item" title="Pistas: crie cartas, fotos e objetos em 3D e mostre aos jogadores" style="animation-delay: .75s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="13.5" r="7.5"></circle><path d="M19 19l8 8M10.5 11.5a3.5 3.5 0 0 1 3-2"></path></svg><span class="lv-rot">pistas</span></button>
 <button onClick="{{abrirCel}}" class="lv-item" title="Celulares: mande mensagens no Zap dos jogadores, como NPC ou como a Ordem" style="animation-delay: .8s; position: relative"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="14" height="26" rx="3"></rect><path d="M14 25.500h4"></path></svg><span class="lv-rot">celulares</span><sc-if value="{{liveCel.temN}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #E5463A; color: #fff; font: 600 12px/1 system-ui, sans-serif; position: absolute; top: 4px; right: 12px">{{liveCel.n}}</span></sc-if></button>
+<button onClick="{{abrirLojas}}" class="lv-item" title="Lojas e dinheiro: abra a loja de um NPC na tela dos jogadores" style="animation-delay: .82s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5"></path></svg><span class="lv-rot">lojas</span></button>
 <button onClick="{{abrirMapa}}" class="lv-item" title="Mapa: coloque a mesa com o mapa e os tokens na tela de todos" style="animation-delay: .85s"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-3 8 3 8-3v19l-8 3-8-3-8 3zM12 5v19M20 8v19"></path></svg><span class="lv-rot">mapa</span></button>
 </div>
+<button onClick="{{verCenas}}" class="lnk" style="align-self: center; font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px">O que cada botão faz</button>
 <sc-if value="{{temBreve}}" hint-placeholder-val="{{ false }}"><p role="status" class="lv-breve">{{breveTxt}}</p></sc-if>
 </sc-if>
 <sc-if value="{{livroTela}}" hint-placeholder-val="{{ false }}">
@@ -2069,6 +2057,7 @@ Lembrar de mim por 30 dias
 </div>
 </sc-if>
 
+{{preparoJanelas}}
 <sc-if value="{{settingsOpen}}" hint-placeholder-val="{{ false }}">
 <div onClick="{{closeSettings}}" aria-hidden="true" style="position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.45); animation: fadeIn .25s ease both"></div>
 <section role="dialog" aria-modal="true" aria-labelledby="vz-t" style="position: fixed; left: 16px; bottom: 16px; z-index: 71; width: 380px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3A3A3A transparent; box-sizing: border-box; padding: 22px; border-radius: 16px; background: #111111; border: 1px solid #222222; display: flex; flex-direction: column; gap: 18px; animation: fadeUp .35s cubic-bezier(.2,.7,.2,1) both">
@@ -2116,8 +2105,8 @@ Lembrar de mim por 30 dias
 
 <div style="display: flex; flex-direction: column; gap: 8px">
 <span style="font-size: 12px; color: #A1A1A1">Supressão de ruído</span>
-<div role="radiogroup" aria-label="Supressão de ruído" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 10px; background: #0B0B0B">
-<sc-for list="{{nsOpts}}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+<div role="radiogroup" aria-label="Supressão de ruído" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 10px; background: #0B0B0B">
+<sc-for list="{{nsOpts}}" as="o" hint-placeholder-count="4"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.label}}</button></sc-for>
 </div>
 <p style="margin: 0; font-size: 11px; color: #8F8F8F">{{nsHint}}</p>
 </div>
@@ -2414,10 +2403,11 @@ class Component extends DCLogic {
     if (window.QSMP_REDE) window.QSMP_REDE.attach(this);
     if (window.QSMP_PISTAS) { window.QSMP_PISTAS.sanidade = (codigo, email) => this.sanidadeDe(codigo, email); window.QSMP_PISTAS.temLanterna = (codigo, email) => this.temLanternaTatica(codigo, email); window.QSMP_PISTAS.attach(() => this.forceUpdate()); }
     if (window.QSMP_CELULAR) window.QSMP_CELULAR.attach(() => this.forceUpdate());
+    if (window.QSMP_LOJA) window.QSMP_LOJA.attach(this, { ITENS, EFE });
     if (window.QSMP_VOZ) { window.QSMP_VOZ.aoRolagem((d, p) => this.rolagemDeFora(d, p)); window.QSMP_VOZ.ouvir(() => this.forceUpdate()); window.QSMP_VOZ.aoFim(() => { if (this.state.liveKey) { const lc = this.allCamps().find((x) => x.key === this.state.liveKey); this.leaveLive(); this.setState({ fimAviso: { mestre: lc ? (lc.c.mestre || 'O mestre') : 'O mestre', titulo: lc && lc.c.aoVivo ? lc.c.aoVivo.titulo : '', camp: lc ? lc.c.nome : '' } }); } }); window.QSMP_VOZ.aoComando((d) => { if (d && d.tipo === 'ajuste') this.ajusteSessao(d.k, d.d, d.v); }); if (window.QSMP_VOZ.aoPausa) window.QSMP_VOZ.aoPausa((pz) => this.aoPausa(pz)); }
     window.addEventListener('paste', (e) => { if (!this.state.recPrev || !e.clipboardData) return; const f = [...e.clipboardData.files].find((x) => /^image\//.test(x.type)); if (f) { e.preventDefault(); this.importarRecorte(f); } });
     if (window.QSMP_TRILHA) window.QSMP_TRILHA.ouvir(() => this.forceUpdate());
-    if (window.QSMP_MESA) window.QSMP_MESA.attach(() => this.forceUpdate(), { ficha: (codigo, email) => this.fichaParaMesa(codigo, email), pe: (...a) => this.statNaMesa('pe', ...a), pv: (...a) => this.statNaMesa('pv', ...a), pvx: (...a) => this.statNaMesa('pvx', ...a), san: (...a) => this.statNaMesa('san', ...a), testou: (codigo, email, per) => this.testouNaMesa(codigo, email, per), ganha: (codigo, email, a) => this.ganhaNaMesa(codigo, email, a), oraculo: (...a) => this.oraculoNaMesa(...a), passou: (codigo, email, todos) => this.passouNaMesa(codigo, email, todos), quebraLampiao: (codigo, email) => this.quebraLampiao(codigo, email), tokens: (codigo, o) => this.tokensDoChar(codigo, o) });
+    if (window.QSMP_MESA) window.QSMP_MESA.attach(() => this.forceUpdate(), { app: this, ficha: (codigo, email) => this.fichaParaMesa(codigo, email), pe: (...a) => this.statNaMesa('pe', ...a), pv: (...a) => this.statNaMesa('pv', ...a), pvx: (...a) => this.statNaMesa('pvx', ...a), san: (...a) => this.statNaMesa('san', ...a), testou: (codigo, email, per) => this.testouNaMesa(codigo, email, per), ganha: (codigo, email, a) => this.ganhaNaMesa(codigo, email, a), oraculo: (...a) => this.oraculoNaMesa(...a), passou: (codigo, email, todos) => this.passouNaMesa(codigo, email, todos), quebraLampiao: (codigo, email) => this.quebraLampiao(codigo, email), tokens: (codigo, o) => this.tokensDoChar(codigo, o), usaveis: (codigo, email) => this.usaveisNaMesa(codigo, email), usa: (codigo, email, i, n) => this.usaNaMesa(codigo, email, i, n) });
     this.fit();
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.draw(0);
@@ -2431,6 +2421,7 @@ class Component extends DCLogic {
     const chave = this.state.logged ? this.state.email : '';
     if (chave !== this.redeChave) {
       this.redeChave = chave; if (window.QSMP_CELULAR) window.QSMP_CELULAR.fechar();
+      if (window.QSMP_LOJA) window.QSMP_LOJA.sair();
       if (this.rede && chave) { this.rede.limparAoVivo(); this.rede.sincronizar(); if (window.QSMP_PISTAS) window.QSMP_PISTAS.contar(); }
     }
     if (chave && this.state.phase === 'panel') {
@@ -2445,7 +2436,7 @@ class Component extends DCLogic {
     if (this.focusSession && this.sessionInput) { this.focusSession = false; this.sessionInput.focus(); }
     if (this.focusChar && this.charInput) { this.focusChar = false; setTimeout(() => this.charInput && this.charInput.focus(), 650); }
   }
-  load(k, d) { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  load(k, d) { try { const v = JSON.parse(window.localStorage.getItem(k) || 'null'); return v == null ? d : k.indexOf('qsmp.personagens.') === 0 && window.QSMP_LIVROS ? window.QSMP_LIVROS.atualiza(v) : v; } catch (e) { return d; } }
   save(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); if (window.QSMP_REDE) window.QSMP_REDE.onSave(k, v); return true; } catch (e) { if (window.QSMP_ESPACO) window.QSMP_ESPACO.cheio(); return false; } }
   // depois de liberar espaço, a tela passa a usar o que está guardado (as fotos ficaram menores)
   relerGuardado() { const e = this.state.email; if (e) this.setState({ camps: this.load('qsmp.campanhas.' + e, []), chars: this.load('qsmp.personagens.' + e, []) }); }
@@ -3135,6 +3126,7 @@ class Component extends DCLogic {
     return !!f && (f.inventario || []).some((i) => /^\s*lanterna t[aá]tica\s*$/i.test((i && i.nome) || ''));
   }
   abrirPistas(codigo) { const c = this.rede && this.rede.campanha(codigo); if (c && window.QSMP_PISTAS) window.QSMP_PISTAS.abrirMestre(codigo, c.nome); }
+  abrirLojas(codigo) { if (codigo && window.QSMP_LOJA) window.QSMP_LOJA.abrirMestre(codigo); }
   abrirGuia = () => { if (window.QSMP_GUIA) window.QSMP_GUIA.abrir(); };
   valsPistas(codigo) {
     const PI = window.QSMP_PISTAS, n = PI && codigo ? PI.quantas(codigo) : 0;
@@ -3149,9 +3141,10 @@ class Component extends DCLogic {
   valsBolsa(id, naAba) {
     const s = this.state, PI = window.QSMP_PISTAS, r = id === 'remoto' ? this.frAtual || s.fichaRemota : null; let cod = '', email = '';
     if (r) { cod = r.codigo; email = r.email; } else { const l = this.allCamps().filter((x) => (x.c.membros || []).some((m) => m.email === s.email && m.charId === id)), c = l.find((x) => x.c.codigo === this.vozCodigo) || l[0]; if (c) { cod = c.c.codigo; email = s.email; } }
-    const b = PI && cod ? PI.bolsa(cod, email) : { pistas: [], lanternas: [] }, on = s.invAba === 'pistas';
+    const b = PI && cod ? PI.bolsa(cod, email) : { pistas: [], lanternas: [] }, on = s.invAba === 'pistas', din = s.invAba === 'dinheiro', LJ = window.QSMP_LOJA, cd = this.charDe(id);
     return {
-      tabInvItens: naAba && !on, tabInvPistas: naAba && on, invItensOn: on ? 'false' : 'true', invPistasOn: on ? 'true' : 'false', verInvItens: () => this.setState({ invAba: 'itens' }), verInvPistas: () => this.setState({ invAba: 'pistas' }), invPistasN: b.pistas.length || '',
+      ...(LJ ? LJ.naFicha(cd && cd.ficha, { cod, email, remoto: !!r, mudar: (fn) => this.setFicha(id, fn) }) : {}), tabInvDin: naAba && din, invDinOn: din ? 'true' : 'false', verInvDin: () => this.setState({ invAba: 'dinheiro' }),
+      tabInvItens: naAba && !on && !din, tabInvPistas: naAba && on, invItensOn: on || din ? 'false' : 'true', invPistasOn: on ? 'true' : 'false', verInvItens: () => this.setState({ invAba: 'itens' }), verInvPistas: () => this.setState({ invAba: 'pistas' }), invPistasN: b.pistas.length || '',
       invLans: b.lanternas.map((l) => ({ nome: l.nome, cor: l.tipo === 'uv' ? '#A78BFA' : '#F2D9A0', carga: l.carga == null ? '' : 'bateria em ' + l.carga + '%' })),
       invPistas: b.pistas.map((p) => ({ nome: p.nome, mini: p.mini, dica: 'Abrir a pista ' + p.nome, abrir: () => PI.verDaFicha(cod, email, p.id) })), invSemPistas: !b.pistas.length,
     };
@@ -3169,8 +3162,8 @@ class Component extends DCLogic {
       nome: (ch && ch.nome) || '', attrs, graus, outros, dados, atrPer: Object.fromEntries(pers.filter((p) => p.attrLivro && p.attr !== p.attrLivro).map((p) => [p.n, p.attr.toLowerCase()])), nomePer: Object.fromEntries(pers.filter((p) => p.nome !== p.n).map((p) => [p.n, p.nome])), foraPer: pers.filter((p) => p.fora).map((p) => p.n), maisPer: pers.filter((p) => p.minha).map((p) => [p.n, p.attr.toLowerCase()]), pe: st.pe || 0, peMax: st.peMax || 0, pv: st.pv || 0, pvMax: st.pvMax || 0, pvx: st.pvx || 0, san: st.san || 0, sanMax: st.sanMax || 0,
       defesa: N.defesa, defPartes: [['', 10], ['de Agilidade', attrs.agi], ['da proteção', N.equip], ['de outros', (+(f.defesa || {}).outros || 0) + S.def]].filter((x) => x[1]), armas: armasDeCombate(f, attrs), desl: Math.max(parseFloat(String(ov.desl != null ? ov.desl : N.desl).replace(',', '.')) || 9, S.deslMin),
       classe: f.classe || '', nex: +f.nex || 5, rd: S.rd, vul: S.vul, fort: S.fort, limPe: ov.peT != null ? ov.peT : N.limPe, dt: ov.dtRit != null ? ov.dtRit : N.dt, dtEl: S.dtEl, ritual: S.ritual, rodada: S.rodada, preco: EFE.preco(f), marcas: S.marcas,
-      limRit: S.limRit, ...(ORA.puro(f) ? { puro: ORA.puro(f) } : {}), ...(ORA.dorme(f) ? { dorme: ORA.dorme(f) } : {}), ...((f.ativos || []).some((a) => a.n === EFE.LUME) ? { lampiao: 1 } : {}),
-      oraculo: ORA.daFicha(f).map((a) => ({ oid: a.or.alvo ? '' : a.or.oid || '', n: a.n, para: a.or.para || '', falta: ORA.faltam(a), volta: Math.floor((a.or.pago || 0) / 2), ...(a.or.quando ? { quando: 1 } : {}), ...(a.or.puro ? { puro: 1 } : {}), ...(a.or.fim ? { fim: 1 } : {}), ...(a.or.efs ? { tk: a.or.tk, efs: a.or.efs } : {}) })), rituais: (f.rituais || []).map((x) => ({ ...(EFE.menosNoRitual(f, x) ? { menos: EFE.menosNoRitual(f, x) } : {}), nome: x.nome, circ: x.circ, el: x.el, txt: x.txt, base: x.base, ...(x.det ? { det: x.det } : {}) })), ataques: (f.ataques || []).map((x) => ({ nome: x.nome, per: x.per, dano: x.dano })),
+      limRit: S.limRit, ...(ORA.puro(f) ? { puro: ORA.puro(f) } : {}), ...(ORA.dorme(f) ? { dorme: ORA.dorme(f) } : {}), ...(this.acoesDe(f) ? { acao: this.acoesDe(f) } : {}), ...((f.ativos || []).some((a) => a.n === EFE.LUME) ? { lampiao: 1 } : {}),
+      oraculo: ORA.daFicha(f).map((a) => ({ oid: a.or.alvo ? '' : a.or.oid || '', n: a.n, para: a.or.para || '', falta: ORA.faltam(a), volta: Math.floor((a.or.pago || 0) / 2), ...(a.or.quando ? { quando: 1 } : {}), ...(a.or.puro ? { puro: 1 } : {}), ...(a.or.si && !a.or.alvo ? { si: a.or.si.map((q) => [q[0], q[1]]), t: a.or.turnos || 0, ...(a.or.tk ? { alvo: a.or.tk } : a.or.para ? { si: [] } : {}) } : {}), ...(a.or.fim ? { fim: 1 } : {}), ...(a.or.efs ? { tk: a.or.tk, efs: a.or.efs } : {}) })), rituais: (f.rituais || []).map((x) => ({ ...(EFE.menosNoRitual(f, x) ? { menos: EFE.menosNoRitual(f, x) } : {}), nome: x.nome, circ: x.circ, el: x.el, txt: x.txt, base: x.base, ...(x.det ? { det: x.det } : {}) })), ataques: (f.ataques || []).map((x) => ({ nome: x.nome, per: x.per, dano: x.dano })),
       comps: [...new Set((f.inventario || []).filter(ehComponente).map(elDoComponente).filter(Boolean))],
     };
     return Object.assign(d, { versao: this.hash(JSON.stringify(d)), foto: (ch && ch.foto) || '', recorte: (ch && ch.recorte) || '', tokens: (ch && ch.tokens) || null });
@@ -3196,6 +3189,32 @@ class Component extends DCLogic {
   }
   testouNaMesa(codigo, email, per) { this.mudaDaMesa(codigo, email, (f) => this.gastou(f, per)); }
   ganhaNaMesa(codigo, email, a) { this.mudaDaMesa(codigo, email, (f) => this.liga(f, { n: a.n, dur: 'cena', ef: a.ef })); }
+  // o que dá para usar na luta, para o painel de ações da mesa. i: 'item:3:0' é o primeiro uso do quarto item da mochila
+  usosDaFicha(f) {
+    const l = [], poe = (tipo, k, x, nome, esc, item) => EFE.usosDe(tipo, x, f).forEach((u, j) => l.push({ i: tipo + ':' + k + ':' + j, tipo: tipo, nome: nome, u: u, esc: esc || [], item: item }));
+    (f.inventario || []).forEach((x, k) => { if (x) poe('item', k, x, x.nome, x.esc, x); });
+    (f.habilidades || []).forEach((h, k) => { if (h) poe('hab', k, h, h.nome, h.esc); });
+    const o = origemDe(f); if (o && (o.auto || ((f.origemEd || {}).usos || []).length)) poe('origem', 0, o.base || '', o.poder || o.nome || 'Origem', f.origemEsc);
+    return l;
+  }
+  usaveisNaMesa(codigo, email) {
+    const f = this.fichaNaMesa(codigo, email), st = f && this.statusFicha(f); if (!st) return []; const COR = { Sangue: '#e0483f', Morte: '#b9b9c6', Conhecimento: '#e8b84a', Energia: '#b678ff', Medo: '#f0eeff' };
+    // o que só serve fora da luta não entra
+    return this.usosDaFicha(f).filter((q) => q.tipo === 'item' ? !/dormir|relaxar|fim do dia|por dia|passado|pista|plugar|procurar informa|conserto|religar|interl[úu]dio|dirigindo|cavar|ferida antiga/i.test(q.u.n) : !/investig|pista|interl[úu]dio|\bler\b|profiss|procurar|mem[óo]ria|premoni|pilotando|estendido|pôr o ritual/i.test(q.u.n)).map((q) => {
+      const u = q.u, it = q.item || {}, el = q.tipo === 'item' ? EFE.eldoItem(it)[0] || '' : '', foi = (f.usosDia || {})[this.contaDe(q.item || { nome: '' }, u)] || 0, pe = (+u.pe || 0) + (u.maisPe || 0) * foi, cena = (f.usosCena || {})[this.contaDe(q.item || { nome: '' }, u)] || 0;
+      const custo = [pe && pe + ' PE', u.pv && u.pv + ' PV', u.san && u.san + ' de Sanidade', u.prova && u.prova.per + ' DT ' + (u.prova.dt + u.prova.mais * foi), u.sorte && 'rola 1d' + u.sorte.d, u.max && cena + ' de ' + u.max + ' nesta cena', u.tira && 'gasta o item'].filter(Boolean).join(', ');
+      const nao = pe > st.pe ? 'faltam PE' : (+u.pv || 0) > st.pv ? 'faltam PV' : !u.perde && (+u.san || 0) > st.san ? 'falta Sanidade' : u.max && cena >= u.max ? 'já usou nesta cena' : foi >= 90 ? 'só volta amanhã' : u.carga && (it.gasto || 0) >= u.carga ? 'está sem óleo' : u.descanso && (f.usosDescanso || {})[it.base || it.nome || u.n] ? 'só depois de descansar' : u.sao && st.san <= 0 ? 'não funciona com 0 de Sanidade' : '';
+      const r = u.rola, d = r && typeof r.d !== 'function' ? r.d : '', faz = [d && (r.perde ? 'perde ' : r.k ? 'recupera ' : 'rola ') + d + (r.k ? { pv: ' PV', pe: ' PE', san: ' de Sanidade' }[r.k] || '' : ''), u.pvx && u.pvx + ' PV temporários', EFE.diz(u.ef, q.esc)].filter(Boolean).join(', ');
+      return { i: q.i, tipo: q.tipo, nome: q.nome, uso: u.n, custo: custo, faz: faz, acao: ['p', 'm', 'l'].indexOf(u.acao) >= 0 ? u.acao : q.tipo !== 'item' ? 'l' : u.tira || r && r.k && !r.perde ? 'p' : '', el: el, cor: COR[el] || '', nao: nao }; });
+  }
+  usaNaMesa(codigo, email, i, n) { // n: o nome que estava no botão. Se a mochila mudou de ordem nesse meio-tempo, vale o nome
+    const f = this.fichaNaMesa(codigo, email), bate = (x) => !n || String(n).indexOf(x.nome) === 0, l = f ? this.usosDaFicha(f) : [], q = l.find((x) => x.i === i && bate(x)) || l.find((x) => x.i.split(':')[2] === String(i).split(':')[2] && n && bate(x)); if (!q) return null;
+    const meu = email === this.state.email && this.meuCharNaSessao(), x = !meu && this.rede && this.rede.fichaDe(codigo, email); if (!meu && !x) return null;
+    const antes = this.frAtual, tela = this.state.fichaRemota, fala = [], rola = this.rollDice, avisa = this.avisaUso; if (!meu) this.frAtual = { codigo: codigo, email: email, jogador: '', char: x.char };
+    this.rollDice = (n, ...r) => { const t = rola.call(this, n, ...r); fala.push(t); return t; }; let txt = ''; this.avisaUso = (t) => { txt = t; avisa.call(this, t); };
+    try { this.usaEfeito(meu ? meu.ch.id : 'remoto', q.u, q.esc, q.item); } finally { this.rollDice = rola; this.avisaUso = avisa; if (!meu) { this.frAtual = antes; this.setState({ fichaRemota: tela || null }); } }
+    const r = q.u.rola, k = r && r.k && { pv: 'PV', pe: 'PE', san: 'de Sanidade' }[r.k]; return { fala: txt || (r && fala.length ? (r.perde ? 'perde ' : k ? 'recupera ' : 'tira ') + fala[0] + (k ? ' ' + k : '') + '.' : '') };
+  }
   // o Oráculo da Gula na mesa. faz: 'impede' e 'escolhe' no PC de quem usa, 'liga' no do mestre, 'fim' em qualquer um
   oraculoNaMesa(faz, codigo, email, d) {
     const f = this.fichaNaMesa(codigo, email), muda = (e, fn) => this.mudaDaMesa(codigo, e, fn); if (!f) return null; d = d || {};
@@ -3204,6 +3223,12 @@ class Component extends DCLogic {
     if (faz === 'escolhe') return this.janelaOraculo(f, d.circ, d.pe, d.regra, d.ve, true);
     if (faz === 'fim') { const e = ORA.encerra(f, d.oid, d.reverte); if (!e) return null; muda(email, (q) => { const x = ORA.encerra(q, d.oid, d.reverte); return x && this.trocaAtivos(q, x.ativos); }); return true; }
     if (faz === 'fimPura') { if (!ORA.puro(f)) return null; muda(email, (q) => ({ ativos: ORA.fimPura(q) || q.ativos })); return true; }
+    if (faz === 'acabaPura') { const x = ORA.acabaPura(f); if (!x) return null; muda(email, (q) => { const y = ORA.acabaPura(q); return y && this.fimDaPura(q, y.ativos); }); return { dorme: ORA.dorme(x) }; } // a luta acabou, ou a pessoa saiu dela
+    // o Desfazer do mestre: 'guarda' copia a forma pura antes da ação, e 'repoe' devolve se foi essa ação que acabou com ela
+    if (faz === 'guarda') { const st = ORA.puro(f) && this.statusFicha(f); return st ? { ativos: JSON.parse(JSON.stringify(f.ativos || [])), atual: { pv: st.pv, pe: st.pe, san: st.san } } : null; }
+    if (faz === 'repoe') { if (ORA.puro(f) || !d.ativos) return null; muda(email, (q) => ({ ativos: d.ativos, atual: Object.assign({}, q.atual || {}, d.atual) })); return { puro: ORA.puro(Object.assign({}, f, { ativos: d.ativos })) }; }
+    if (faz === 'acorda') { if (!ORA.acorda(f)) return null; muda(email, (q) => { const l = ORA.acorda(q); return l && { ativos: l }; }); return true; }
+    if (faz === 'passa') { const x = ORA.passa(f, true); if (!x) return null; muda(email, (q) => this.passaOraculo(q, true)); return { dorme: ORA.dorme(x) }; }
     if (faz === 'fimTurno') return this.fimTurnoNaMesa(codigo, email, d.todos || []);
     if (faz === 'dispara') { const x = ORA.dispara(f, d.oid); if (!x) return null; muda(email, (q) => { const y = ORA.dispara(q, d.oid); return y && this.trocaAtivos(q, y.ativos); }); return { n: x.m.n, m: x.m, tk: x.tk, para: x.para }; }
     if (faz === 'recebe') { muda(email, (q) => this.trocaAtivos(q, ORA.poeNoAlvo(q, d.m, d.oid))); return true; }
@@ -3211,14 +3236,14 @@ class Component extends DCLogic {
     if (ORA.erroDe(d.e, f) || ORA.impede(f, d.e.puro ? ORA.PURA.circ : d.e.circ)) return null; if (d.e.puro) { muda(email, (q) => this.ligaPura(q)); return { puro: true, san: 0 }; }
     const san = this.precoOraculo(f), m = this.montaOraculo(d.e), oid = ORA.novoId(), quando = !!d.e.quando, outro = d.e.em === 'outro';
     muda(email, (q) => this.trocaAtivos(q, ORA.poe(q, d.e, m, san, oid, outro && d.tk ? { tk: d.tk, bicho: !d.alvo } : null))); if (d.alvo && outro && !quando) muda(d.alvo, (q) => this.trocaAtivos(q, ORA.poeNoAlvo(q, m, oid)));
-    return { san, fala: m.n + (outro ? ', em ' + d.e.nome : '') + (quando ? '. Fica guardado até: ' + d.e.quando : ''), noAlvo: !outro || !!d.tk || !ORA.temEfeito(m) };
+    return { san, fala: m.n + (outro ? ', em ' + d.e.nome : '') + (quando ? '. Fica guardado até: ' + d.e.quando : ''), noAlvo: !outro || !!d.tk || !ORA.temEfeito(m), sinais: m.sinais };
   }
   // troca os efeitos ligados. Se o máximo de vida, esforço ou Sanidade subir, o atual sobe junto; se cair, o atual não passa dele
   trocaAtivos(f, ativos) {
     const a = EFE.numeros(f), b = EFE.numeros(Object.assign({}, f, { ativos })), st = this.statusFicha(f), at = Object.assign({}, f.atual || {}); let mudou = false; if (!st) return { ativos };
     ['pv', 'pe', 'san'].forEach((k) => { const d = b[k + 'Max'] - a[k + 'Max']; if (!d) return; mudou = true; at[k] = Math.min(b[k + 'Max'], st[k] + Math.max(0, d)); }); return mudou ? { ativos, atual: at } : { ativos };
   }
-  montaOraculo(e) { return ORA.monta(e, (ef) => EFE.diz(ef)); }
+  montaOraculo(e) { return ORA.monta(e); }
   precoOraculo(f) { return ORA.puro(f) && !ORA.PURA.cobra ? 0 : ORA.custoSan(this.statusFicha(f).san); }
   // a forma pura enche tudo no começo, já com o que ela soma no máximo. No fim sobra 1 de vida e 1 de Sanidade
   ligaPura(f) { const ativos = ORA.ligaPura(f), N = EFE.numeros(Object.assign({}, f, { ativos })); return { ativos, atual: Object.assign({}, f.atual || {}, { pv: N.pvMax, san: N.sanMax, pe: N.peMax }) }; }
@@ -3237,11 +3262,12 @@ class Component extends DCLogic {
     const vale = new Set(fs.flatMap(([, q]) => ORA.condicoes(q).map((a) => a.or.oid)));
     fs.forEach(([e, q]) => { if (ORA.limpa(q, vale)) this.mudaDaMesa(codigo, e, (x) => { const y = ORA.limpa(x, vale); return y && this.trocaAtivos(x, y.ativos); }); });
   }
-  passaOraculo(f) { const x = ORA.passa(f); return x && (x.fim ? this.fimDaPura(f, x.ativos) : this.trocaAtivos(f, x.ativos)); }
+  acoesDe(f) { return (f.ativos || []).reduce((s, a) => s + (a.ef || []).reduce((t, e) => t + (e[0] === 'acao' ? +e[1] || 0 : 0), 0), 0); } // ações a mais ou a menos por rodada, do Oráculo
+  passaOraculo(f, naMao) { const x = ORA.passa(f, naMao); return x && (x.fim ? this.fimDaPura(f, x.ativos) : this.trocaAtivos(f, x.ativos)); }
   // (mestre) começou a vez de alguém: um turno a menos, e sai o que ficou na ficha dos outros sem dono. Devolve os nomes do que acabou, com { fim, acordou, puro, dorme } da forma pura
   passouNaMesa(codigo, email, todos) {
     const f = this.fichaNaMesa(codigo, email), r = f && ORA.passa(f), nova = r ? Object.assign({}, f, { ativos: r.ativos }) : f; if (r) this.mudaDaMesa(codigo, email, (q) => this.passaOraculo(q));
-    this.limpaAlvos(codigo, todos.map((e) => [e, e === email && r ? nova : this.fichaNaMesa(codigo, e)])); return Object.assign(r ? r.acabou : [], { fim: !!(r && r.fim), acordou: !!(r && r.acordou), puro: ORA.puro(nova), dorme: ORA.dorme(nova) });
+    this.limpaAlvos(codigo, todos.map((e) => [e, e === email && r ? nova : this.fichaNaMesa(codigo, e)])); return Object.assign(r ? r.acabou : [], { fim: !!(r && r.fim), acordou: !!(r && r.acordou), puro: ORA.puro(nova), dorme: ORA.dorme(nova), acao: this.acoesDe(nova) });
   }
   // o lampião aceso levou um tiro no mapa: a mesa rola o dano, e aqui ele só apaga e sai do inventário
   quebraLampiao(codigo, email) {
@@ -3254,7 +3280,14 @@ class Component extends DCLogic {
     ['pv', 'pe'].forEach((k) => { const d = depois[k + 'Max'] - antes[k + 'Max']; if (d > 0 && at[k] != null) at[k] = Math.min(antes[k + 'Max'], at[k]) + d; });
     return { ativos: l, atual: at };
   }
-  desliga(f, id) { const foi = (f.ativos || []).find((x) => x.id === id), p = this.semAtivo(f, id); return foi && foi.depois ? this.liga(Object.assign({}, f, p), { n: foi.depois.n, dur: 'cena', ef: foi.depois.ef }) : p; } // depois: o que começa quando o efeito acaba
+  desliga(f, id) { const foi = (f.ativos || []).find((x) => x.id === id), p = this.semAtivo(f, id); return foi && foi.depois ? this.liga(Object.assign({}, f, p), { n: foi.depois.n, dur: 'cena', ef: foi.depois.ef, cena: 1 }) : p; } // depois: o que começa quando o efeito acaba
+  // a cena acabou: os itens com limite por cena voltam, e o que durava até o fim da cena acaba e deixa o seu efeito colateral. Com descanso, o cansaço também sai
+  fimDaCena(f, descansou) { let g = Object.assign({}, f); (f.ativos || []).filter((a) => a.cena || (descansou && a.dia)).forEach((a) => { g = Object.assign({}, g, this.desliga(g, a.id)); }); return { ativos: g.ativos || [], atual: g.atual || {}, usosCena: {} }; }
+  // o dia acabou: voltam os usos por dia, e começa o que estava guardado para o fim do dia. O que veio do dia anterior sai
+  fimDoDia(f) {
+    let g = Object.assign({}, f); (f.ativos || []).filter((a) => a.dia).forEach((a) => { g = Object.assign({}, g, this.semAtivo(g, a.id)); }); (f.fimDoDia || []).forEach((a) => { g = Object.assign({}, g, this.liga(g, { n: a.n, dur: 'cena', ef: a.ef, dia: 1 })); });
+    return { ativos: g.ativos || [], atual: g.atual || {}, fimDoDia: [], usosDia: Object.fromEntries(Object.entries(f.usosDia || {}).filter((x) => x[0][0] === '*')) };
+  }
   semAtivo(f, id) { const l = (f.ativos || []).filter((x) => x.id !== id), N = EFE.numeros(Object.assign({}, f, { ativos: l })), at = Object.assign({}, f.atual || {}), foi = (f.ativos || []).find((x) => x.id === id); if (foi && foi.pvx) at.pvx = Math.max(0, pvxDe(f) - foi.pvx); ['pv', 'pe'].forEach((k) => { if (at[k] != null) at[k] = Math.min(at[k], N[k + 'Max']); }); return { ativos: l, atual: at }; }
   // aperta um botão de habilidade, origem ou item: cobra, rola, soma o que durar e gasta o item se for o caso
   // rola uma perícia fora da lista de perícias, já com os bônus dela
@@ -3263,7 +3296,7 @@ class Component extends DCLogic {
   contaDe(item, u) { return (u.segue ? '*' : '') + (item || {}).nome + ': ' + (u.conta || u.n); }
   usaMaldito(id, u, esc, item) {
     const c = this.charDe(id), f = c && c.ficha, st = f && this.statusFicha(f); if (!st) return; const k = this.contaDe(item, u), foi = (f.usosDia || {})[k] || 0;
-    if (foi >= 90) return this.avisaUso(item.nome + ' só volta no outro dia. Se o dia virou, aperte "Novo dia".');
+    if (foi >= 90) return this.avisaUso(item.nome + ' só volta no outro dia. Se o dia virou, aperte "O dia acabou".');
     const pe = (+u.pe || 0) + (u.maisPe || 0) * foi, tira = u.metadePv ? Math.ceil(st.pvMax / 2) : 0; if (pe > st.pe) return this.avisaUso('Faltam PE: isso custa ' + pe + ' e você tem ' + st.pe + '.');
     if (pe || u.pv || u.san || u.rola || u.tira || u.ef.length) this.usaEfeito(id, Object.assign({}, u, { pe: pe, prova: null, sorte: null, maisPe: 0 }), esc, item);
     const dado = (x, n) => { const m = /^(\d*)d(\d+)([+-]\d+)?$/.exec(x); return m ? this.rollDice(item.nome + ', ' + n, +m[1] || 1, +m[2], +(m[3] || 0), 'sum') : +x || 0; }, S = EFE.soma(f), fala = [item.nome + '.']; let r = null, san = 0;
@@ -3292,9 +3325,11 @@ class Component extends DCLogic {
     const st = this.statusFicha(f) || { pv: 0, pe: 0, san: 0, pvMax: 0, peMax: 0, sanMax: 0 }, falta = !u.perde && [['pe', 'PE'], ['pv', 'PV'], ['san', 'de Sanidade']].find((x) => (+u[x[0]] || 0) > st[x[0]]);
     if (falta) { this.setState({ usoAviso: 'Faltam ' + falta[1] + ': isso custa ' + u[falta[0]] + ' e você tem ' + st[falta[0]] + '.' }); clearTimeout(this.usoT); this.usoT = setTimeout(() => this.setState({ usoAviso: '' }), 4000); return; }
     if (u.sao && st.san <= 0) return this.avisaUso((item ? item.nome : u.n) + ' só funciona em quem ainda está são. Com 0 de Sanidade, não faz efeito.');
-    const kDesc = u.descanso ? (item && (item.base || item.nome)) || u.n : ''; if (kDesc && (f.usosDescanso || {})[kDesc]) return this.avisaUso('Você já tomou ' + kDesc + '. Só pode tomar outro depois de um interlúdio em que descanse.');
+    const kDesc = u.descanso ? (item && (item.base || item.nome)) || u.n : ''; if (kDesc && (f.usosDescanso || {})[kDesc]) return this.avisaUso((u.max > 1 ? 'Você já usou ' + u.max + ' ' + kDesc : 'Você já tomou ' + kDesc) + '. Só volta a fazer efeito depois de um interlúdio em que descanse.');
+    const kTot = item ? item.base || item.nome : '', tomou = (f.usosTotal || {})[kTot] || 0; if (u.imune && tomou >= u.imune) return this.avisaUso('Seu corpo ficou imune a ' + kTot + ', depois de ' + tomou + ' usos. Ele não faz mais efeito.');
+    if (u.zeraTotal) { this.setFicha(id, (g) => ({ usosTotal: Object.assign({}, g.usosTotal, { [kTot]: 0 }) })); return this.avisaUso('A contagem da imunidade a ' + kTot + ' voltou para zero.'); }
     // max: vezes por cena, contadas em f.usosCena. carga: vezes até encher de novo, contadas no próprio item
-    const kCena = u.max ? this.contaDe(item, u) : '', jaFoi = (f.usosCena || {})[kCena] || 0; if (u.max && jaFoi >= u.max) return this.avisaUso('Limite da cena: ' + u.max + (u.max > 1 ? ' usos' : ' uso') + '. Se a cena mudou, aperte "Nova cena".');
+    const kCena = u.max ? this.contaDe(item, u) : '', jaFoi = (f.usosCena || {})[kCena] || 0; if (u.max && jaFoi >= u.max) return this.avisaUso('Limite da cena: ' + u.max + (u.max > 1 ? ' usos' : ' uso') + '. Se a cena mudou, aperte "A cena acabou".');
     if (u.carga && item && (item.gasto || 0) >= u.carga) return this.avisaUso(item.nome + ' está sem óleo. Aperte "Pôr óleo" quando encher.');
     const r = u.rola, expr = r && (typeof r.d === 'function' ? r.d({ nex: +f.nex || 5, attrs: st.attrs }) : r.d), m = expr && /^(\d*)d(\d+)([+-]\d+)?$/.exec(expr), saiu = (m ? this.rollDice(u.n, +m[1] || 1, +m[2], +(m[3] || 0), 'sum') : +expr || 0) + (u.cura ? EFE.soma(f).cura : 0);
     const ef = EFE.fecha(u, esc, f, (q) => { const k = /^(\d*)d(\d+)([+-]\d+)?$/.exec(q); return k ? this.rollDice(u.n, +k[1] || 1, +k[2], +(k[3] || 0), 'sum') : 0; });
@@ -3306,8 +3341,9 @@ class Component extends DCLogic {
       if (vx) { const ja = (g.ativos || []).find((x) => x.n === (u.fica || u.n)); at.pvx = Math.max(0, pvxDe(g) - ((ja && ja.pvx) || 0)) + vx; }
       g.atual = at; const p = { atual: at }; if (u.rit) { const r0 = RITUAIS.find((q) => q.nome === u.rit), l = g.rituais || []; if (r0 && !l.some((q) => (q.base || q.nome) === u.rit)) p.rituais = l.concat([{ nome: r0.nome, circ: r0.c, el: r0.el, txt: r0.txt }]); }
       if (u.apaga) { p.ativos = (g.ativos || []).filter((x) => x.n !== u.apaga); g.ativos = p.ativos; }
-      if (ef.length || (u.dur === 'cena' && !r)) Object.assign(p, this.liga(g, Object.assign({ n: u.junta ? u.n + ' (' + (1 + (g.ativos || []).filter((q) => q.n.indexOf(u.n) === 0).length) + ')' : u.fica || u.n, dur: u.dur || 'teste', ef: ef }, u.depois ? { depois: u.depois } : {}, vx ? { pvx: vx } : {})));
-      if (kDesc) p.usosDescanso = Object.assign({}, g.usosDescanso, { [kDesc]: 1 });
+      if (ef.length || u.depois || (u.dur === 'cena' && !r)) Object.assign(p, this.liga(g, Object.assign({ n: u.junta ? u.n + ' (' + (1 + (g.ativos || []).filter((q) => q.n.indexOf(u.n) === 0).length) + ')' : u.fica || u.n, dur: u.dur || 'teste', ef: ef }, u.depois ? { depois: u.depois } : {}, u.dur === 'cena' && item && (u.depois || u.fimDia) ? { cena: 1 } : {}, vx ? { pvx: vx } : {})));
+      if (u.imune) p.usosTotal = Object.assign({}, g.usosTotal, { [kTot]: tomou + 1 }); if (u.fimDia && !(g.fimDoDia || []).some((x) => x.n === u.fimDia.n)) p.fimDoDia = (g.fimDoDia || []).concat([u.fimDia]);
+      if (kDesc && jaFoi + 1 >= (u.max || 1)) p.usosDescanso = Object.assign({}, g.usosDescanso, { [kDesc]: 1 });
       if (u.max) p.usosCena = Object.assign({}, g.usosCena, { [kCena]: jaFoi + 1 });
       if ((u.carga || u.enche) && item) { const l = g.inventario || [], i = l.findIndex((x) => JSON.stringify(x) === JSON.stringify(item)); if (i >= 0) p.inventario = l.map((x, j) => j === i ? Object.assign({}, x, { gasto: u.enche ? 0 : (x.gasto || 0) + 1 }) : x); }
       if (u.tira && item) { const l = g.inventario || [], i = l.findIndex((x) => JSON.stringify(x) === JSON.stringify(item)); if (i >= 0) p.inventario = l.filter((_, j) => j !== i); }
@@ -3334,14 +3370,19 @@ class Component extends DCLogic {
   usaRitual(id, r, forma) { const c = this.charDe(id); if (c && c.ficha && ORA.dorme(c.ficha)) return this.avisaUso(ORA.impede(c.ficha, 1)); if (ORA.eh(r)) this.usaOraculo(id, r, forma); else this.pagaRitual(id, r, forma); }
   // o Oráculo da Gula pergunta o que muda, cobra também metade da Sanidade e liga a condição por 3 turnos
   avisaUso(t) { this.setState({ usoAviso: t }); clearTimeout(this.usoT); this.usoT = setTimeout(() => this.setState({ usoAviso: '' }), 9000); }
-  janelaOraculo(f, circ, pe, regra, ve, mapa) { const st = this.statusFicha(f); return ORA.escolhe({ circ, pe, san: st.san, ficha: f, regra, ve, mapa, D: { EFE, periciasDe }, tipos: EFE.TIPOS, pericias: periciasDe(f, true).map((p) => [p.n, p.nome]) }); }
+  janelaOraculo(f, circ, pe, regra, ve, mapa) { const st = this.statusFicha(f); return ORA.escolhe({ circ, pe, san: st.san, ficha: f, regra, ve, mapa, minha: this.vistaOraculo(f), tipos: EFE.TIPOS, pericias: periciasDe(f, true).map((p) => [p.n, p.nome]) }); }
+  // a ficha da própria pessoa, para a janela desenhar
+  vistaOraculo(f) {
+    const st = this.statusFicha(f), N = EFE.numeros(f), S = EFE.soma(f), ov = f.over || {}, pers = periciasDe(f, true), por = (faz) => Object.fromEntries(pers.map((p) => [p.n, faz(p)]));
+    return Object.assign(ORA.vistaDe({ classe: f.classe, nex: f.nex, pv: st.pv, pvMax: st.pvMax, san: st.san, sanMax: st.sanMax, pe: st.pe, peMax: st.peMax, defesa: N.defesa, desl: Math.max(parseFloat(String(ov.desl != null ? ov.desl : N.desl).replace(',', '.')) || 9, S.deslMin), dt: ov.dtRit != null ? ov.dtRit : N.dt, limPe: ov.peT != null ? ov.peT : N.limPe, attrs: N.attrs, rd: S.rd, vul: S.vul, armas: armasDeCombate(f, N.attrs), graus: por((p) => grauDe(f, p.n)), outros: por((p) => outrosDe(f, p.n)), dados: por((p) => EFE.dadoSoma(f, p.n)), nomePer: por((p) => p.nome) }, 'Você', pers.map((p) => [p.n, p.attr.toLowerCase()])), { eu: true });
+  }
   async usaOraculo(id, r, forma) {
     const c = this.charDe(id), f = c && c.ficha, st = f && this.statusFicha(f), pura = forma.nome === ORA.PURA.nome, circ = pura ? ORA.PURA.circ : parseInt(forma.nome, 10); if (!st) return;
     const nao = ORA.impede(f, circ) || (st.pe < forma.pe ? 'Faltam PE: ' + r.nome + ' custa ' + forma.pe + ' e você tem ' + st.pe + '.' : ''); if (nao) return this.avisaUso(nao);
     const e = await this.janelaOraculo(f, circ, forma.pe, this.cobraOcultismo(id)), c2 = this.charDe(id); if (!e || !c2 || c2.id !== c.id || ORA.erroDe(e, c2.ficha) || ORA.impede(c2.ficha, circ)) return;
     if (e.puro) { this.setFicha(id, (q) => this.ligaPura(q)); ORA.cena(document, 'abre'); return this.avisaUso('A forma pura começou. Este é o turno 1 de ' + ORA.PURA.turnos + '.'); }
     const st2 = this.statusFicha(c2.ficha), san = this.precoOraculo(c2.ficha), m = this.montaOraculo(e), oid = ORA.novoId(); if (st2.pe < forma.pe) return;
-    this.pagaRitual(id, r, forma, { san, fala: m.n + (e.nome ? ', em ' + e.nome : '') + '.' + (e.quando ? ' Fica guardado até: ' + e.quando + '.' : ''), poe: (q) => ORA.poe(q, e, m, san, oid) });
+    this.pagaRitual(id, r, forma, { san, fala: m.n + (e.nome ? ', em ' + e.nome : '') + '.' + (e.quando ? ' Fica guardado até: ' + e.quando + '.' : ''), poe: (q) => ORA.poe(q, e, m, san, oid) }); ORA.lampejo(document, { sinais: m.sinais, puro: !!e.livre });
   }
   disparaOraculo(id, oid) { this.setFicha(id, (f) => { const x = ORA.dispara(f, oid); return x ? this.trocaAtivos(f, x.ativos) : {}; }); }
   fimDaForma(id) { this.setFicha(id, (f) => ({ ativos: ORA.fimPura(f) || f.ativos })); }
@@ -3363,9 +3404,9 @@ class Component extends DCLogic {
   poeDepois(q, p, mais) { p = p || {}; return mais ? { ativos: mais.poe(Object.assign({}, q, p)) } : p; }
   // fora do mapa, quem conta as rodadas é a pessoa: rola e tira o que os itens cobram, e o Oráculo perde um turno
   passaRodada(id) {
-    const c = this.charDe(id), f = c && c.ficha; if (!f) return; const R = EFE.soma(f).rodada, tira = {};
+    const c = this.charDe(id), f = c && c.ficha; if (!f) return; if (ORA.dorme(f) && window.QSMP_MESA && window.QSMP_MESA.aberta && id !== 'remoto' && !(window.QSMP_VOZ && window.QSMP_VOZ.souMestre)) return this.avisaUso('Seu personagem está desacordado. Com o mapa aberto, quem conta esses turnos é o mestre.'); const R = EFE.soma(f).rodada, tira = {};
     ['pv', 'san'].forEach((k) => R[k].forEach((x) => { const m = /^(\d*)d(\d+)([+-]\d+)?$/.exec(x.v); tira[k] = (tira[k] || 0) + (m ? this.rollDice(x.nome + (k === 'pv' ? ', PV' : ', Sanidade'), +m[1] || 1, +m[2], +(m[3] || 0), 'sum') : +x.v || 0); }));
-    this.setFicha(id, (q) => { const s0 = this.statusFicha(q); if (!s0) return {}; const at = Object.assign({}, q.atual || {}); Object.keys(tira).forEach((k) => { at[k] = s0[k] - Math.max(0, tira[k]); if (k === 'pv') gastaExtra(at, s0.pv, s0.pvx); at[k] = Math.max(0, at[k]); }); const g = Object.assign({}, q, { atual: at }), a = this.fimTurnoOraculo(g) || {}, g2 = Object.assign({}, g, a), foi = ORA.puro(g) && !ORA.puro(g2); return Object.assign({ atual: at }, a, foi ? {} : this.passaOraculo(g2)); }); // primeiro acaba o que foi marcado para o fim do turno
+    this.setFicha(id, (q) => { const s0 = this.statusFicha(q); if (!s0) return {}; const at = Object.assign({}, q.atual || {}); Object.keys(tira).forEach((k) => { at[k] = s0[k] - Math.max(0, tira[k]); if (k === 'pv') gastaExtra(at, s0.pv, s0.pvx); at[k] = Math.max(0, at[k]); }); const g = Object.assign({}, q, { atual: at }), a = this.fimTurnoOraculo(g) || {}, g2 = Object.assign({}, g, a), foi = ORA.puro(g) && !ORA.puro(g2); return Object.assign({ atual: at }, a, foi ? {} : this.passaOraculo(g2, true)); }); // primeiro acaba o que foi marcado para o fim do turno
     const eraPura = ORA.puro(f), d = this.charDe(id); if (eraPura && d && !ORA.puro(d.ficha)) ORA.cena(document, 'fecha');
   }
   // o que aparece dentro de uma linha aberta: livro, o que soma sozinho, escolhas e botões. muda(fn) troca o que é guardado
@@ -3374,7 +3415,7 @@ class Component extends DCLogic {
     const e = EFE.escDe(tipo, alvo, f); if (e) { const ops = EFE.opcoesEsc(e, f); g.push({ titulo: { pericia: e.n > 1 ? 'Quais perícias? Escolha ' + e.n : 'Qual perícia?', elemento: 'Qual elemento?', ritual: ops.length ? 'Qual ritual?' : 'Ponha um ritual na ficha para escolher', arma: ops.length ? 'Qual arma?' : 'Ponha uma arma no inventário para escolher', item: ops.length ? 'Qual item?' : 'Ponha no inventário um item que sirva para escolher' }[e.t], chips: ops.map((o) => chip((periciasDe(f, true).find((p) => p.n === o) || { nome: o }).nome, esc.indexOf(o) >= 0, () => { let l = esc.indexOf(o) >= 0 ? esc.filter((q) => q !== o) : esc.concat([o]); if (l.length > e.n) l = l.slice(-e.n); const ja = e.t === 'pericia' && l.indexOf(o) >= 0 && grauDe(f, o) > 0; muda((h) => Object.assign({}, h, { esc: l, ja: (h.ja || []).filter((q) => q !== o).concat(ja ? [o] : []) })); })) }); }
     const d = tipo === 'hab' ? EFE.daHab(x) : null; if (d && (d.af || d.usosAf || d.opAf)) g.push({ titulo: 'Afinidade com o elemento', chips: [chip('Tenho afinidade', !!x.af, () => muda((h) => Object.assign({}, h, { af: !h.af })))] });
     const usos = tipo === 'origem' && !(origemDe(f) || {}).auto && !((f.origemEd || {}).usos || []).length ? [] : EFE.usosDe(tipo, alvo || '', f);
-    if (usos.length) g.push({ titulo: 'Usar', chips: usos.map((u) => { const custo = [u.pe && u.pe + ' PE', u.pv && u.pv + ' PV', u.san && u.san + ' de Sanidade', u.maisPe && 'sobe a cada uso no dia', u.prova && u.prova.per + ' DT ' + (u.prova.dt + u.prova.mais * Math.min(20, ((f.usosDia || {})[this.contaDe(item, u)] || 0) % 90)), u.sorte && 'rola 1d' + u.sorte.d, u.max && ((f.usosCena || {})[this.contaDe(item, u)] || 0) + ' de ' + u.max + ' nesta cena', u.carga && ((n) => n > 0 ? 'óleo para ' + n + (n > 1 ? ' cenas' : ' cena') : 'sem óleo')(u.carga - ((item || {}).gasto || 0)), u.tira && 'gasta o item', u.descanso && (f.usosDescanso || {})[(item && (item.base || item.nome)) || u.n] && 'só depois de um interlúdio com descanso', u.sao && this.statusFicha(f).san <= 0 && 'não funciona com 0 de Sanidade'].filter(Boolean).join(', '); return Object.assign(chip(u.n + (custo ? ' · ' + custo : ''), false, () => this.usaEfeito(id, u, esc, item), EFE.diz(u.ef, esc)), { press: undefined }); }) });
+    if (usos.length) g.push({ titulo: 'Usar', chips: usos.filter((u) => !u.zeraTotal || (f.usosTotal || {})[(item || {}).base || (item || {}).nome]).map((u) => { const custo = [u.pe && u.pe + ' PE', u.pv && u.pv + ' PV', u.san && u.san + ' de Sanidade', u.maisPe && 'sobe a cada uso no dia', u.prova && u.prova.per + ' DT ' + (u.prova.dt + u.prova.mais * Math.min(20, ((f.usosDia || {})[this.contaDe(item, u)] || 0) % 90)), u.sorte && 'rola 1d' + u.sorte.d, u.max && ((f.usosCena || {})[this.contaDe(item, u)] || 0) + ' de ' + u.max + ' nesta cena', u.carga && ((n) => n > 0 ? 'óleo para ' + n + (n > 1 ? ' cenas' : ' cena') : 'sem óleo')(u.carga - ((item || {}).gasto || 0)), u.tira && 'gasta o item', u.descanso && (f.usosDescanso || {})[(item && (item.base || item.nome)) || u.n] && 'só depois de um interlúdio com descanso', u.imune && ((n) => n >= u.imune ? 'seu corpo ficou imune' : n ? n + ' de ' + u.imune + ' até a imunidade' : '')((f.usosTotal || {})[item.base || item.nome] || 0), u.sao && this.statusFicha(f).san <= 0 && 'não funciona com 0 de Sanidade'].filter(Boolean).join(', '); return Object.assign(chip(u.n + (custo ? ' · ' + custo : ''), false, () => this.usaEfeito(id, u, esc, item), EFE.diz(u.ef, esc)), { press: undefined }); }) });
     return g;
   }
   dizRd(S) {
@@ -3966,7 +4007,7 @@ class Component extends DCLogic {
       shDef: def, shEquip: String(eq), shOutros: String(ou), shDefMais: SO.def ? (SO.def > 0 ? '+ ' : '− ') + Math.abs(SO.def) : '', shDefDe: (SO.fontes.def || []).map((x) => x[0] + ' ' + (x[1] > 0 ? '+' : '−') + Math.abs(x[1])).concat(NU.equipAuto && SO.vestidas.length ? ['equipamento: ' + SO.vestidas.join(' e ')] : []).join(', '), selTudo: (e) => { try { e.target.select(); } catch (x) {} },
       shRd: this.dizRd(SO),
       shMald: (() => { const m = EFE.maldicoes(f), l = Object.keys(m); return l.length ? l.map((e) => m[e] + ' de ' + e).join(', ') + '.' + (m.Medo ? ' O preço dos itens de Medo é o mestre quem decide.' : '') : ''; })(),
-      shPreco: Object.entries(EFE.preco(f)).map(([a, v]) => ({ nome: 'Falhei em teste de ' + EFE.ATRIBUTOS[a] + ' · −' + v + ' de Sanidade', usa: () => this.pagaPreco(id, a) })), shUsosDesc: Object.keys(f.usosDescanso || {}).length > 0, descansou: () => this.setFicha(id, () => ({ usosDescanso: {} })), shUsosCena: Object.keys(f.usosCena || {}).length > 0, novaCena: () => this.setFicha(id, () => ({ usosCena: {} })), shUsosDia: Object.keys(f.usosDia || {}).some((k) => k[0] !== '*'), novoDia: () => this.setFicha(id, (q) => ({ usosDia: Object.fromEntries(Object.entries(q.usosDia || {}).filter((x) => x[0][0] === '*')) })),
+      shPreco: Object.entries(EFE.preco(f)).map(([a, v]) => ({ nome: 'Falhei em teste de ' + EFE.ATRIBUTOS[a] + ' · −' + v + ' de Sanidade', usa: () => this.pagaPreco(id, a) })), shUsosDesc: Object.keys(f.usosDescanso || {}).length > 0, descansou: () => this.setFicha(id, (q) => Object.assign(this.fimDaCena(q, true), { usosDescanso: {} })), shUsosCena: Object.keys(f.usosCena || {}).length > 0 || (f.ativos || []).some((a) => a.cena), novaCena: () => this.setFicha(id, (q) => this.fimDaCena(q)), shUsosDia: Object.keys(f.usosDia || {}).some((k) => k[0] !== '*') || (f.fimDoDia || []).length > 0 || (f.ativos || []).some((a) => a.dia), novoDia: () => this.setFicha(id, (q) => this.fimDoDia(q)),
       shRodada: [['pv', 'PV'], ['san', 'de Sanidade']].flatMap((q) => SO.rodada[q[0]].map((x) => '−' + x.v + ' ' + q[1] + ' (' + x.nome + ')')).join(', '), passaRodada: () => this.passaRodada(id),
       shOraculo: ORA.daFicha(f).map((a) => ({ nome: (a.or.para ? 'Em ' + a.or.para + ': ' : a.or.alvo ? 'De outra pessoa: ' : '') + a.n, quando: ORA.faltam(a), minha: !!a.or.oid && !a.or.alvo && !a.or.fim, marcada: !!a.or.fim, mantem: () => (a.or.puro ? this.fimDaForma(id) : this.fimOraculo(id, a.or.oid, null)), solta: (!a.or.oid && !a.or.puro) || !!a.or.alvo, tem: !!(a.or.quando || a.or.puro) && !a.or.fim, diz: a.or.puro ? 'Encerrar e pagar o preço' : 'Aconteceu, começar agora', faz: () => (a.or.puro ? this.fimDaForma(id) : this.disparaOraculo(id, a.or.oid)), cancela: () => this.fimOraculo(id, a.or.oid, false), reverte: () => this.fimOraculo(id, a.or.oid, true), volta: 'Reverter' + (a.or.pago > 1 ? ' (+' + Math.floor(a.or.pago / 2) + ' de Sanidade)' : ''), tira: () => this.setFicha(id, (q) => this.desliga(q, a.id)) })), shTemOraculo: ORA.daFicha(f).length > 0, shPura: ORA.puro(f) > 0 && id !== 'remoto', shPuraDiz: ORA.PURA.nome + ', ' + (ORA.puro(f) > 1 ? 'faltam ' + ORA.puro(f) + ' turnos' : 'último turno'), shOraConta: ORA.daFicha(f).some((a) => a.or.turnos) && !SO.rodada.pv.length && !SO.rodada.san.length,
       shAtivos: (f.ativos || []).filter((a) => !a.or).map((a) => ({ nome: a.n, dica: (EFE.diz(a.ef) || 'ligado') + (a.dur === 'teste' ? ', no próximo teste' : ', até encerrar'), tag: EFE.diz(a.ef), fim: () => this.setFicha(id, (q) => this.desliga(q, a.id)) })), shTemAtivos: (f.ativos || []).some((a) => !a.or), usoAviso: s.usoAviso || '',
@@ -4461,7 +4502,7 @@ class Component extends DCLogic {
               ...this.valsVoz(),
               abrirTrilha: () => this.setState({ livroAba: 'trilha' }),
               temBreve: !!s.lvBreve, breveTxt: (s.lvBreve || '') + ': em breve',
-              abrirCine: () => this.setState({ livroAba: 'cine' }), cineRef: this.cineRef || (this.cineRef = (el) => { if (window.QSMP_CINE) window.QSMP_CINE.painel(el, this.vozCodigo, () => this.setState({ livroOpen: false })); }), abrirPistas: () => { this.setState({ livroOpen: false }); this.abrirPistas(this.vozCodigo); }, abrirCel: () => { this.setState({ livroOpen: false }); this.valsCelular(this.vozCodigo).abrir(); },
+              abrirCine: () => this.setState({ livroAba: 'cine' }), cineRef: this.cineRef || (this.cineRef = (el) => { if (window.QSMP_CINE) window.QSMP_CINE.painel(el, this.vozCodigo, () => this.setState({ livroOpen: false })); }), abrirPistas: () => { this.setState({ livroOpen: false }); this.abrirPistas(this.vozCodigo); }, abrirLojas: () => { this.setState({ livroOpen: false }); this.abrirLojas(this.vozCodigo); }, abrirCel: () => { this.setState({ livroOpen: false }); this.valsCelular(this.vozCodigo).abrir(); },
               abrirSound: () => { this.setState({ livroAba: 'sound' }); if (window.QSMP_TRILHA) window.QSMP_TRILHA.aquecer(); },
               ...this.valsMesa(souMestre),
               abrirTela: () => this.setState({ livroAba: 'tela' }), livroVoltar: () => this.setState({ livroAba: null }),
@@ -4632,6 +4673,7 @@ class Component extends DCLogic {
           pcJoinLive: () => cur && this.joinLive(cur),
           pcHasChar: hasChar && !s.pcTrocar, pcVer: vendo && !s.pcTrocar, pcPodeVer: !hasChar && !vendo, pcSoVer: () => cur && this.assistirCamp(cur), pcChoosing: !!cur && (!(hasChar || vendo) || s.pcTrocar), pcCanCancel: (hasChar || vendo) && s.pcTrocar,
           pcCharNome: meM ? meM.nome || '' : '', pcCharSub: meM ? meM.sub || '' : '', pcCharFoto: meM ? meM.foto || '' : '', pcCharHasFoto: !!(meM && meM.foto), pcCharNoFoto: !(meM && meM.foto), pcCharIni: ((meM && meM.nome) || '?').charAt(0).toUpperCase(),
+          pcEquipar: meM ? window.QSMP_PREPARO.botaoJogador(this, s.chars.find((c) => c.id === meM.charId)) : null,
           pcOpenFicha: () => { if (!meM) return; const ch = s.chars.find((c) => c.id === meM.charId); if (!ch) return; if (ch.ficha && (!ch.ficha.etapa || ch.ficha.etapa === 'pronta')) this.openFicha(ch.id); else this.startFicha(ch.id); },
           pcTrocar: () => this.setState({ pcTrocar: true }), pcCancelTrocar: () => this.setState({ pcTrocar: false }),
           pcRemoveChar: () => cur && this.setPCampChar(cur, null),
@@ -4655,16 +4697,11 @@ class Component extends DCLogic {
       camps: s.camps.map((c) => ({ nome: c.nome, desc: c.desc || 'Sem descrição', capa: c.capa, hasCapa: !!c.capa, noCapa: !c.capa, sistema: SYS.ordem, open: () => this.openCamp(c.id), askDelete: () => this.setState({ delId: c.id, delText: '' }) })),
       bookStyle: 'position:relative;width:min(960px,100%);aspect-ratio:960/600;transform-style:preserve-3d;' + (s.bookAnim === 'out' ? 'animation:bookOut .75s cubic-bezier(.5,0,.75,0) both' : s.bookAnim === 'back' ? 'animation:bookBack .8s cubic-bezier(.2,.7,.2,1) both' : 'animation:bookIn 2.5s cubic-bezier(.5,0,.15,1) .35s both'),
       inCamp: s.inCamp && !!oc,
-      abrirGuia: this.abrirGuia, campPistas: () => this.abrirPistas(this.campCode()), campCel: this.valsCelular(this.campCode()),
+      abrirGuia: this.abrirGuia, campPistas: () => this.abrirPistas(this.campCode()), campLojas: () => this.abrirLojas(this.campCode()), campCel: this.valsCelular(this.campCode()),
       campRegra: this.regraOcultismo(oc),
-      campChars: ((oc && oc.membros) || []).map((m) => { const has = m.charId != null, ask = s.mRemove === m.email; return { nome: has ? m.nome : m.espectador ? 'espectador' : 'sem personagem', foto: has ? (m.foto || '') : '', hasFoto: has && !!m.foto, noFoto: !(has && m.foto), ini: has ? (m.nome || '?').charAt(0).toUpperCase() : '·', sub: has ? (m.sub || 'sem ficha') : m.espectador ? 'entra na call só para assistir' : 'ainda escolhendo quem vai jogar', jogador: (m.jogador || '').toUpperCase(), temFicha: has, fichaTitle: 'Abrir e editar a ficha de ' + (m.nome || ''), verFicha: () => this.abrirFichaRemota(oc.codigo, m.email, m.jogador || m.nome), rmLabel: ask ? 'confirmar remoção' : 'remover', rmStyle: ask ? 'color:#F0565B' : '', remove: () => { if (!ask) { this.setState({ mRemove: m.email }); return; } this.updCamp(this.state.email, oc.id, (c) => Object.assign(c, { membros: (c.membros || []).filter((x) => x.email !== m.email) })); this.setState({ mRemove: null }); } }; }),
-      campCharCount: ((oc && oc.membros) || []).length, campNoChars: !((oc && oc.membros) || []).length,
+      ...window.QSMP_PREPARO.vals(this, { OP, EFE }, oc),
       campNome: oc ? oc.nome : '', campDesc: oc ? oc.desc : '', campHasDesc: !!(oc && oc.desc), campCapa: oc ? oc.capa : '', campHasCapa: !!(oc && oc.capa),
       closeCamp: () => this.closeCamp(),
-      invite: () => this.setState({ inviteCode: this.campCode() }),
-      hasInvite: !!s.inviteCode, inviteCode: s.inviteCode,
-      inviteLinkLabel: s.linkCopied ? 'link copiado' : 'Copiar link de convite',
-      copyInviteLink: () => { const url = location.origin + location.pathname + '#c=' + this.state.inviteCode; try { navigator.clipboard.writeText(url); } catch (e) {} this.setState({ linkCopied: true }); this.timers.push(setTimeout(() => this.setState({ linkCopied: false }), 1600)); },
       noop: () => {},
       editing: s.editing, notEditing: !s.editing, editName: s.editName,
       startEdit: () => this.startEdit(),
@@ -4759,8 +4796,8 @@ class Component extends DCLogic {
           retOn: ret ? 'true' : 'false',
           flipRetorno: () => this.setVz({ retorno: !ret }),
           retTrack: this.swTrack(ret), retKnob: this.swKnob(ret),
-          nsOpts: [['ia', 'IA'], ['nav', 'Navegador'], ['off', 'Desligada']].map((o) => ({ label: o[1], on: ns === o[0] ? 'true' : 'false', pick: () => this.setVz({ ns: o[0], noise: o[0] !== 'off' }), style: this.segSt(ns === o[0]) })),
-          nsHint: ns === 'ia' ? (V && V.temMic && !V.ruidoIA ? 'A IA não carregou neste navegador; o som segue sem filtro.' : 'RNNoise no seu PC: corta teclado, ventilador e barulho de fundo.') : ns === 'nav' ? 'Filtro leve do próprio navegador. Use se a IA deixar a voz robótica.' : 'Som cru do microfone. Bom para microfone de estúdio em sala silenciosa.',
+          nsOpts: [['ia', 'IA forte'], ['leve', 'IA leve'], ['nav', 'Navegador'], ['off', 'Desligada']].map((o) => ({ label: o[1], on: ns === o[0] ? 'true' : 'false', pick: () => this.setVz({ ns: o[0], noise: o[0] !== 'off' }), style: this.segSt(ns === o[0]) })),
+          nsHint: ns === 'ia' ? (V && V.temMic && !V.ruidoIA ? 'A IA não carregou neste navegador; o som segue sem filtro.' : V && V.ruidoForte === 'nao' ? 'Este PC não deu conta da IA forte, então a leve assumiu.' : V && V.temMic && V.ruidoForte === 'vindo' ? 'Baixando a IA forte (12 MB, só na primeira vez). Até lá, a leve cuida do ruído.' : 'DeepFilterNet3 no seu PC: corta teclado, ventilador e barulho da rua, e mantém a voz natural.') : ns === 'leve' ? 'RNNoise no seu PC: gasta menos. Use se o PC for fraco ou a voz falhar.' : ns === 'nav' ? 'Filtro leve do próprio navegador. Use se a IA deixar a voz robótica.' : 'Som cru do microfone. Bom para microfone de estúdio em sala silenciosa.',
           kbpsOpts: [[64, 'Normal'], [96, 'Alta'], [128, 'Muito alta'], [160, 'Máxima']].map((o) => ({ label: o[1], on: kb === o[0] ? 'true' : 'false', pick: () => this.setVz({ kbps: o[0] }), style: this.segSt(kb === o[0]) })),
           hasPeerVols: peersV.length > 0,
           peerVols: peersV.map((p) => { const v = (s.vz.vols || {})[p.nome]; const val = v == null ? 100 : v; return { nome: p.nome, v: val, label: 'Volume de ' + p.nome, set: (e) => this.setVz({ vols: Object.assign({}, this.state.vz.vols || {}, { [p.nome]: +e.target.value }) }) }; }),

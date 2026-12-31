@@ -1,10 +1,11 @@
 // Voz, câmera e tela da sessão, direto entre os PCs (WebRTC), sem servidor.
 // O microfone passa por uma cadeia no próprio PC:
-//   microfone -> supressão de ruído (IA RNNoise, do navegador ou nenhuma) -> volume -> portão (detecção de voz / apertar para falar) -> envio
+//   microfone -> supressão de ruído (IA forte DeepFilterNet3, IA leve RNNoise, do navegador ou nenhuma) -> volume -> portão (detecção de voz / apertar para falar) -> envio
 // A mesma cadeia alimenta o medidor e o "ouvir minha voz".
 import { joinRoom } from 'trystero';
 import { religar } from './religar.js';
 import { RnnoiseWorkletNode, loadRnnoise } from '../vendor/noise/index.js';
+import { cadeia3, lugar } from './espacial.js';
 
 const APP_ID = 'kauaviitor.github.io/qsmp';
 const base = new URL('../vendor/noise/', import.meta.url).href;
@@ -61,7 +62,8 @@ function normCfg(vz) {
 
 // ---------- cadeia do microfone ----------
 let ac = null, wasm = null;
-const pipe = { raw: null, src: null, rn: null, gain: null, an: null, gate: null, dest: null, mon: null, monDest: null, monAudio: null, ok: false, ia: false };
+const pipe = { raw: null, src: null, rn: null, gain: null, an: null, gate: null, dest: null, mon: null, monDest: null, monAudio: null, ok: false, ia: false, forte: false };
+let forte = null, forteNao = false;   // forte = o filtro DeepFilterNet3, um só enquanto a página vive (a memória dele não é devolvida); forteNao = este PC não dá conta
 let gateAberto = false, gateAte = 0, ptt = false, nivelDb = -100;
 
 function ctx() {
@@ -88,6 +90,7 @@ function base_() {
   // atraso curto: o portão abre antes da voz chegar, então o começo das palavras não é cortado
   pipe.delay = a.createDelay(0.2); pipe.delay.delayTime.value = 0.04;
   pipe.gain.connect(pipe.hp); pipe.hp.connect(pipe.comp);
+  pipe.cru = a.createAnalyser(); pipe.cru.fftSize = 1024; pipe.cru.smoothingTimeConstant = 0; pipe.hp.connect(pipe.cru);   // antes do compressor: o medidor de barulho precisa da diferença entre sussurro e grito
   pipe.comp.connect(pipe.an);
   // vozes do mestre (src/vozfx.js) entram entre o atraso e o portão
   pipe.fxIn = a.createGain(); pipe.fxOut = a.createGain();
@@ -117,9 +120,11 @@ async function abrirMic() {
   const a = ctx();
   pipe.raw = raw;
   pipe.src = a.createMediaStreamSource(raw);
-  pipe.ia = false;
+  pipe.ia = pipe.forte = false;
   let no = pipe.src;
-  if (c.ns === 'ia') {
+  // o microfone entra na hora pela IA leve; a forte são 12 MB na primeira vez e assume quando terminar de baixar
+  if (c.ns === 'ia' && !forteNao) { if (forte && forte.pronto) { no.connect(forte.node); no = forte.node; pipe.ia = pipe.forte = true; } else prepararForte(); }
+  if (!pipe.forte && (c.ns === 'ia' || c.ns === 'leve')) {
     try {
       if (!wasm) {
         wasm = await loadRnnoise({ url: base + 'rnnoise.wasm', simdUrl: base + 'rnnoise_simd.wasm' });
@@ -138,11 +143,37 @@ async function abrirMic() {
   laçoPortao();
 }
 
+// ---------- supressão forte (DeepFilterNet3, em vendor/dfn) ----------
+function prepararForte() {
+  if (forte || forteNao) return;
+  const f = forte = { node: null, pronto: false };
+  (async () => {
+    const { createDeepFilterNetAudioWorklet } = await import('../vendor/dfn/index.js');
+    const x = await createDeepFilterNetAudioWorklet(ctx(), { pauseGateLookaheadFrames: 1, onOverload: () => largarForte('PC sem folga') });
+    f.node = x.node; await x.ready; f.pronto = true;
+    if (pipe.ok && cfg.ns === 'ia') usarForte();
+  })().catch((e) => { largarForte(e); });
+}
+// entra no lugar da leve sem reabrir o microfone
+function usarForte() {
+  if (!pipe.src || pipe.forte || !forte || !forte.pronto) return;
+  try { pipe.src.disconnect(); } catch (e) {}
+  if (pipe.rn) { try { pipe.rn.disconnect(); pipe.rn.destroy(); } catch (e) {} pipe.rn = null; }
+  pipe.src.connect(forte.node); forte.node.connect(pipe.gain); pipe.ia = pipe.forte = true; notify();
+}
+// não carregou ou o PC não acompanha: volta para a leve e não tenta de novo até recarregar a página
+function largarForte(motivo) {
+  console.warn('QSMP: supressão forte desligada', motivo); forteNao = true;
+  const usava = pipe.forte; if (forte && forte.node) { try { forte.node.disconnect(); } catch (e) {} } forte = null;
+  if (usava && pipe.ok) abrirMic().then(notify).catch((e) => console.warn(e)); else notify();
+}
+
 function fecharFrente() {
+  if (forte && forte.node) { try { forte.node.disconnect(); } catch (e) {} }
   if (pipe.rn) { try { pipe.rn.disconnect(); pipe.rn.destroy(); } catch (e) {} pipe.rn = null; }
   if (pipe.src) { try { pipe.src.disconnect(); } catch (e) {} pipe.src = null; }
   if (pipe.raw) { pipe.raw.getTracks().forEach((t) => t.stop()); pipe.raw = null; }
-  pipe.ok = false; pipe.ia = false;
+  pipe.ok = false; pipe.ia = pipe.forte = false;
 }
 
 function aplicarAjustes() {
@@ -156,6 +187,18 @@ function aplicarAjustes() {
 // limiar da detecção de voz: sensibilidade 100 abre com quase nada, 0 só com voz alta
 const limiarDb = () => -75 + (100 - cfg.sens) * 0.55;
 
+// ---------- medidor de barulho (cenas de furtividade) ----------
+// 50 é a fala normal da própria pessoa, aprendida enquanto o medidor está desligado. Assim um microfone alto não vira grito
+let falaNormal = -26, potencia = 1e-9, medindo = false, bufCru = null;
+try { const v = parseFloat(localStorage.getItem('qsmp.voz.normal')); if (v > -60 && v < -5) falaNormal = v; } catch (e) {}
+function ouvirBarulho() {
+  bufCru = bufCru || new Float32Array(1024); pipe.cru.getFloatTimeDomainData(bufCru);
+  let s = 0; for (let i = 0; i < bufCru.length; i++) s += bufCru[i] * bufCru[i];
+  s /= bufCru.length; potencia += (s - potencia) * (s > potencia ? 0.22 : 0.05);
+  if (!medindo && room && gateAberto && nivelDb > limiarDb()) falaNormal = Math.max(-50, Math.min(-10, falaNormal + (10 * Math.log10(potencia + 1e-12) - falaNormal) * 0.002));
+}
+const barulhoAgora = () => (pipe.ok && gateAberto ? Math.max(0, Math.min(100, Math.round(50 + (10 * Math.log10(potencia + 1e-12) - falaNormal) * 2.4))) : 0);
+
 let laçoAtivo = false, gravando = false;
 function laçoPortao() {
   if (laçoAtivo) return;
@@ -166,6 +209,7 @@ function laçoPortao() {
     pipe.an.getFloatTimeDomainData(buf);
     let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
     nivelDb = 10 * Math.log10(s / buf.length + 1e-12);
+    ouvirBarulho();
     const agora = performance.now();
     let abrir;
     if (!micOn || gravando || euCalado()) abrir = false;
@@ -232,10 +276,14 @@ function receberCalados(lista) {
   if (antes !== euCalado() && info) info.send(meuEstado());
   notify();
 }
+// áudio 3D (mesa/voz3.js): null desligado, ou { l: { peerId: { g, x, z, f } }, amb }. Só entre jogadores: o mestre e quem assiste ouvem todos, e todos ouvem o mestre
+let esp = null;
+const no3d = (p) => !!esp && euInfo.papel === 'JOGADOR' && p.papel === 'JOGADOR';
+const perto = (p) => (no3d(p) && p.esp ? p.esp.g : 1);
 function volPessoa(p) {
   if (forado(p) || calado(p)) return 0;
   const v = cfg.vols[p.nome];
-  return Math.min(1, (cfg.outVol / 100) * ((v == null ? 100 : v) / 100)) * cineVol;
+  return Math.min(1, (cfg.outVol / 100) * ((v == null ? 100 : v) / 100)) * cineVol * perto(p);
 }
 // durante uma cinematic as vozes e o som da tela abaixam aos poucos, e voltam depois
 function baixarVozes(on) {
@@ -253,10 +301,12 @@ function baixarVozes(on) {
 //   agua = som abafado que o mestre liga (desmaio, explosão), vale para todas as vozes
 //   fundo = meu personagem está desacordado; longe = está com a vida baixa. A voz do mestre continua limpa, para ele poder narrar
 let abafado = false, ouvido = '', tSeco = 0, tLimpa = 0;
-const FORCA = { agua: 1.3, fundo: 2.2, longe: 1.1 };
-const modoDe = (p) => (abafado ? 'agua' : p.papel && p.papel !== 'MESTRE' ? ouvido : '');
+//   3d = a voz vem do lado do token (src/espacial.js)
+const FORCA = { agua: 1.3, fundo: 2.2, longe: 1.1, '3d': 1.15 };
+const modoDe = (p) => (abafado ? 'agua' : (p.papel && p.papel !== 'MESTRE' && ouvido) || (no3d(p) && p.esp ? '3d' : ''));
 const volAgora = (p) => volPessoa(p) * (p.seco == null ? 1 : p.seco);
 function cadeia(a, modo, stream) {
+  if (modo === '3d') return cadeia3(a, stream);
   const src = a.createMediaStreamSource(stream), g = a.createGain(), fontes = []; g.gain.value = 0; g.connect(a.destination);
   const filtro = (tipo, hz) => { const f = a.createBiquadFilter(); f.type = tipo; f.frequency.value = hz; f.Q.value = 0.6; return f; };
   if (modo === 'longe') {
@@ -276,8 +326,8 @@ function molhar(p) {
   if (!p.audio || !p.audio.srcObject) return;
   const m = modoDe(p);
   try {
-    if (m && !(p.ab && p.ab[m])) (p.ab = p.ab || {})[m] = cadeia(ctx(), m, p.audio.srcObject);
-    for (const k in p.ab || {}) p.ab[k].g.gain.setTargetAtTime(k === m && !deaf ? volPessoa(p) * FORCA[k] : 0, ctx().currentTime, k === m ? 0.3 : 0.8);
+    if (m && !(p.ab && p.ab[m])) { (p.ab = p.ab || {})[m] = cadeia(ctx(), m, p.audio.srcObject); if (m === '3d') p.ab[m].mover(p.esp); }   // volta de outro efeito já no lugar certo
+    for (const k in p.ab || {}) p.ab[k].g.gain.setTargetAtTime(k === m && !deaf ? volPessoa(p) * FORCA[k] : 0, ctx().currentTime, deaf ? 0.03 : k === m ? 0.3 : 0.8);
   } catch (e) {}
   if (alvoSeco(p) !== (p.seco == null ? 1 : p.seco)) andarSeco();
 }
@@ -298,8 +348,18 @@ function andarSeco() {
   }, 50);
 }
 function mudarOuvido() {
-  if ((abafado || ouvido) && ctx().setSinkId) ctx().setSinkId(cfg.output && cfg.output !== 'default' ? cfg.output : '').catch(() => {});
+  if ((abafado || ouvido || esp) && ctx().setSinkId) ctx().setSinkId(cfg.output && cfg.output !== 'default' ? cfg.output : '').catch(() => {});
   for (const p of pessoas.values()) molhar(p);
+  somDoLugar();
+}
+function somDoLugar() { if (ac) lugar(ac, esp && euInfo.papel === 'JOGADOR' ? esp.amb : null, deaf ? 0 : Math.min(1, cfg.outVol / 100) * cineVol, abafado || ouvido === 'fundo'); }
+function porEspaco(d) {
+  const antes = esp; if (!d && !antes) return; esp = d || null;
+  for (const [id, p] of pessoas) {
+    const n = (esp && esp.l[id]) || null, v = p.esp, mudou = !n !== !v || (n && (Math.abs(n.g - v.g) > 0.004 || Math.abs(n.x - v.x) + Math.abs(n.z - v.z) > 0.01 || Math.abs(n.f - v.f) > 60));
+    if (!mudou) continue; p.esp = n; if (p.audio) p.audio.volume = volAgora(p); molhar(p); if (n && p.ab && p.ab['3d']) p.ab['3d'].mover(n);
+  }
+  if (!antes !== !esp) mudarOuvido(); else somDoLugar();
 }
 function abafarVozes(on) { if (on === abafado) return; abafado = on; mudarOuvido(); }
 function tocar(p) {
@@ -313,6 +373,7 @@ function atualizarSaidas() {
     if (p.audio) { p.audio.muted = deaf; p.audio.volume = volAgora(p); molhar(p); }
     if (p.telaAudio) { p.telaAudio.muted = deaf; p.telaAudio.volume = Math.min(1, cfg.outVol / 100) * cineVol; }
   }
+  somDoLugar();
 }
 
 // ---------- qualidade dos envios ----------
@@ -399,6 +460,7 @@ export const Voz = {
   desistirDaEspera() { if (esperando && room && fimFn) { esperando = 0; fimFn(); } },
   get on() { return !!room; },
   get ruidoIA() { return pipe.ia; },
+  get ruidoForte() { return pipe.forte ? 'sim' : forteNao ? 'nao' : 'vindo'; },
   get temMic() { return pipe.ok; },
   get extra() { return euExtra; },
   get testando() { return !room && pipe.ok; },
@@ -428,6 +490,10 @@ export const Voz = {
   abafar(on) { abafarVozes(!!on); },
   // como o meu personagem ouve os outros: '' normal, 'fundo' desacordado, 'longe' com a vida baixa
   ouvido(m) { if (m === ouvido) return; ouvido = m; mudarOuvido(); },
+  // áudio 3D e medidor de barulho: quem chama é a mesa de mapas
+  espaco(d) { porEspaco(d); },
+  quem() { return [...pessoas].map(([id, p]) => ({ id, papel: p.papel, email: emailDe(p) || p.email || '' })); },
+  barulho(medir) { if (!!medir !== medindo) { medindo = !!medir; if (medindo) { try { localStorage.setItem('qsmp.voz.normal', falaNormal.toFixed(1)); } catch (e) {} } } return { v: barulhoAgora(), mudo: !pipe.ok || !micOn || euCalado() }; },
   // cinematic: o mestre manda a cena para todos (ou para uma pessoa); o jogador só responde que está pronto
   ligarCine(c) { cine = c; },
   mandarCine(d, peerId) { if (cineAcao) cineAcao.send(d, peerId ? { target: peerId } : {}); },
@@ -440,7 +506,7 @@ export const Voz = {
   get codigo() { return codigoSala; },
   get saidaSom() { return { surdo: deaf, geral: Math.min(1, cfg.outVol / 100), saida: cfg.output }; },
   get souMestre() { return !!room && euInfo.papel === 'MESTRE'; },
-  get alguemFala() { if (!room) return false; if (gateAberto && micOn) return true; for (const p of pessoas.values()) if (p.falando) return true; return false; },
+  get alguemFala() { if (!room) return false; if (gateAberto && micOn) return true; for (const p of pessoas.values()) if (p.falando && perto(p) > 0.02) return true; return false; },
   // durante a pausa o som da tela compartilhada fica mudo
   mutarTela(on) { for (const p of pessoas.values()) if (p.telaAudio) p.telaAudio.muted = !!on; },
 
@@ -567,7 +633,7 @@ export const Voz = {
       else if (tipo === 'tela') {
         p.telaStream = stream;
         if (stream.getAudioTracks().length) { p.telaAudio = p.telaAudio || new Audio(); p.telaAudio.autoplay = true; aplicarSaida(p.telaAudio); p.telaAudio.srcObject = stream; p.telaAudio.muted = deaf; }
-      } else { secar(p); tocar(p); p.audio.srcObject = stream; p.an = analisador(stream); molhar(p); }
+      } else { secar(p); tocar(p); p.audio.srcObject = stream; p.an = analisador(stream); molhar(p); if (p.esp && p.ab && p.ab['3d']) p.ab['3d'].mover(p.esp); }
       pessoas.set(peerId, p);
       notify();
     });
@@ -586,7 +652,7 @@ export const Voz = {
     trilhaAcao = null; efeitoAcao = null; trilhaEspera.clear(); if (trilha) trilha.receber(null);
     rolaAcao = null; calarAcao = null; calados = new Set(); mesaAcao = null; mesaImgAcao = null; mesaEspera = []; if (mesa) mesa.acabou();
     cineAcao = null; cineMusAcao = null; if (cine) cine.acabou(); clearInterval(tCine); cineVol = 1;
-    abafado = false; ouvido = ''; clearInterval(tSeco); tSeco = 0; clearTimeout(tLimpa); segredo = null; gravando = false;
+    porEspaco(null); medindo = false; abafado = false; ouvido = ''; clearInterval(tSeco); tSeco = 0; clearTimeout(tLimpa); segredo = null; gravando = false;
     for (const p of pessoas.values()) { secar(p); if (p.audio) { p.audio.pause(); p.audio.srcObject = null; } if (p.telaAudio) { p.telaAudio.pause(); p.telaAudio.srcObject = null; } }
     pessoas.clear();
     if (cam) { cam.getTracks().forEach((t) => t.stop()); cam = null; }
@@ -691,7 +757,7 @@ export const Voz = {
   pessoas() {
     if (!room) return [];
     const lista = [{ id: 'eu', nome: euInfo.nome, papel: euInfo.papel, eu: true, falando: gateAberto && micOn, mic: micOn && pipe.ok && !euCalado(), calado: euCalado(), cam: !!cam, tela: !!tela, extra: euExtra }];
-    for (const [id, p] of pessoas) { const c = calado(p); lista.push({ id, nome: p.nome, papel: p.papel, eu: false, falando: !c && !!p.falando, mic: !c && p.mic !== false, calado: c, cam: !!(p.cam && p.camStream), tela: !!(p.tela && p.telaStream), extra: p.extra || null }); }
+    for (const [id, p] of pessoas) { const c = calado(p); lista.push({ id, nome: p.nome, papel: p.papel, eu: false, falando: !c && !!p.falando && perto(p) > 0.02, mic: !c && p.mic !== false, calado: c, cam: !!(p.cam && p.camStream), tela: !!(p.tela && p.telaStream), extra: p.extra || null }); }
     return lista;
   },
 

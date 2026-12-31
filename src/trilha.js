@@ -394,11 +394,18 @@ const jogadores = () => Voz.pessoas().filter((p) => !p.eu && p.papel !== 'MESTRE
 const alvoVale = () => alvo === 'todos' || alvo === 'eu' || jogadores().some((j) => j.id === alvo);
 const dizer = (s) => { recado = s; clearTimeout(tRec); tRec = setTimeout(() => { recado = ''; avisar(); }, 5000); avisar(); };
 const nomeAlvo = () => (alvo === 'todos' ? 'todos' : alvo === 'eu' ? 'só você' : 'só ' + ((jogadores().find((j) => j.id === alvo) || {}).nome || ''));
+// o que só existe na cabeça de alguém. O mestre manda pelo painel da mesa (mesa/mestre.js)
+export const MENTE = [{ id: 'm-sussurro', nome: 'Sussurros' }, { id: 'm-violino', nome: 'Violino desafinado' }, { id: 'm-coracao', nome: 'Coração batendo' }, { id: 'm-loucura', nome: 'Almas em agonia' }].map((x) => Object.assign(x, { grupo: 'na cabeça deles' }));
+function daMente(d) {
+  const v = Math.abs(Math.floor(+d.v || 0)), dir = DIRECOES.some((x) => x.id === d.dir) ? d.dir : 'normal';
+  if (d.id === 'm-loucura') loucura(); else if (d.id === 'm-sussurro') soar(SUSSURROS[v % SUSSURROS.length], dir); else if (d.id === 'm-violino') soar([VIOLINOS[v % VIOLINOS.length]], dir); else if (d.id === 'm-coracao') soar([['coracao', 1.4, 0, 9]], 'normal');
+}
 function efeitoRecebido(d, doMestre) {
   if (!d) return;
   if (d.tipo === 'dado') { const n = performance.now(); if (n - ultimoDado < 700) return; ultimoDado = n; girar(d.r === 20 || d.r === 1 ? d.r : 0); return; }
   if (!doMestre) return;
   if (d.tipo === 'abafar') { abafEu = !!d.on; aplicarAbafado(); return; }
+  if (d.tipo === 'mente') { daMente(d); return; }
   const e = EFEITOS.find((x) => x.id === d.id); if (!e) return;
   soar(e.sons[Math.abs(Math.floor(+d.v || 0)) % e.sons.length], DIRECOES.some((x) => x.id === d.dir) ? d.dir : 'normal', 1, true);
 }
@@ -580,6 +587,19 @@ export const Trilha = {
     if (alvo !== 'eu') Voz.mandarEfeito(d, alvo === 'todos' ? null : alvo);
     if (alvo === 'todos' || alvo === 'eu') efeitoRecebido(d, true);
     dizer(e.nome.toLowerCase() + ': ' + nomeAlvo());
+  },
+  // o mesmo, sem mexer em quem está escolhido no soundboard. peers nulo é todos, e aí o mestre também ouve
+  mente: MENTE,
+  efeitoPara(id, peers, dire) {
+    const e = EFEITOS.find((x) => x.id === id), m = MENTE.some((x) => x.id === id); if (!Voz.souMestre || !e && !m) return;
+    const d = { tipo: m ? 'mente' : 'som', id, v: Math.floor(Math.random() * (e ? e.sons.length : 12)), dir: dire || 'normal' };
+    if (peers) peers.forEach((p) => Voz.mandarEfeito(d, p)); else { Voz.mandarEfeito(d); efeitoRecebido(d, true); }
+  },
+  abafadoPara: (peer) => abafPeers.has(peer),
+  abafarPara(peers, on) {
+    if (!Voz.souMestre) return;
+    if (st.abaf && !on) { st.abaf = false; Voz.mandarTrilha(pacote()); aplicarAbafado(); }
+    peers.forEach((p) => { if (on) abafPeers.add(p); else abafPeers.delete(p); Voz.mandarEfeito({ tipo: 'abafar', on: !!on }, p); }); avisar();
   },
   get abafado() { return st.abaf || (alvo === 'eu' ? abafEu : alvoVale() && abafPeers.has(alvo)); },
   abafar() {

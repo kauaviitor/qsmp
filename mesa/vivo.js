@@ -24,6 +24,7 @@ export function clicaPorta(i) {
 }
 // as mesmas opções da porta, para o botão direito do mestre
 export function opcoesPorta(i) { const p = portas()[i]; if (!p) return []; return [{ nome: p.a ? 'Fechar a porta' : 'Abrir a porta', faz: () => mudaPorta(i, p.a ? { a: false } : { a: true, t: false }) }, { nome: p.a ? 'Bater a porta com força' : 'Dar batidas na porta', faz: () => { if (p.a) mudaPorta(i, { a: false }, 'forte'); else fx('bate', i); } }, { ic: 'trava', nome: p.t ? 'Destrancar a porta' : 'Trancar a porta', faz: () => { if (!p.t) S.trinco(); else S.clique(); mudaPorta(i, p.t ? { t: false } : { t: true, a: false }); } }]; }
+export function fazPorta(i, f) { const p = portas()[i]; if (!p) return; if (f === 'abre') mudaPorta(i, { a: true, t: false }); else if (f === 'fecha') mudaPorta(i, { a: false }); else if (f === 'forte') { if (p.a) mudaPorta(i, { a: false }, 'forte'); else fx('bate', i); } else if (f === 'bate') { if (!p.a) fx('bate', i); } else if (f === 'tranca') { S.trinco(); mudaPorta(i, { t: true, a: false }); } else if (f === 'destranca') { S.clique(); mudaPorta(i, { t: false }); } } // as cenas planejadas (roteiro.js)
 export const fechaPorta = () => { if (daPorta >= 0) { daPorta = -1; menuPorta(); } };
 function menuPorta() {
   const m = $('mporta'), p = daPorta >= 0 && portas()[daPorta]; m.hidden = !p; if (!p) return; const b = (a, ic, n, ap) => `<button data-a="${a}"${ap === undefined ? '' : ` aria-pressed="${ap}"`}>${SVG(ic)}${n}</button>`;

@@ -66,5 +66,10 @@ Freesound (https://freesound.org/s/NUMERO/):
 
 Montagens de gravações do Freesound em domínio público (CC0), com mudança de tom, eco e distorção. A chuva é do BigSoundBank.
 
-- loucura: Archeos (325548), kentspublicdomain (344680), beavis_and_butthead_fan_2001 (564253), megmcduffee (393488), The_Sound_Side (319258), SpliceSound (188213), onehugeeye (511320), piermic (397686)
+- loucura: Archeos (325548), NachtmahrTV (556706), kentspublicdomain (344680), beavis_and_butthead_fan_2001 (564253), megmcduffee (393488), missozzy (169810), SpliceSound (188213), AlucardsBride (172731), Brokenphono (343823)
 - violinos: radwoc (256820), Timpan (170592), Gammelsmurfen778 (519083)
+
+### Lugar movimentado (conversas)
+
+Montagem de vozes em português do FLEURS, do Google (https://huggingface.co/datasets/google/fleurs), licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Mudanças feitas: trechos cortados e sobrepostos, mudança de tom e de velocidade, filtro e eco de sala.

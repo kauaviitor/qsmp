@@ -11,7 +11,7 @@ const BANCOS = {
   'qsmp-celular': { estado: undefined, midias: undefined },
 };
 const DE_CONTA = ['qsmp-pistas', 'qsmp-celular']; // bancos em que cada item é de uma conta
-const DA_CONTA = ['qsmp.campanhas.', 'qsmp.personagens.', 'qsmp.fichasMesa.', 'qsmp.lanternas.', 'qsmp.lanternasCarga.', 'qsmp.cinematic.'];
+const DA_CONTA = ['qsmp.campanhas.', 'qsmp.personagens.', 'qsmp.fichasMesa.', 'qsmp.lanternas.', 'qsmp.lanternasCarga.', 'qsmp.lojas.', 'qsmp.cinematic.'];
 const GERAIS = /^qsmp\.(voz$|trilha\.|atm\.)/, MESA = /^qsmp\.mesa\.(?:eu\.|visto\.)?(QSMP-[A-Z0-9]{4})(?:\.|$)/;
 const lerJson = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
 const pede = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });

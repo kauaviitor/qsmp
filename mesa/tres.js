@@ -1,7 +1,7 @@
 // O mapa em 3D. Quando o mestre abre, a planta que está na mesa ganha relevo na tela de todos, com os mesmos tokens e o mesmo sangue.
 // Quem decide tudo continua sendo a mesa: aqui a cena só mostra o que está no estado, e o que a pessoa move volta para lá.
 // Fica em est.tres: { on, altar, nichos, capela, luar, nevoa, entulho, segredo }. O motor da cena mora em furna/ e só é baixado neste mapa.
-import * as M from './mesa.js'; import * as S from './som.js'; import * as N from './rede.js'; import * as Sg from './sangue.js'; import { FIGURAS } from './dados.js';
+import * as M from './mesa.js'; import * as S from './som.js'; import * as N from './rede.js'; import * as Sg from './sangue.js'; import { FIGURAS } from './dados.js'; import * as Juntos from './juntos.js';
 const $ = (i) => document.getElementById(i), B = document.body, X0 = 27, Z0 = 31.21, OBL = .4, TG = Math.tan(17 * Math.PI / 180), MAPA = 'furna';
 const CENA = [['altar', 'Velas do altar'], ['nichos', 'Velas do ossário'], ['capela', 'Velas da capelinha'], ['luar', 'Luar na entrada'], ['nevoa', 'Névoa'], ['entulho', 'Desmoronamento'], ['segredo', 'Passagem secreta']], PADRAO = { on: 0, altar: 1, nichos: 1, capela: 1, luar: 1, nevoa: 1, entulho: 1, segredo: 0 };
 let X, c = null, vindo = null, falhou = false, on = false, saindo = false, abriu = 0, aberto = '', selMesa = null, selCena = null, selSangue = null, marca = '', ptr = null; const figs = new Map(), criando = new Set(), lidos = new Map();
@@ -36,7 +36,7 @@ async function tokens(ja) { if (!c) return; const vivos = X.est().tokens.filter(
   for (const id of ids) if (!X.est().tokens.some((t) => t.id === id) && figs.has(id)) { c.tira(figs.get(id).t); figs.delete(id); } }
 function sangue(ja) { const l = Sg.lista(MAPA).filter((s) => X.mestre() || s.st !== 'oculto'), ids = new Set(l.map((s) => s.id)); for (const s of [...c.sg.itens]) if (!ids.has(s.id)) { c.sg.tira(s); lidos.delete(s.id); }
   for (const s of l) { let o = c.sg.itens.find((q) => q.id === s.id); const m = [s.x, s.y, s.g, s.r].map((v) => v.toFixed(3)).join(); if (!o) { o = c.sg.poe({ id: s.id, tipo: s.tipo, f: s.f, ...para3(s), g: s.g, r: s.r, st: s.st }); if (!o) continue; if (ja) c.sg.pronto(o); lidos.set(s.id, m); continue; } if (o.st !== s.st) c.sg.muda(o, s.st); if (lidos.get(s.id) !== m) { lidos.set(s.id, m); Object.assign(o, para3(s), { g: s.g, r: s.r }); c.sg.deita(o); } } }
-function aplicaCena(ja) { const j = jeito(); for (const [k] of CENA) c.est[k] = j[k]; sangue(ja); const ace = X.est().tokens.filter((t) => figs.has(t.id) && X.lume(t)), t = ace.find((q) => q.dono && q.dono === X.EU) || ace.find((q) => figs.get(q.id).t === c.sel) || ace[0]; c.facho = t ? figs.get(t.id).t : null; c.est.lanterna = t ? 1 : 0; c.travado = !!X.est().travado; }
+function aplicaCena(ja) { const j = jeito(); for (const [k] of CENA) c.est[k] = j[k]; sangue(ja); const ace = X.est().tokens.filter((t) => figs.has(t.id) && X.lume(t)), t = ace.find((q) => q.dono && q.dono === X.EU) || ace.find((q) => figs.get(q.id).t === c.sel) || ace[0]; c.facho = t ? figs.get(t.id).t : null; c.est.lanterna = t ? 1 : 0; const meu = !X.mestre() && !X.plateia && X.meu(); c.travado = !!X.est().travado || !!meu && Juntos.parado(meu); c.passo = meu ? Juntos.vel(meu) : 0; if (meu && figs.has(meu.id)) figs.get(meu.id).t.vel = c.passo; }
 
 // ---------- a cada quadro da cena: quem a pessoa leva vai para a mesa, e os outros vêm da mesa
 function puxa(dt) { const agora = performance.now(); for (const [id, f] of figs) { const k = M.tokens.get(id), t = f.t; if (!k) continue; const eu = t.preso || t.rumo.length || t.andando;
@@ -54,6 +54,8 @@ export function prepararMao() { $('cam3').onclick = (e) => { const b = e.target.
   $('tres').addEventListener('pointermove', (e) => { ptr = e.pointerType === 'mouse' && !e.buttons ? e : null; }); $('tres').addEventListener('pointerleave', () => { ptr = null; }); $('tres').addEventListener('pointerdown', () => { if (aberto) { aberto = ''; ui(); } X.acorda(); }); }
 // ponto do chão embaixo do ponteiro, em medidas da mesa: é por aqui que a gaveta solta tokens e desenhos na cena
 export const noChao = (x, y) => { if (!on || saindo) return undefined; const p = c.aponta(x, y); return p ? para2(p.x, p.z) : null; };
+export const olhaPonto = (p) => { if (!on || saindo || !c) return; const q = para3(p); c.perto3(q.x, q.z); }; // o mestre leva a câmera de todos para um ponto do mapa (encena.js)
+export const meio = () => { if (!on || saindo || !c) return null; const a = c.C.a; return para2(a.x, a.z); }; // o ponto do mapa para onde a câmera do 3D olha
 export const tecla = (k) => on && ['w', 'a', 's', 'd', 'q', 'e', 'c', '+', '-', '='].includes(k);
 
 let vez = 0, feito = 0; export function quadro(dt, real) {

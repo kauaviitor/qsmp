@@ -59,9 +59,9 @@ function esquecerDeOutro(dono, campId) {
 function abrirSala(codigo, host, dono, campId) {
   if (salas.has(codigo)) { const s = salas.get(codigo); s.host = host; s.dono = dono; s.campId = campId; return s; }
   const room = joinRoom({ appId: APP_ID, password: codigo }, 'camp-' + codigo);
-  const [ola, camp, op, ficha, fset, pista, cel, celarq] = ['ola', 'camp', 'op', 'ficha', 'fset', 'pista', 'cel', 'celarq'].map((n) => room.makeAction(n));
+  const [ola, camp, op, ficha, fset, pista, cel, celarq, loja] = ['ola', 'camp', 'op', 'ficha', 'fset', 'pista', 'cel', 'celarq', 'loja'].map((n) => room.makeAction(n));
   const volta = religar(room);
-  const s = { room, volta, ola, camp, op, ficha, fset, pista, cel, celarq, host, dono, campId, hostPeers: new Set(), emails: new Map() };
+  const s = { room, volta, ola, camp, op, ficha, fset, pista, cel, celarq, loja, host, dono, campId, hostPeers: new Set(), emails: new Map() };
   salas.set(codigo, s);
 
   room.onPeerJoin(({ peerId }) => {
@@ -73,7 +73,9 @@ function abrirSala(codigo, host, dono, campId) {
     const eraEmail = s.emails.get(peerId), eraMestre = s.hostPeers.has(peerId);
     s.emails.delete(peerId);
     if (window.QSMP_CELULAR && (s.host ? eraEmail && ![...s.emails.values()].includes(eraEmail) : eraMestre && s.hostPeers.size === 1)) setTimeout(() => window.QSMP_CELULAR.saiu(codigo, eraEmail), 0);
+    if (window.QSMP_LOJA && s.host && eraEmail && ![...s.emails.values()].includes(eraEmail)) window.QSMP_LOJA.saiu(codigo, eraEmail);
     if (s.hostPeers.delete(peerId) && !s.host && s.hostPeers.size === 0) {
+      if (window.QSMP_LOJA) window.QSMP_LOJA.saiu(codigo, '');
       // o mestre saiu: a sessão ao vivo dele acabou para mim
       const arr = ler(CAMP + s.dono, []); const c = arr.find((x) => x.id === s.campId);
       if (c && c.aoVivo) { c.aoVivo = null; guardarDeOutro(s.dono, c); }
@@ -88,6 +90,7 @@ function abrirSala(codigo, host, dono, campId) {
       const c = minhasCamps().find((x) => x.codigo === codigo);
       if (c) camp.send({ dono: eu(), camp: c }, { target: peerId });
       if (d && d.email && window.QSMP_PISTAS) setTimeout(() => window.QSMP_PISTAS.entrou(codigo, d.email), 1500);
+      if (d && d.email && window.QSMP_LOJA) setTimeout(() => window.QSMP_LOJA.entrou(codigo, d.email), 1200);
     }
   });
   // pistas em 3D: do mestre para o jogador, e o "recebeu" ou "viu" de volta
@@ -97,6 +100,8 @@ function abrirSala(codigo, host, dono, campId) {
   const vale = (peerId) => window.QSMP_CELULAR && (s.host || s.hostPeers.has(peerId));
   cel.onMessage((d, { peerId }) => { if (vale(peerId)) window.QSMP_CELULAR.chegou(codigo, d, deQuem(peerId)); });
   celarq.onMessage((d, { peerId, metadata }) => { if (metadata && vale(peerId)) window.QSMP_CELULAR.chegou(codigo, d, deQuem(peerId), metadata); });
+  // lojas e dinheiro: o mestre manda para um jogador, o jogador responde ao mestre
+  loja.onMessage((d, { peerId }) => { if (window.QSMP_LOJA && (s.host || s.hostPeers.has(peerId))) window.QSMP_LOJA.chegou(codigo, d, deQuem(peerId)); });
   camp.onMessage((d, { peerId }) => {
     if (s.host || !d || !d.camp || d.camp.codigo !== codigo) return;
     s.hostPeers.add(peerId); s.dono = d.dono; s.campId = d.camp.id;
@@ -136,6 +141,7 @@ function abrirSala(codigo, host, dono, campId) {
     const fila = ler(FILA + eu(), {}), k = codigo + '|' + d.email;
     if (fila[k] && fila[k].charId === d.charId) { fset.send({ charId: d.charId, patch: fila[k].patch }, { target: peerId }); }
     if (fila[k]) { delete fila[k]; gravar(FILA + eu(), fila); }
+    if (window.QSMP_LOJA) window.QSMP_LOJA.fichaChegou(codigo, d.email);
     if (app && app.aoFichaRemota) app.aoFichaRemota(codigo, d.email);
   });
   // (jogador) o mestre mudou minha ficha
@@ -283,6 +289,11 @@ export const Rede = {
     gravar(FILA + eu(), fila);
     return false;
   },
+  // (mestre) uma operação da loja já saiu para o jogador: a cópia daqui muda junto, para outra mudança de inventário não partir da lista velha
+  anotaFicha(codigo, email, charId, patch) {
+    const cache = ler(FICHAS + eu(), {}), k = codigo + '|' + email; if (!patch || !cache[k] || cache[k].charId !== charId) return;
+    cache[k].char = Object.assign({}, cache[k].char, { ficha: Object.assign({}, cache[k].char.ficha || {}, patch) }); gravar(FICHAS + eu(), cache);
+  },
   // de quem é uma conexão (o número é o mesmo na sala da campanha e na da voz)
   emailDoPar(codigo, id) { const s = salas.get(codigo); return (s && s.emails.get(id)) || ''; },
   jogadorOnline(codigo, email) { const s = salas.get(codigo); return !!(s && [...s.emails.values()].includes(email)); },
@@ -309,6 +320,14 @@ export const Rede = {
     const s = salas.get(codigo); if (!s || s.host !== !!email) return false;
     const alvos = s.host ? [...s.emails].filter(([, e]) => e === email).map(([id]) => id) : [...s.hostPeers];
     alvos.forEach((id) => Promise.resolve((metadata ? s.celarq : s.cel).send(dados, metadata ? { target: id, metadata } : { target: id })).catch((e) => console.error(e)));
+    return alvos.length > 0;
+  },
+
+  // loja: o mestre manda para um jogador (email), o jogador manda para o mestre (email = null)
+  loja(codigo, email, dados) {
+    const s = salas.get(codigo); if (!s || s.host !== !!email) return false;
+    const alvos = s.host ? [...s.emails].filter(([, e]) => e === email).map(([id]) => id) : [...s.hostPeers];
+    alvos.forEach((id) => Promise.resolve(s.loja.send(dados, { target: id })).catch((e) => console.error(e)));
     return alvos.length > 0;
   },
 

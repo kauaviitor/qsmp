@@ -9,11 +9,17 @@ const PADRAO = { cor: '#ffffff', letra: 'marcellus', musica: 'sombria', volMus: 
 const banco = () => new Promise((ok, no) => { const r = indexedDB.open('qsmp-cinematic', 1); r.onupgradeneeded = () => r.result.createObjectStore('musicas'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const musicaGuardada = async (k, v) => { const b = await banco(); try { const s = b.transaction('musicas', v ? 'readwrite' : 'readonly').objectStore('musicas'), r = v ? s.put(v, k) : s.get(k); return await new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } finally { b.close(); } };
 
-export function montar(raiz, cx) {
-  const { Voz } = cx, CH = `qsmp.cinematic.${cx.dono}`, k = cx.codigo; let todos = {}; try { todos = JSON.parse(localStorage.getItem(CH)) || {}; } catch { /* sem guarda */ }
+// o que está guardado para esta campanha. sessao: quando a sessão começou, ou 0 fora dela. num: o número da sessão, para o que foi preparado antes valer quando ela abrir
+export function lidos(cx) {
+  const CH = `qsmp.cinematic.${cx.dono}`, k = cx.codigo; let todos = {}; try { todos = JSON.parse(localStorage.getItem(CH)) || {}; } catch { /* sem guarda */ }
   const g = todos[k] || {}, sessao = cx.aoVivo ? cx.aoVivo.inicio : 0, tit = cx.aoVivo && !/^sessão \d+$/i.test(cx.aoVivo.titulo || '') ? cx.aoVivo.titulo : '';
   // número e título do episódio valem para esta sessão; o resto continua de uma sessão para a outra
-  const d = { campanha: cx.nome, ...PADRAO, ...g, ...(g.sessao === sessao ? {} : { ep: String(cx.sessao), titulo: tit }), sessao, cena: 'abertura' }; if (!LETRAS[d.letra]) d.letra = PADRAO.letra; if (d.musica === 'minha') d.musica = PADRAO.musica;
+  const vale = sessao && g.sessao ? g.sessao === sessao : g.num === cx.sessao, d = { campanha: cx.nome, ...PADRAO, ...g, ...(vale ? {} : { ep: String(cx.sessao), titulo: tit }), sessao, num: cx.sessao, cena: 'abertura' }; if (vale && !d.titulo && !g.sessao) d.titulo = tit; if (!LETRAS[d.letra]) d.letra = PADRAO.letra; if (d.musica === 'minha') d.musica = PADRAO.musica;
+  return { CH, k, todos, g, d };
+}
+
+export function montar(raiz, cx) {
+  const { Voz } = cx, { CH, k, todos, g, d } = lidos(cx), naSessao = !!cx.aoVivo;
   let minha = null, vivo = true, M = null, ocupado = false; const pronto = new Map(), mandei = new Set();
   const guardar = () => { const { cena, minhaId, ...r } = d; todos[k] = r; try { localStorage.setItem(CH, JSON.stringify(todos)); } catch { window.QSMP_ESPACO?.cheio(); } };
   const chave = () => (d.musica === 'minha' ? `minha-${d.minhaId}` : `${d.cena}-${d.musica}`);
@@ -21,7 +27,7 @@ export function montar(raiz, cx) {
 
   // ---------- quem já carregou ----------
   const jogadores = () => Voz.pessoas().filter((p) => !p.eu && p.papel);
-  function avisar() { if (!vivo) return; const J = jogadores(), c = chave(); for (const p of J) { const m = `${p.id}|${c}|${d.cena}|${d.letra}`; if (mandei.has(m)) continue; mandei.add(m); if (d.musica === 'minha' && minha && !mandei.has(`${p.id}|pcm|${d.minhaId}`)) { mandei.add(`${p.id}|pcm|${d.minhaId}`); Promise.resolve(Voz.mandarMusicaCine(minha.pcm, p.id)).catch((e) => console.error(e)); } Voz.mandarCine({ t: 'prep', k: c, d: dados() }, p.id); }
+  function avisar() { if (!vivo) return; if (!naSessao) { estado.textContent = 'Para soltar para todos, inicie a sessão e abra o livro do mestre, em cinematic.'; return; } const J = jogadores(), c = chave(); for (const p of J) { const m = `${p.id}|${c}|${d.cena}|${d.letra}`; if (mandei.has(m)) continue; mandei.add(m); if (d.musica === 'minha' && minha && !mandei.has(`${p.id}|pcm|${d.minhaId}`)) { mandei.add(`${p.id}|pcm|${d.minhaId}`); Promise.resolve(Voz.mandarMusicaCine(minha.pcm, p.id)).catch((e) => console.error(e)); } Voz.mandarCine({ t: 'prep', k: c, d: dados() }, p.id); }
     const n = J.filter((p) => pronto.get(p.id)?.has(c)).length; estado.textContent = !J.length ? 'Ninguém mais na call ainda. Só você vai ver.' : n === J.length ? (n === 1 ? 'O jogador já está pronto.' : `Os ${n} jogadores já estão prontos.`) : `Preparando nos jogadores: ${n} de ${J.length} prontos.`; }
   window.QSMP_CINE.prontos = (id, c) => { if (!pronto.has(id)) pronto.set(id, new Set()); pronto.get(id).add(c); avisar(); };
 
@@ -45,7 +51,7 @@ export function montar(raiz, cx) {
   const faz = async (b, fn, fecha) => { if (ocupado) return; ocupado = true; recado(''); const t = b.textContent; b.textContent = 'Carregando'; try { const x = fn(dados()); if (fecha) await x.then(() => cx.fechar()); else await x; } catch (e) { console.error(e); recado('A cena não carregou. Confira a internet e tente de novo.'); } b.textContent = t; ocupado = false; };
   antes.onclick = () => faz(antes, cx.verAntes); solta.onclick = () => faz(solta, cx.soltar, true);
   raiz.replaceChildren(el('div', { style: 'display:flex;flex-direction:column;gap:12px' }, cenas, previa, soAb[0], el('div', { style: 'display:flex;gap:10px' }, ep, titulo, frase), sec('cor da luz'), cores, sec('letra'), letras, sec('música'), musicas, trazer, vol('volMus', 'Volume da música'), vol('volEf', 'Volume das batidas'),
-    el('div', { style: 'position:sticky;bottom:-24px;margin:4px -24px 0;padding:14px 24px 16px;background:#121212;border-top:1px solid #232323;display:flex;flex-direction:column;gap:8px' }, rec, solta, antes, estado)));
+    el('div', { style: 'position:sticky;bottom:-24px;margin:4px -24px 0;padding:14px 24px 16px;background:#121212;border-top:1px solid #232323;display:flex;flex-direction:column;gap:8px' }, rec, naSessao && solta, antes, estado)));
   mostra(); guardar(); Palco.todasLetras(); redesenha().catch((e) => console.error(e)); avisar(); Palco.preparar(dados()).catch((e) => console.error(e)); const tic = setInterval(avisar, 1000);
   musicaGuardada(`${cx.dono}|${k}`).then((m) => { if (!vivo || !m || minha) return; usar(m); if (g.musica === 'minha') d.musica = 'minha'; musicas.pinta(); guardar(); avisar(); }).catch(() => {});
   return () => { vivo = false; clearInterval(tic); clearTimeout(esp); window.QSMP_CINE.prontos = null; const gl = M && M.g; if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext(); raiz.replaceChildren(); };

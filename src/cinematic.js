@@ -31,7 +31,9 @@ export const Cine = {
     const n = Date.now(); Voz.mandarCine({ t: 'toca', n, d });
     await p.tocar(d, opcoes({ rotulo: 'Pular para todos', pular: () => { Voz.mandarCine({ t: 'pula', n }); p.parar(); } }));
   },
-  async verAntes(d) { const p = await palco(); await p.tocar(d, opcoes({ rotulo: 'Fechar', pular: () => p.parar() })); },
+  async verAntes(d) { const p = await palco(); await p.tocar(d, opcoes({ vivo: () => true, rotulo: 'Fechar', pular: () => p.parar() })); },
+  // a cena com o que o mestre já preparou nesta campanha, sem abrir o painel e só na tela dele
+  async mostrar(codigo, cena) { const { lidos } = await import('../cinematic/painel.js'), c = Rede.campanha(codigo) || {}, { d } = lidos({ codigo, dono: Rede.eu(), nome: c.nome || '', sessao: (c.sessoes || 0) + 1, aoVivo: c.aoVivo || null }); await Cine.verAntes((await palco()).limpar({ ...d, cena })); },
   prontos: null, // o painel ouve aqui quem já carregou
 
   // ---------- jogador ----------

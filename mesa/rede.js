@@ -3,6 +3,8 @@
 export const P = parent !== window && parent.QSMP_MESA && parent.QSMP_MESA.ponte || null;
 export const jid = (email) => { let a = 2166136261, b = 5381; for (const c of String(email).toLowerCase()) { a = Math.imul(a ^ c.charCodeAt(0), 16777619); b = Math.imul(b, 33) ^ c.charCodeAt(0); } return 'j' + (a >>> 0).toString(36) + (b >>> 0).toString(36); };
 // nada que chega pela internet entra na página sem passar por aqui
+// uma frase curta que veio de outra tela
+export const limpaTexto1 = (s) => String(s || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 220);
 export const limpaNome = (s) => String(s ?? '').replace(/[<>&"'`]/g, '').trim().slice(0, 40);
 export const corBoa = (c, d = '#d9d4c8') => (/^#[0-9a-f]{6}$/i.test(c) ? c : d);
 export const num = (v, a, b, d = 0) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : d);

@@ -21,7 +21,7 @@ async function confirma() { const e = X.est(), id = editando, nome = N.limpaNome
 function tira(id) { const e = X.est(); if (e.mapa === id) return X.avisa('Abra outro mapa antes de tirar este.'); if (tirando !== id) { tirando = id; return pinta(); } tirando = ''; e.mapas = (e.mapas || []).filter((m) => m.id !== id); delete MAPAS[id]; X.salva(); pinta(); } // a imagem continua guardada: uma mesa salva pode precisar dela
 
 // ---------- mesas salvas: o mapa aberto, os tokens com as posições, as luzes, as portas, as pistas do mapa, os símbolos e as notas
-const FORA = new Set(['v', 'modo', 'combate', 'pedido', 'pedidos', 'buscas', 'recados', 'ativos', 'som', 'geral', 'meus', 'meuMapa']), chave = () => 'salvas:' + X.codigo, abriu = Date.now(); const AUTOS = 8, MAX = 40;
+const FORA = new Set(['v', 'modo', 'combate', 'pedido', 'pedidos', 'buscas', 'recados', 'ativos', 'som', 'geral', 'meus', 'meuMapa', 'viva', 'testes', 'cenas', 'vistas']), chave = () => 'salvas:' + X.codigo, abriu = Date.now(); const AUTOS = 8, MAX = 40;
 const todas = async () => lista ||= (await G.pegar(chave())) || [];
 const quando = (t) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às');
 const retrato = () => { const o = {}, e = X.est(); for (const k in e) if (!FORA.has(k)) o[k] = e[k]; return JSON.stringify(o); };
